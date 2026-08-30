@@ -42,7 +42,7 @@ describe("Deployments Webhook Smoke Tests", () => {
       return { apiKey: keyData.key!, projectId: project.id }
     })
 
-  it.scoped("POST /api/v1/deployments without Authorization header returns 401", () =>
+  it.effect("POST /api/v1/deployments without Authorization header returns 401", () =>
     Effect.gen(function*() {
       const app = yield* setupTestApp
 
@@ -54,7 +54,7 @@ describe("Deployments Webhook Smoke Tests", () => {
       expect(response.status).toBe(401)
     }))
 
-  it.scoped("POST /api/v1/deployments with an invalid API key returns 401", () =>
+  it.effect("POST /api/v1/deployments with an invalid API key returns 401", () =>
     Effect.gen(function*() {
       const app = yield* setupTestApp
 
@@ -72,7 +72,7 @@ describe("Deployments Webhook Smoke Tests", () => {
       expect(response.status).toBe(401)
     }))
 
-  it.scoped("POST /api/v1/deployments with a valid API key records the deployment", () =>
+  it.effect("POST /api/v1/deployments with a valid API key records the deployment", () =>
     Effect.gen(function*() {
       const app = yield* setupTestApp
       const { apiKey } = yield* setupApiKey(app)
@@ -103,7 +103,7 @@ describe("Deployments Webhook Smoke Tests", () => {
       expect(data.message).toBe("Deployment recorded successfully")
     }))
 
-  it.scoped("POST /api/v1/deployments extracts version from git tag when no version provided", () =>
+  it.effect("POST /api/v1/deployments extracts version from git tag when no version provided", () =>
     Effect.gen(function*() {
       const app = yield* setupTestApp
       const { apiKey } = yield* setupApiKey(app)

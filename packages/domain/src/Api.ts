@@ -1,6 +1,5 @@
-import { HttpApi, HttpApiEndpoint, HttpApiGroup, HttpApiMiddleware } from "@effect/platform"
-import { Forbidden } from "@effect/platform/HttpApiError"
 import { Schema } from "effect"
+import { HttpApi, HttpApiEndpoint, HttpApiError, HttpApiGroup, HttpApiMiddleware } from "effect/unstable/httpapi"
 import { ApiKeyResponse, CreateApiKeyInput } from "./ApiKey.js"
 import { CreateDeploymentInput, Deployment, DeploymentFilters, DeploymentId } from "./Deployment.js"
 import { CreateEnvironmentInput, Environment, EnvironmentId, UpdateEnvironmentInput } from "./Environment.js"
@@ -11,10 +10,10 @@ import { User } from "./User.js"
 import { TestPatternRequest, TestPatternResponse, UpdateVersionPatternInput, VersionPattern } from "./VersionPattern.js"
 
 // Convert branded types to string for path params
-const ProjectIdFromString = Schema.String.pipe(Schema.compose(ProjectId))
-const EnvironmentIdFromString = Schema.String.pipe(Schema.compose(EnvironmentId))
-const ServiceIdFromString = Schema.String.pipe(Schema.compose(ServiceId))
-const DeploymentIdFromString = Schema.String.pipe(Schema.compose(DeploymentId))
+const ProjectIdFromString = Schema.String.pipe(Schema.decodeTo(ProjectId))
+const EnvironmentIdFromString = Schema.String.pipe(Schema.decodeTo(EnvironmentId))
+const ServiceIdFromString = Schema.String.pipe(Schema.decodeTo(ServiceId))
+const DeploymentIdFromString = Schema.String.pipe(Schema.decodeTo(DeploymentId))
 
 // ============================================================================
 // Webhook API (Public - requires API key)
@@ -22,22 +21,23 @@ const DeploymentIdFromString = Schema.String.pipe(Schema.compose(DeploymentId))
 
 export class DeploymentsWebhookGroup extends HttpApiGroup.make("deploymentsWebhook")
   .add(
-    HttpApiEndpoint.post("createDeployment", "/api/v1/deployments")
-      .setPayload(CreateDeploymentInput)
-      .addSuccess(
-        Schema.Struct({
-          id: DeploymentId,
-          version: Schema.String,
-          message: Schema.String
-        })
-      )
-      .addError(Errors.UnauthorizedApiKey, { status: 401 })
-      .addError(Errors.InvalidApiKey, { status: 401 })
-      .addError(Errors.ApiKeyExpired, { status: 401 })
-      .addError(Errors.ProjectNotFound, { status: 404 })
-      .addError(Errors.PlanLimitExceeded, { status: 403 })
-      .addError(Errors.ValidationError, { status: 400 })
-      .addError(Errors.DatabaseError, { status: 500 })
+    HttpApiEndpoint.post("createDeployment", "/api/v1/deployments", {
+      payload: CreateDeploymentInput,
+      success: Schema.Struct({
+        id: DeploymentId,
+        version: Schema.String,
+        message: Schema.String
+      }),
+      error: [
+        Errors.UnauthorizedApiKey,
+        Errors.InvalidApiKey,
+        Errors.ApiKeyExpired,
+        Errors.ProjectNotFound,
+        Errors.PlanLimitExceeded,
+        Errors.ValidationError,
+        Errors.DatabaseError
+      ]
+    })
   )
 {}
 
@@ -47,177 +47,158 @@ export class DeploymentsWebhookGroup extends HttpApiGroup.make("deploymentsWebho
 
 export class ProjectsGroup extends HttpApiGroup.make("projects")
   .add(
-    HttpApiEndpoint.get("listProjects", "/api/v1/projects")
-      .addSuccess(
-        Schema.Struct({
-          projects: Schema.Array(Project)
-        })
-      )
-      .addError(Errors.Unauthorized, { status: 401 })
-      .addError(Errors.DatabaseError, { status: 500 })
+    HttpApiEndpoint.get("listProjects", "/api/v1/projects", {
+      success: Schema.Struct({
+        projects: Schema.Array(Project)
+      }),
+      error: [Errors.Unauthorized, Errors.DatabaseError]
+    })
   )
   .add(
-    HttpApiEndpoint.post("createProject", "/api/v1/projects")
-      .setPayload(CreateProjectInput)
-      .addSuccess(
-        Schema.Struct({
-          project: Project
-        })
-      )
-      .addError(Errors.Unauthorized, { status: 401 })
-      .addError(Errors.Forbidden, { status: 403 })
-      .addError(Errors.PlanLimitExceeded, { status: 403 })
-      .addError(Errors.ProjectAlreadyExists, { status: 409 })
-      .addError(Errors.ValidationError, { status: 400 })
-      .addError(Errors.DatabaseError, { status: 500 })
+    HttpApiEndpoint.post("createProject", "/api/v1/projects", {
+      payload: CreateProjectInput,
+      success: Schema.Struct({
+        project: Project
+      }),
+      error: [
+        Errors.Unauthorized,
+        Errors.Forbidden,
+        Errors.PlanLimitExceeded,
+        Errors.ProjectAlreadyExists,
+        Errors.ValidationError,
+        Errors.DatabaseError
+      ]
+    })
   )
   .add(
-    HttpApiEndpoint.get("getProject", "/api/v1/projects/:projectId")
-      .setPath(Schema.Struct({ projectId: ProjectIdFromString }))
-      .addSuccess(Project)
-      .addError(Errors.Unauthorized, { status: 401 })
-      .addError(Errors.ProjectNotFound, { status: 404 })
-      .addError(Errors.DatabaseError, { status: 500 })
+    HttpApiEndpoint.get("getProject", "/api/v1/projects/:projectId", {
+      params: Schema.Struct({ projectId: ProjectIdFromString }),
+      success: Project,
+      error: [Errors.Unauthorized, Errors.ProjectNotFound, Errors.DatabaseError]
+    })
   )
   .add(
-    HttpApiEndpoint.put("updateProject", "/api/v1/projects/:projectId")
-      .setPath(Schema.Struct({ projectId: ProjectIdFromString }))
-      .setPayload(UpdateProjectInput)
-      .addSuccess(
-        Schema.Struct({
-          project: Project
-        })
-      )
-      .addError(Errors.Unauthorized, { status: 401 })
-      .addError(Errors.Forbidden, { status: 403 })
-      .addError(Errors.ProjectNotFound, { status: 404 })
-      .addError(Errors.ValidationError, { status: 400 })
-      .addError(Errors.DatabaseError, { status: 500 })
+    HttpApiEndpoint.put("updateProject", "/api/v1/projects/:projectId", {
+      params: Schema.Struct({ projectId: ProjectIdFromString }),
+      payload: UpdateProjectInput,
+      success: Schema.Struct({
+        project: Project
+      }),
+      error: [
+        Errors.Unauthorized,
+        Errors.Forbidden,
+        Errors.ProjectNotFound,
+        Errors.ValidationError,
+        Errors.DatabaseError
+      ]
+    })
   )
   .add(
-    HttpApiEndpoint.del("deleteProject", "/api/v1/projects/:projectId")
-      .setPath(Schema.Struct({ projectId: ProjectIdFromString }))
-      .addSuccess(Schema.Void)
-      .addError(Errors.Unauthorized, { status: 401 })
-      .addError(Errors.Forbidden, { status: 403 })
-      .addError(Errors.ProjectNotFound, { status: 404 })
-      .addError(Errors.DatabaseError, { status: 500 })
+    HttpApiEndpoint.delete("deleteProject", "/api/v1/projects/:projectId", {
+      params: Schema.Struct({ projectId: ProjectIdFromString }),
+      error: [Errors.Unauthorized, Errors.Forbidden, Errors.ProjectNotFound, Errors.DatabaseError]
+    })
   )
   .add(
-    HttpApiEndpoint.get("getMatrix", "/api/v1/projects/:projectId/matrix")
-      .setPath(Schema.Struct({ projectId: ProjectIdFromString }))
-      .addSuccess(
-        Schema.Struct({
-          environments: Schema.Array(Environment),
-          services: Schema.Array(Service),
-          deployments: Schema.Record({
-            key: Schema.String,
-            value: Schema.Record({
-              key: Schema.String,
-              value: Schema.NullOr(Deployment)
-            })
+    HttpApiEndpoint.get("getMatrix", "/api/v1/projects/:projectId/matrix", {
+      params: Schema.Struct({ projectId: ProjectIdFromString }),
+      success: Schema.Struct({
+        environments: Schema.Array(Environment),
+        services: Schema.Array(Service),
+        deployments: Schema.Record(
+          Schema.String,
+          Schema.Record(Schema.String, Schema.NullOr(Deployment))
+        )
+      }),
+      error: [Errors.Unauthorized, Errors.ProjectNotFound, Errors.DatabaseError]
+    })
+  )
+  .add(
+    HttpApiEndpoint.get("getDeployments", "/api/v1/projects/:projectId/deployments", {
+      params: Schema.Struct({ projectId: ProjectIdFromString }),
+      query: DeploymentFilters,
+      success: Schema.Struct({
+        deployments: Schema.Array(
+          Schema.Struct({
+            id: DeploymentId,
+            projectId: ProjectId,
+            environmentId: EnvironmentId,
+            serviceId: ServiceId,
+            version: Schema.String,
+            commitSha: Schema.String,
+            gitTag: Schema.optional(Schema.String),
+            pullRequestUrl: Schema.optional(Schema.String),
+            deployedBy: Schema.optional(Schema.String),
+            deployedAt: Schema.Date,
+            status: Schema.Literals(["success", "failed", "in_progress", "rolled_back"]),
+            buildUrl: Schema.optional(Schema.String),
+            releaseNotes: Schema.optional(Schema.String),
+            metadata: Schema.optional(Schema.Record(Schema.String, Schema.Unknown)),
+            environment: Environment,
+            service: Service
           })
-        })
-      )
-      .addError(Errors.Unauthorized, { status: 401 })
-      .addError(Errors.ProjectNotFound, { status: 404 })
-      .addError(Errors.DatabaseError, { status: 500 })
+        ),
+        total: Schema.Number,
+        limit: Schema.Number,
+        offset: Schema.Number
+      }),
+      error: [
+        Errors.Unauthorized,
+        Errors.ProjectNotFound,
+        Errors.EnvironmentNotFound,
+        Errors.ServiceNotFound,
+        Errors.DatabaseError
+      ]
+    })
   )
   .add(
-    HttpApiEndpoint.get("getDeployments", "/api/v1/projects/:projectId/deployments")
-      .setPath(Schema.Struct({ projectId: ProjectIdFromString }))
-      .setUrlParams(DeploymentFilters)
-      .addSuccess(
-        Schema.Struct({
-          deployments: Schema.Array(
-            Schema.Struct({
-              id: DeploymentId,
-              projectId: ProjectId,
-              environmentId: EnvironmentId,
-              serviceId: ServiceId,
-              version: Schema.String,
-              commitSha: Schema.String,
-              gitTag: Schema.optional(Schema.String),
-              pullRequestUrl: Schema.optional(Schema.String),
-              deployedBy: Schema.optional(Schema.String),
-              deployedAt: Schema.Date,
-              status: Schema.Literal("success", "failed", "in_progress", "rolled_back"),
-              buildUrl: Schema.optional(Schema.String),
-              releaseNotes: Schema.optional(Schema.String),
-              metadata: Schema.optional(Schema.Record({ key: Schema.String, value: Schema.Unknown })),
-              environment: Environment,
-              service: Service
-            })
-          ),
-          total: Schema.Number,
-          limit: Schema.Number,
-          offset: Schema.Number
-        })
-      )
-      .addError(Errors.Unauthorized, { status: 401 })
-      .addError(Errors.ProjectNotFound, { status: 404 })
-      .addError(Errors.EnvironmentNotFound, { status: 404 })
-      .addError(Errors.ServiceNotFound, { status: 404 })
-      .addError(Errors.DatabaseError, { status: 500 })
+    HttpApiEndpoint.get("getDeployment", "/api/v1/projects/:projectId/deployments/:deploymentId", {
+      params: Schema.Struct({
+        projectId: ProjectIdFromString,
+        deploymentId: DeploymentIdFromString
+      }),
+      success: Deployment,
+      error: [Errors.Unauthorized, Errors.DeploymentNotFound, Errors.ProjectNotFound, Errors.DatabaseError]
+    })
   )
   .add(
-    HttpApiEndpoint.get("getDeployment", "/api/v1/projects/:projectId/deployments/:deploymentId")
-      .setPath(
-        Schema.Struct({
-          projectId: ProjectIdFromString,
-          deploymentId: DeploymentIdFromString
-        })
-      )
-      .addSuccess(Deployment)
-      .addError(Errors.Unauthorized, { status: 401 })
-      .addError(Errors.DeploymentNotFound, { status: 404 })
-      .addError(Errors.ProjectNotFound, { status: 404 })
-      .addError(Errors.DatabaseError, { status: 500 })
-  )
-  .add(
-    HttpApiEndpoint.get("compareEnvironments", "/api/v1/projects/:projectId/compare")
-      .setPath(Schema.Struct({ projectId: ProjectIdFromString }))
-      .setUrlParams(
-        Schema.Struct({
-          env1: EnvironmentIdFromString,
-          env2: EnvironmentIdFromString
-        })
-      )
-      .addSuccess(
-        Schema.Struct({
-          env1: Environment,
-          env2: Environment,
-          differences: Schema.Array(
-            Schema.Struct({
-              service: Service,
-              env1Deployment: Schema.NullOr(
-                Schema.Struct({
-                  version: Schema.String,
-                  commitSha: Schema.String,
-                  deployedAt: Schema.Date,
-                  gitTag: Schema.optional(Schema.String),
-                  pullRequestUrl: Schema.optional(Schema.String)
-                })
-              ),
-              env2Deployment: Schema.NullOr(
-                Schema.Struct({
-                  version: Schema.String,
-                  commitSha: Schema.String,
-                  deployedAt: Schema.Date,
-                  gitTag: Schema.optional(Schema.String),
-                  pullRequestUrl: Schema.optional(Schema.String)
-                })
-              ),
-              status: Schema.Literal("same", "different", "only_in_env1", "only_in_env2"),
-              compareUrl: Schema.optional(Schema.String)
-            })
-          )
-        })
-      )
-      .addError(Errors.Unauthorized, { status: 401 })
-      .addError(Errors.ProjectNotFound, { status: 404 })
-      .addError(Errors.EnvironmentNotFound, { status: 404 })
-      .addError(Errors.DatabaseError, { status: 500 })
+    HttpApiEndpoint.get("compareEnvironments", "/api/v1/projects/:projectId/compare", {
+      params: Schema.Struct({ projectId: ProjectIdFromString }),
+      query: Schema.Struct({
+        env1: EnvironmentIdFromString,
+        env2: EnvironmentIdFromString
+      }),
+      success: Schema.Struct({
+        env1: Environment,
+        env2: Environment,
+        differences: Schema.Array(
+          Schema.Struct({
+            service: Service,
+            env1Deployment: Schema.NullOr(
+              Schema.Struct({
+                version: Schema.String,
+                commitSha: Schema.String,
+                deployedAt: Schema.Date,
+                gitTag: Schema.optional(Schema.String),
+                pullRequestUrl: Schema.optional(Schema.String)
+              })
+            ),
+            env2Deployment: Schema.NullOr(
+              Schema.Struct({
+                version: Schema.String,
+                commitSha: Schema.String,
+                deployedAt: Schema.Date,
+                gitTag: Schema.optional(Schema.String),
+                pullRequestUrl: Schema.optional(Schema.String)
+              })
+            ),
+            status: Schema.Literals(["same", "different", "only_in_env1", "only_in_env2"]),
+            compareUrl: Schema.optional(Schema.String)
+          })
+        )
+      }),
+      error: [Errors.Unauthorized, Errors.ProjectNotFound, Errors.EnvironmentNotFound, Errors.DatabaseError]
+    })
   )
 {}
 
@@ -227,84 +208,78 @@ export class ProjectsGroup extends HttpApiGroup.make("projects")
 
 export class EnvironmentsGroup extends HttpApiGroup.make("environments")
   .add(
-    HttpApiEndpoint.get("listEnvironments", "/api/v1/environments")
-      .addSuccess(
-        Schema.Struct({
-          environments: Schema.Array(Environment)
-        })
-      )
-      .addError(Errors.Unauthorized, { status: 401 })
-      .addError(Errors.DatabaseError, { status: 500 })
+    HttpApiEndpoint.get("listEnvironments", "/api/v1/environments", {
+      success: Schema.Struct({
+        environments: Schema.Array(Environment)
+      }),
+      error: [Errors.Unauthorized, Errors.DatabaseError]
+    })
   )
   .add(
-    HttpApiEndpoint.post("createEnvironment", "/api/v1/environments")
-      .setPayload(CreateEnvironmentInput)
-      .addSuccess(
-        Schema.Struct({
-          environment: Environment
-        })
-      )
-      .addError(Errors.Unauthorized, { status: 401 })
-      .addError(Errors.Forbidden, { status: 403 })
-      .addError(Errors.EnvironmentAlreadyExists, { status: 409 })
-      .addError(Errors.ValidationError, { status: 400 })
-      .addError(Errors.DatabaseError, { status: 500 })
+    HttpApiEndpoint.post("createEnvironment", "/api/v1/environments", {
+      payload: CreateEnvironmentInput,
+      success: Schema.Struct({
+        environment: Environment
+      }),
+      error: [
+        Errors.Unauthorized,
+        Errors.Forbidden,
+        Errors.EnvironmentAlreadyExists,
+        Errors.ValidationError,
+        Errors.DatabaseError
+      ]
+    })
   )
   .add(
-    HttpApiEndpoint.put("updateEnvironment", "/api/v1/environments/:environmentId")
-      .setPath(Schema.Struct({
+    HttpApiEndpoint.put("updateEnvironment", "/api/v1/environments/:environmentId", {
+      params: Schema.Struct({
         environmentId: EnvironmentIdFromString
-      }))
-      .setPayload(UpdateEnvironmentInput)
-      .addSuccess(
-        Schema.Struct({
-          environment: Environment
-        })
-      )
-      .addError(Errors.Unauthorized, { status: 401 })
-      .addError(Errors.Forbidden, { status: 403 })
-      .addError(Errors.EnvironmentNotFound, { status: 404 })
-      .addError(Errors.ValidationError, { status: 400 })
-      .addError(Errors.DatabaseError, { status: 500 })
+      }),
+      payload: UpdateEnvironmentInput,
+      success: Schema.Struct({
+        environment: Environment
+      }),
+      error: [
+        Errors.Unauthorized,
+        Errors.Forbidden,
+        Errors.EnvironmentNotFound,
+        Errors.ValidationError,
+        Errors.DatabaseError
+      ]
+    })
   )
   .add(
-    HttpApiEndpoint.del("archiveEnvironment", "/api/v1/environments/:environmentId")
-      .setPath(Schema.Struct({
+    HttpApiEndpoint.delete("archiveEnvironment", "/api/v1/environments/:environmentId", {
+      params: Schema.Struct({
         environmentId: EnvironmentIdFromString
-      }))
-      .addSuccess(Schema.Void)
-      .addError(Errors.Unauthorized, { status: 401 })
-      .addError(Errors.Forbidden, { status: 403 })
-      .addError(Errors.EnvironmentNotFound, { status: 404 })
-      .addError(Errors.DatabaseError, { status: 500 })
+      }),
+      error: [Errors.Unauthorized, Errors.Forbidden, Errors.EnvironmentNotFound, Errors.DatabaseError]
+    })
   )
   .add(
-    HttpApiEndpoint.put("reorderEnvironment", "/api/v1/environments/:environmentId/reorder")
-      .setPath(Schema.Struct({
+    HttpApiEndpoint.put("reorderEnvironment", "/api/v1/environments/:environmentId/reorder", {
+      params: Schema.Struct({
         environmentId: EnvironmentIdFromString
-      }))
-      .setPayload(
-        Schema.Struct({
-          newOrder: Schema.Number.pipe(Schema.int(), Schema.greaterThanOrEqualTo(0))
-        })
-      )
-      .addSuccess(Schema.Void)
-      .addError(Errors.Unauthorized, { status: 401 })
-      .addError(Errors.Forbidden, { status: 403 })
-      .addError(Errors.EnvironmentNotFound, { status: 404 })
-      .addError(Errors.DatabaseError, { status: 500 })
+      }),
+      payload: Schema.Struct({
+        newOrder: Schema.Number.check(Schema.isInt(), Schema.isGreaterThanOrEqualTo(0))
+      }),
+      error: [Errors.Unauthorized, Errors.Forbidden, Errors.EnvironmentNotFound, Errors.DatabaseError]
+    })
   )
   .add(
-    HttpApiEndpoint.del("deleteEnvironment", "/api/v1/environments/:environmentId/hard")
-      .setPath(Schema.Struct({
+    HttpApiEndpoint.delete("deleteEnvironment", "/api/v1/environments/:environmentId/hard", {
+      params: Schema.Struct({
         environmentId: EnvironmentIdFromString
-      }))
-      .addSuccess(Schema.Void)
-      .addError(Errors.Unauthorized, { status: 401 })
-      .addError(Errors.Forbidden, { status: 403 })
-      .addError(Errors.EnvironmentNotFound, { status: 404 })
-      .addError(Errors.EnvironmentHasDeployments, { status: 409 })
-      .addError(Errors.DatabaseError, { status: 500 })
+      }),
+      error: [
+        Errors.Unauthorized,
+        Errors.Forbidden,
+        Errors.EnvironmentNotFound,
+        Errors.EnvironmentHasDeployments,
+        Errors.DatabaseError
+      ]
+    })
   )
 {}
 
@@ -314,76 +289,74 @@ export class EnvironmentsGroup extends HttpApiGroup.make("environments")
 
 export class ServicesGroup extends HttpApiGroup.make("services")
   .add(
-    HttpApiEndpoint.get("listServices", "/api/v1/projects/:projectId/services")
-      .setPath(Schema.Struct({ projectId: ProjectIdFromString }))
-      .addSuccess(
-        Schema.Struct({
-          services: Schema.Array(Service)
-        })
-      )
-      .addError(Errors.Unauthorized, { status: 401 })
-      .addError(Errors.ProjectNotFound, { status: 404 })
-      .addError(Errors.DatabaseError, { status: 500 })
+    HttpApiEndpoint.get("listServices", "/api/v1/projects/:projectId/services", {
+      params: Schema.Struct({ projectId: ProjectIdFromString }),
+      success: Schema.Struct({
+        services: Schema.Array(Service)
+      }),
+      error: [Errors.Unauthorized, Errors.ProjectNotFound, Errors.DatabaseError]
+    })
   )
   .add(
-    HttpApiEndpoint.post("createService", "/api/v1/projects/:projectId/services")
-      .setPath(Schema.Struct({ projectId: ProjectIdFromString }))
-      .setPayload(CreateServiceInput)
-      .addSuccess(
-        Schema.Struct({
-          service: Service
-        })
-      )
-      .addError(Errors.Unauthorized, { status: 401 })
-      .addError(Errors.Forbidden, { status: 403 })
-      .addError(Errors.PlanLimitExceeded, { status: 403 })
-      .addError(Errors.ProjectNotFound, { status: 404 })
-      .addError(Errors.ServiceAlreadyExists, { status: 409 })
-      .addError(Errors.ValidationError, { status: 400 })
-      .addError(Errors.DatabaseError, { status: 500 })
+    HttpApiEndpoint.post("createService", "/api/v1/projects/:projectId/services", {
+      params: Schema.Struct({ projectId: ProjectIdFromString }),
+      payload: CreateServiceInput,
+      success: Schema.Struct({
+        service: Service
+      }),
+      error: [
+        Errors.Unauthorized,
+        Errors.Forbidden,
+        Errors.PlanLimitExceeded,
+        Errors.ProjectNotFound,
+        Errors.ServiceAlreadyExists,
+        Errors.ValidationError,
+        Errors.DatabaseError
+      ]
+    })
   )
   .add(
-    HttpApiEndpoint.put("updateService", "/api/v1/projects/:projectId/services/:serviceId")
-      .setPath(Schema.Struct({
+    HttpApiEndpoint.put("updateService", "/api/v1/projects/:projectId/services/:serviceId", {
+      params: Schema.Struct({
         projectId: ProjectIdFromString,
         serviceId: ServiceIdFromString
-      }))
-      .setPayload(UpdateServiceInput)
-      .addSuccess(
-        Schema.Struct({
-          service: Service
-        })
-      )
-      .addError(Errors.Unauthorized, { status: 401 })
-      .addError(Errors.Forbidden, { status: 403 })
-      .addError(Errors.ServiceNotFound, { status: 404 })
-      .addError(Errors.ValidationError, { status: 400 })
-      .addError(Errors.DatabaseError, { status: 500 })
+      }),
+      payload: UpdateServiceInput,
+      success: Schema.Struct({
+        service: Service
+      }),
+      error: [
+        Errors.Unauthorized,
+        Errors.Forbidden,
+        Errors.ServiceNotFound,
+        Errors.ValidationError,
+        Errors.DatabaseError
+      ]
+    })
   )
   .add(
-    HttpApiEndpoint.del("archiveService", "/api/v1/projects/:projectId/services/:serviceId")
-      .setPath(Schema.Struct({
+    HttpApiEndpoint.delete("archiveService", "/api/v1/projects/:projectId/services/:serviceId", {
+      params: Schema.Struct({
         projectId: ProjectIdFromString,
         serviceId: ServiceIdFromString
-      }))
-      .addSuccess(Schema.Void)
-      .addError(Errors.Unauthorized, { status: 401 })
-      .addError(Errors.Forbidden, { status: 403 })
-      .addError(Errors.ServiceNotFound, { status: 404 })
-      .addError(Errors.DatabaseError, { status: 500 })
+      }),
+      error: [Errors.Unauthorized, Errors.Forbidden, Errors.ServiceNotFound, Errors.DatabaseError]
+    })
   )
   .add(
-    HttpApiEndpoint.del("deleteService", "/api/v1/projects/:projectId/services/:serviceId/hard")
-      .setPath(Schema.Struct({
+    HttpApiEndpoint.delete("deleteService", "/api/v1/projects/:projectId/services/:serviceId/hard", {
+      params: Schema.Struct({
         projectId: ProjectIdFromString,
         serviceId: ServiceIdFromString
-      }))
-      .addSuccess(Schema.Void)
-      .addError(Errors.Unauthorized, { status: 401 })
-      .addError(Errors.Forbidden, { status: 403 })
-      .addError(Errors.ServiceNotFound, { status: 404 })
-      .addError(Errors.ServiceHasDeployments, { status: 409 })
-      .addError(Errors.DatabaseError, { status: 500 })
+      }),
+      error: [
+        Errors.Unauthorized,
+        Errors.Forbidden,
+        Errors.ServiceNotFound,
+        Errors.ServiceHasDeployments,
+        Errors.DatabaseError
+      ]
+    })
   )
 {}
 
@@ -393,39 +366,36 @@ export class ServicesGroup extends HttpApiGroup.make("services")
 
 export class ApiKeysGroup extends HttpApiGroup.make("apiKeys")
   .add(
-    HttpApiEndpoint.get("listApiKeys", "/api/v1/projects/:projectId/api-keys")
-      .setPath(Schema.Struct({ projectId: ProjectIdFromString }))
-      .addSuccess(
-        Schema.Struct({
-          apiKeys: Schema.Array(ApiKeyResponse)
-        })
-      )
-      .addError(Errors.Unauthorized, { status: 401 })
-      .addError(Errors.ProjectNotFound, { status: 404 })
-      .addError(Errors.DatabaseError, { status: 500 })
+    HttpApiEndpoint.get("listApiKeys", "/api/v1/projects/:projectId/api-keys", {
+      params: Schema.Struct({ projectId: ProjectIdFromString }),
+      success: Schema.Struct({
+        apiKeys: Schema.Array(ApiKeyResponse)
+      }),
+      error: [Errors.Unauthorized, Errors.ProjectNotFound, Errors.DatabaseError]
+    })
   )
   .add(
-    HttpApiEndpoint.post("createApiKey", "/api/v1/projects/:projectId/api-keys")
-      .setPath(Schema.Struct({ projectId: ProjectIdFromString }))
-      .setPayload(CreateApiKeyInput)
-      .addSuccess(ApiKeyResponse)
-      .addError(Errors.Unauthorized, { status: 401 })
-      .addError(Errors.Forbidden, { status: 403 })
-      .addError(Errors.ProjectNotFound, { status: 404 })
-      .addError(Errors.ValidationError, { status: 400 })
-      .addError(Errors.DatabaseError, { status: 500 })
+    HttpApiEndpoint.post("createApiKey", "/api/v1/projects/:projectId/api-keys", {
+      params: Schema.Struct({ projectId: ProjectIdFromString }),
+      payload: CreateApiKeyInput,
+      success: ApiKeyResponse,
+      error: [
+        Errors.Unauthorized,
+        Errors.Forbidden,
+        Errors.ProjectNotFound,
+        Errors.ValidationError,
+        Errors.DatabaseError
+      ]
+    })
   )
   .add(
-    HttpApiEndpoint.del("revokeApiKey", "/api/v1/projects/:projectId/api-keys/:apiKeyId")
-      .setPath(Schema.Struct({
+    HttpApiEndpoint.delete("revokeApiKey", "/api/v1/projects/:projectId/api-keys/:apiKeyId", {
+      params: Schema.Struct({
         projectId: ProjectIdFromString,
         apiKeyId: Schema.String
-      }))
-      .addSuccess(Schema.Void)
-      .addError(Errors.Unauthorized, { status: 401 })
-      .addError(Errors.Forbidden, { status: 403 })
-      .addError(Errors.ApiKeyNotFound, { status: 404 })
-      .addError(Errors.DatabaseError, { status: 500 })
+      }),
+      error: [Errors.Unauthorized, Errors.Forbidden, Errors.ApiKeyNotFound, Errors.DatabaseError]
+    })
   )
 {}
 
@@ -435,31 +405,33 @@ export class ApiKeysGroup extends HttpApiGroup.make("apiKeys")
 
 export class VersionPatternsGroup extends HttpApiGroup.make("versionPatterns")
   .add(
-    HttpApiEndpoint.get("getVersionPattern", "/api/v1/projects/:projectId/version-patterns")
-      .setPath(Schema.Struct({ projectId: ProjectIdFromString }))
-      .addSuccess(VersionPattern)
-      .addError(Errors.Unauthorized, { status: 401 })
-      .addError(Errors.ProjectNotFound, { status: 404 })
-      .addError(Errors.DatabaseError, { status: 500 })
+    HttpApiEndpoint.get("getVersionPattern", "/api/v1/projects/:projectId/version-patterns", {
+      params: Schema.Struct({ projectId: ProjectIdFromString }),
+      success: VersionPattern,
+      error: [Errors.Unauthorized, Errors.ProjectNotFound, Errors.DatabaseError]
+    })
   )
   .add(
-    HttpApiEndpoint.put("updateVersionPattern", "/api/v1/projects/:projectId/version-patterns")
-      .setPath(Schema.Struct({ projectId: ProjectIdFromString }))
-      .setPayload(UpdateVersionPatternInput)
-      .addSuccess(VersionPattern)
-      .addError(Errors.Unauthorized, { status: 401 })
-      .addError(Errors.Forbidden, { status: 403 })
-      .addError(Errors.ProjectNotFound, { status: 404 })
-      .addError(Errors.ValidationError, { status: 400 })
-      .addError(Errors.DatabaseError, { status: 500 })
+    HttpApiEndpoint.put("updateVersionPattern", "/api/v1/projects/:projectId/version-patterns", {
+      params: Schema.Struct({ projectId: ProjectIdFromString }),
+      payload: UpdateVersionPatternInput,
+      success: VersionPattern,
+      error: [
+        Errors.Unauthorized,
+        Errors.Forbidden,
+        Errors.ProjectNotFound,
+        Errors.ValidationError,
+        Errors.DatabaseError
+      ]
+    })
   )
   .add(
-    HttpApiEndpoint.post("testPattern", "/api/v1/projects/:projectId/version-patterns/test")
-      .setPath(Schema.Struct({ projectId: ProjectIdFromString }))
-      .setPayload(TestPatternRequest)
-      .addSuccess(TestPatternResponse)
-      .addError(Errors.Unauthorized, { status: 401 })
-      .addError(Errors.ValidationError, { status: 400 })
+    HttpApiEndpoint.post("testPattern", "/api/v1/projects/:projectId/version-patterns/test", {
+      params: Schema.Struct({ projectId: ProjectIdFromString }),
+      payload: TestPatternRequest,
+      success: TestPatternResponse,
+      error: [Errors.Unauthorized, Errors.ValidationError]
+    })
   )
 {}
 
@@ -469,10 +441,10 @@ export class VersionPatternsGroup extends HttpApiGroup.make("versionPatterns")
 
 export class UserGroup extends HttpApiGroup.make("user")
   .add(
-    HttpApiEndpoint.get("getCurrentUser", "/api/v1/user/me")
-      .addSuccess(User)
-      .addError(Errors.Unauthorized, { status: 401 })
-      .addError(Errors.DatabaseError, { status: 500 })
+    HttpApiEndpoint.get("getCurrentUser", "/api/v1/user/me", {
+      success: User,
+      error: [Errors.Unauthorized, Errors.DatabaseError]
+    })
   )
 {}
 
@@ -490,14 +462,16 @@ export class UserGroup extends HttpApiGroup.make("user")
  */
 export class AuthGroup extends HttpApiGroup.make("auth")
   .add(
-    HttpApiEndpoint.get("handleAuth", "/api/auth/*")
+    HttpApiEndpoint.get("handleAuth", "/api/auth/*", {
       // Better Auth returns raw HTTP responses, so we don't define a success schema
       // The response is handled directly by the Better Auth handler
-      .addError(Errors.DatabaseError, { status: 500 })
+      error: [Errors.DatabaseError]
+    })
   )
   .add(
-    HttpApiEndpoint.post("handleAuthPost", "/api/auth/*")
-      .addError(Errors.DatabaseError, { status: 500 })
+    HttpApiEndpoint.post("handleAuthPost", "/api/auth/*", {
+      error: [Errors.DatabaseError]
+    })
   )
 {}
 
@@ -514,8 +488,8 @@ export class AuthGroup extends HttpApiGroup.make("auth")
  * This provides a cleaner authorization approach than checking `requireWriteAccess`
  * in every single endpoint handler.
  */
-export class DemoUserMiddleware extends HttpApiMiddleware.Tag<DemoUserMiddleware>()("DemoUserMiddleware", {
-  failure: Forbidden
+export class DemoUserMiddleware extends HttpApiMiddleware.Service<DemoUserMiddleware>()("DemoUserMiddleware", {
+  error: HttpApiError.Forbidden
 }) {}
 
 // ============================================================================

@@ -1,19 +1,14 @@
-import { Schema } from "effect"
-import { pipe } from "effect/Function"
-import * as ParseResult from "effect/ParseResult"
+import { Effect, Schema, SchemaGetter, SchemaIssue } from "effect"
 import { ObjectId as MongoObjectId } from "mongodb"
 
 /**
  * Schema for MongoDB ObjectId that stays as ObjectId instance
  * Used internally in repositories
  */
-export const ObjectIdFromSelf = pipe(
-  Schema.instanceOf(MongoObjectId),
-  Schema.annotations({
-    identifier: "ObjectIdFromSelf",
-    description: "MongoDB ObjectId instance"
-  })
-)
+export const ObjectIdFromSelf = Schema.instanceOf(MongoObjectId, {
+  identifier: "ObjectIdFromSelf",
+  description: "MongoDB ObjectId instance"
+})
 
 /**
  * Schema that transforms between string (external) and ObjectId (internal)
@@ -22,34 +17,26 @@ export const ObjectIdFromSelf = pipe(
  *
  * This keeps ObjectId internal to repositories - external code only sees strings
  */
-export const ObjectIdFromString = Schema.transformOrFail(
-  Schema.String.pipe(
-    Schema.pattern(/^[0-9a-fA-F]{24}$/),
-    Schema.annotations({
-      description: "24-character hexadecimal ObjectId string"
-    })
-  ),
-  ObjectIdFromSelf,
-  {
-    decode: (str, _, ast) => {
-      try {
-        return ParseResult.succeed(new MongoObjectId(str))
-      } catch (error: any) {
-        return ParseResult.fail(
-          new ParseResult.Type(ast, str, `Invalid ObjectId format: ${error.message}`)
-        )
-      }
-    },
-    encode: (objectId, _, ast) => {
-      try {
-        return ParseResult.succeed(objectId.toHexString())
-      } catch (error: any) {
-        return ParseResult.fail(
-          new ParseResult.Type(ast, objectId, `Failed to convert ObjectId to string: ${error.message}`)
-        )
-      }
-    }
-  }
+export const ObjectIdFromString = Schema.String.pipe(
+  Schema.check(Schema.isPattern(/^[0-9a-fA-F]{24}$/)),
+  Schema.annotate({
+    description: "24-character hexadecimal ObjectId string"
+  }),
+  Schema.decodeTo(ObjectIdFromSelf, {
+    decode: SchemaGetter.transformOrFail((str) =>
+      Effect.try({
+        try: () => new MongoObjectId(str),
+        catch: (error: any) => new SchemaIssue.InvalidValue({ message: `Invalid ObjectId format: ${error.message}` })
+      })
+    ),
+    encode: SchemaGetter.transformOrFail((objectId) =>
+      Effect.try({
+        try: () => objectId.toHexString(),
+        catch: (error: any) =>
+          new SchemaIssue.InvalidValue({ message: `Failed to convert ObjectId to string: ${error.message}` })
+      })
+    )
+  })
 )
 
 /**

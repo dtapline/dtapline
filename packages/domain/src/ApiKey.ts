@@ -1,4 +1,4 @@
-import { Schema } from "effect"
+import { Effect, Schema } from "effect"
 import { ProjectId } from "./Project.js"
 import { UserId } from "./User.js"
 
@@ -6,7 +6,7 @@ import { UserId } from "./User.js"
 export class ApiKeyId extends Schema.String.pipe(Schema.brand("ApiKeyId")) {}
 
 // API Key scopes
-export const ApiKeyScope = Schema.Literal("deployments:write", "deployments:read", "admin")
+export const ApiKeyScope = Schema.Literals(["deployments:write", "deployments:read", "admin"])
 export type ApiKeyScope = Schema.Schema.Type<typeof ApiKeyScope>
 
 // API Key schema (stored in database)
@@ -16,7 +16,7 @@ export class ApiKey extends Schema.Class<ApiKey>("ApiKey")({
   userId: UserId,
   keyHash: Schema.String, // bcrypt hash of the key
   keyPrefix: Schema.String, // First few characters for identification (e.g., "cm_XyZ")
-  name: Schema.String.pipe(Schema.minLength(1), Schema.maxLength(100)),
+  name: Schema.NonEmptyString.check(Schema.isMaxLength(100)),
   scopes: Schema.Array(ApiKeyScope),
   createdAt: Schema.Date,
   lastUsedAt: Schema.optional(Schema.Date),
@@ -25,8 +25,11 @@ export class ApiKey extends Schema.Class<ApiKey>("ApiKey")({
 
 // Create API key input
 export class CreateApiKeyInput extends Schema.Struct({
-  name: Schema.String.pipe(Schema.minLength(1), Schema.maxLength(100)),
-  scopes: Schema.optionalWith(Schema.Array(ApiKeyScope), { default: () => ["deployments:write"] as const })
+  name: Schema.NonEmptyString.check(Schema.isMaxLength(100)),
+  scopes: Schema.Array(ApiKeyScope).pipe(
+    Schema.optional,
+    Schema.withDecodingDefault(Effect.succeed(["deployments:write"] as const))
+  )
 }) {}
 
 // API Key response (includes full key only once during creation)

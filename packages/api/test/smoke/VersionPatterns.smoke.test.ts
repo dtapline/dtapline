@@ -25,7 +25,7 @@ describe("Version Patterns API Smoke Tests", () => {
       return data.project.id
     })
 
-  it.scoped("GET /api/v1/projects/:projectId/version-patterns returns default pattern", () =>
+  it.effect("GET /api/v1/projects/:projectId/version-patterns returns default pattern", () =>
     Effect.gen(function*() {
       const app = yield* setupTestApp
       yield* signUp(app, `vp-get-${Date.now()}@example.com`)
@@ -45,7 +45,7 @@ describe("Version Patterns API Smoke Tests", () => {
       expect(data.defaultPattern.length).toBeGreaterThan(0)
     }))
 
-  it.scoped("PUT /api/v1/projects/:projectId/version-patterns updates the version pattern", () =>
+  it.effect("PUT /api/v1/projects/:projectId/version-patterns updates the version pattern", () =>
     Effect.gen(function*() {
       const app = yield* setupTestApp
       yield* signUp(app, `vp-update-${Date.now()}@example.com`)
@@ -64,7 +64,7 @@ describe("Version Patterns API Smoke Tests", () => {
       expect(data.defaultPattern).toBe("release-(\\d+\\.\\d+\\.\\d+)")
     }))
 
-  it.scoped("POST /api/v1/projects/:projectId/version-patterns/test tests a pattern successfully", () =>
+  it.effect("POST /api/v1/projects/:projectId/version-patterns/test tests a pattern successfully", () =>
     Effect.gen(function*() {
       const app = yield* setupTestApp
       yield* signUp(app, `vp-test-match-${Date.now()}@example.com`)
@@ -86,7 +86,7 @@ describe("Version Patterns API Smoke Tests", () => {
       expect(data.extractedVersion).toBe("1.2.3")
     }))
 
-  it.scoped("POST /api/v1/projects/:projectId/version-patterns/test returns failure for non-matching pattern", () =>
+  it.effect("POST /api/v1/projects/:projectId/version-patterns/test returns failure for non-matching pattern", () =>
     Effect.gen(function*() {
       const app = yield* setupTestApp
       yield* signUp(app, `vp-test-nomatch-${Date.now()}@example.com`)

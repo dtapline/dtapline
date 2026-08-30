@@ -14,7 +14,8 @@ export class ProjectNotFound extends Schema.TaggedError<ProjectNotFound>()(
   {
     projectId: Schema.String,
     message: Schema.String
-  }
+  },
+  { httpApiStatus: 404 }
 ) {}
 
 export class ProjectAlreadyExists extends Schema.TaggedError<ProjectAlreadyExists>()(
@@ -22,7 +23,8 @@ export class ProjectAlreadyExists extends Schema.TaggedError<ProjectAlreadyExist
   {
     name: Schema.String,
     message: Schema.String
-  }
+  },
+  { httpApiStatus: 409 }
 ) {}
 
 // Environment errors
@@ -31,7 +33,8 @@ export class EnvironmentNotFound extends Schema.TaggedError<EnvironmentNotFound>
   {
     environmentId: Schema.String,
     message: Schema.String
-  }
+  },
+  { httpApiStatus: 404 }
 ) {}
 
 export class EnvironmentAlreadyExists extends Schema.TaggedError<EnvironmentAlreadyExists>()(
@@ -40,7 +43,8 @@ export class EnvironmentAlreadyExists extends Schema.TaggedError<EnvironmentAlre
     projectId: Schema.String,
     name: Schema.String,
     message: Schema.String
-  }
+  },
+  { httpApiStatus: 409 }
 ) {}
 
 export class EnvironmentHasDeployments extends Schema.TaggedError<EnvironmentHasDeployments>()(
@@ -49,7 +53,8 @@ export class EnvironmentHasDeployments extends Schema.TaggedError<EnvironmentHas
     environmentId: Schema.String,
     deploymentCount: Schema.Number,
     message: Schema.String
-  }
+  },
+  { httpApiStatus: 409 }
 ) {}
 
 // Service errors
@@ -58,7 +63,8 @@ export class ServiceNotFound extends Schema.TaggedError<ServiceNotFound>()(
   {
     serviceId: Schema.String,
     message: Schema.String
-  }
+  },
+  { httpApiStatus: 404 }
 ) {}
 
 export class ServiceAlreadyExists extends Schema.TaggedError<ServiceAlreadyExists>()(
@@ -67,7 +73,8 @@ export class ServiceAlreadyExists extends Schema.TaggedError<ServiceAlreadyExist
     projectId: Schema.String,
     name: Schema.String,
     message: Schema.String
-  }
+  },
+  { httpApiStatus: 409 }
 ) {}
 
 export class ServiceHasDeployments extends Schema.TaggedError<ServiceHasDeployments>()(
@@ -76,7 +83,8 @@ export class ServiceHasDeployments extends Schema.TaggedError<ServiceHasDeployme
     serviceId: Schema.String,
     deploymentCount: Schema.Number,
     message: Schema.String
-  }
+  },
+  { httpApiStatus: 409 }
 ) {}
 
 // Deployment errors
@@ -85,7 +93,8 @@ export class DeploymentNotFound extends Schema.TaggedError<DeploymentNotFound>()
   {
     deploymentId: Schema.String,
     message: Schema.String
-  }
+  },
+  { httpApiStatus: 404 }
 ) {}
 
 // API Key errors
@@ -94,21 +103,24 @@ export class ApiKeyNotFound extends Schema.TaggedError<ApiKeyNotFound>()(
   {
     apiKeyId: Schema.String,
     message: Schema.String
-  }
+  },
+  { httpApiStatus: 404 }
 ) {}
 
 export class UnauthorizedApiKey extends Schema.TaggedError<UnauthorizedApiKey>()(
   "UnauthorizedApiKey",
   {
     message: Schema.String
-  }
+  },
+  { httpApiStatus: 401 }
 ) {}
 
 export class InvalidApiKey extends Schema.TaggedError<InvalidApiKey>()(
   "InvalidApiKey",
   {
     message: Schema.String
-  }
+  },
+  { httpApiStatus: 401 }
 ) {}
 
 export class ApiKeyExpired extends Schema.TaggedError<ApiKeyExpired>()(
@@ -117,7 +129,8 @@ export class ApiKeyExpired extends Schema.TaggedError<ApiKeyExpired>()(
     apiKeyId: Schema.String,
     expiresAt: Schema.Date,
     message: Schema.String
-  }
+  },
+  { httpApiStatus: 401 }
 ) {}
 
 // Database errors
@@ -127,7 +140,8 @@ export class DatabaseError extends Schema.TaggedError<DatabaseError>()(
     operation: Schema.String,
     cause: Schema.Unknown,
     message: Schema.String
-  }
+  },
+  { httpApiStatus: 500 }
 ) {}
 
 // Validation errors
@@ -136,7 +150,8 @@ export class ValidationError extends Schema.TaggedError<ValidationError>()(
   {
     field: Schema.String,
     message: Schema.String
-  }
+  },
+  { httpApiStatus: 400 }
 ) {}
 
 // Authorization errors
@@ -144,7 +159,8 @@ export class Unauthorized extends Schema.TaggedError<Unauthorized>()(
   "Unauthorized",
   {
     message: Schema.String
-  }
+  },
+  { httpApiStatus: 401 }
 ) {}
 
 export class Forbidden extends Schema.TaggedError<Forbidden>()(
@@ -152,7 +168,8 @@ export class Forbidden extends Schema.TaggedError<Forbidden>()(
   {
     resource: Schema.String,
     message: Schema.String
-  }
+  },
+  { httpApiStatus: 403 }
 ) {}
 
 // Plan limit errors
@@ -163,5 +180,6 @@ export class PlanLimitExceeded extends Schema.TaggedError<PlanLimitExceeded>()(
     resource: Schema.String,
     limit: Schema.Number,
     message: Schema.String
-  }
+  },
+  { httpApiStatus: 403 }
 ) {}

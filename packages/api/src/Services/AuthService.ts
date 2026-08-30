@@ -1,14 +1,14 @@
 import { Forbidden, Unauthorized } from "@dtapline/domain/Errors"
-import type { User, UserRole } from "@dtapline/domain/User"
-import { UserId } from "@dtapline/domain/User"
-import type { HttpServerRequest } from "@effect/platform"
+import type { UserRole } from "@dtapline/domain/User"
+import { User, UserId } from "@dtapline/domain/User"
 import { Context, Effect, Layer, Schema } from "effect"
+import type { HttpServerRequest } from "effect/unstable/http"
 import { BetterAuthInstance } from "../Auth.js"
 
 /**
  * AuthService interface
  */
-export interface AuthService {
+export class AuthService extends Context.Service<AuthService, {
   /**
    * Get the currently authenticated user from the request
    * Fails with Unauthorized if no valid session
@@ -32,12 +32,7 @@ export interface AuthService {
   readonly getUserId: (
     request: HttpServerRequest.HttpServerRequest
   ) => Effect.Effect<Schema.Schema.Type<typeof UserId>, Unauthorized>
-}
-
-/**
- * Service tag for authentication
- */
-export const AuthService = Context.GenericTag<AuthService>("AuthService")
+}>()("AuthService") {}
 
 /**
  * Live implementation of AuthService using Better Auth
@@ -89,7 +84,7 @@ export const AuthServiceLive = Layer.effect(
           role?: string
         }
 
-        const user: User = {
+        const user = new User({
           id: userId,
           email: session.user.email,
           name: session.user.name,
@@ -98,7 +93,7 @@ export const AuthServiceLive = Layer.effect(
           role: (betterAuthUser.role || "freeUser") as UserRole,
           createdAt: new Date(session.user.createdAt),
           updatedAt: new Date(session.user.updatedAt)
-        }
+        })
 
         return user
       })

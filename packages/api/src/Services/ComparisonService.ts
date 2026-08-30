@@ -37,20 +37,17 @@ export interface EnvironmentComparison {
  * Comparison Service
  * Handles comparing deployment state between environments
  */
-export class ComparisonService extends Context.Tag("ComparisonService")<
-  ComparisonService,
-  {
-    /**
-     * Compare two environments and show version differences
-     * Generates GitHub compare URLs when repository URLs are available
-     */
-    readonly compareEnvironments: (
-      projectId: string,
-      environment1Id: string,
-      environment2Id: string
-    ) => Effect.Effect<EnvironmentComparison, ProjectNotFound | EnvironmentNotFound | DatabaseError>
-  }
->() {}
+export class ComparisonService extends Context.Service<ComparisonService, {
+  /**
+   * Compare two environments and show version differences
+   * Generates GitHub compare URLs when repository URLs are available
+   */
+  readonly compareEnvironments: (
+    projectId: string,
+    environment1Id: string,
+    environment2Id: string
+  ) => Effect.Effect<EnvironmentComparison, ProjectNotFound | EnvironmentNotFound | DatabaseError>
+}>()("ComparisonService") {}
 
 /**
  * Generate GitHub compare URL

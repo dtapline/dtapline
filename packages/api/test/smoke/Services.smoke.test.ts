@@ -27,7 +27,7 @@ describe("Services API Smoke Tests", () => {
       return data.project.id
     })
 
-  it.scoped("GET /api/v1/projects/:projectId/services returns empty list initially", () =>
+  it.effect("GET /api/v1/projects/:projectId/services returns empty list initially", () =>
     Effect.gen(function*() {
       const app = yield* setupTestApp
       yield* signUp(app, `svc-list-${Date.now()}@example.com`)
@@ -41,7 +41,7 @@ describe("Services API Smoke Tests", () => {
       expect(data.services).toHaveLength(0)
     }))
 
-  it.scoped("POST /api/v1/projects/:projectId/services creates a new service", () =>
+  it.effect("POST /api/v1/projects/:projectId/services creates a new service", () =>
     Effect.gen(function*() {
       const app = yield* setupTestApp
       yield* signUp(app, `svc-create-${Date.now()}@example.com`)
@@ -61,7 +61,7 @@ describe("Services API Smoke Tests", () => {
       expect(data.service.id).toBeDefined()
     }))
 
-  it.scoped("PUT /api/v1/projects/:projectId/services/:serviceId updates a service", () =>
+  it.effect("PUT /api/v1/projects/:projectId/services/:serviceId updates a service", () =>
     Effect.gen(function*() {
       const app = yield* setupTestApp
       yield* signUp(app, `svc-update-${Date.now()}@example.com`)
@@ -88,7 +88,7 @@ describe("Services API Smoke Tests", () => {
       expect(data.service.id).toBe(service.id)
     }))
 
-  it.scoped("DELETE /api/v1/projects/:projectId/services/:serviceId archives a service", () =>
+  it.effect("DELETE /api/v1/projects/:projectId/services/:serviceId archives a service", () =>
     Effect.gen(function*() {
       const app = yield* setupTestApp
       yield* signUp(app, `svc-archive-${Date.now()}@example.com`)
@@ -115,7 +115,7 @@ describe("Services API Smoke Tests", () => {
       expect(data.services.find((s) => s.id === service.id)).toBeUndefined()
     }))
 
-  it.scoped("DELETE /api/v1/projects/:projectId/services/:serviceId/hard hard-deletes a service", () =>
+  it.effect("DELETE /api/v1/projects/:projectId/services/:serviceId/hard hard-deletes a service", () =>
     Effect.gen(function*() {
       const app = yield* setupTestApp
       yield* signUp(app, `svc-harddelete-${Date.now()}@example.com`)

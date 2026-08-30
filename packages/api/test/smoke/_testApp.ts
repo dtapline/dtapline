@@ -1,7 +1,7 @@
 import type { User } from "@dtapline/domain/User"
-import { Etag, HttpApiBuilder } from "@effect/platform"
-import { NodeContext, NodeHttpPlatform, NodeHttpServer } from "@effect/platform-node"
+import { NodeHttpPlatform, NodeHttpServer, NodeServices } from "@effect/platform-node"
 import { Effect, Layer } from "effect"
+import { Etag, HttpRouter } from "effect/unstable/http"
 import { MongoClient } from "mongodb"
 import supertest from "supertest"
 import { inject } from "vitest"
@@ -108,28 +108,25 @@ export const setupTestApp = Effect.gen(function*() {
 
   // Build the raw HttpApp and convert to a Node.js (req, res) => void handler.
   //
-  // IMPORTANT: Router.Live and Middleware.layer must be merged into the *same*
-  // Layer.provide call as appLayer (DtaplineApiLive + its groups). Each group
-  // internally calls Router.use(), which does Layer.provide(Router.Live) — but
-  // Effect's Layer memoization means it reuses an existing Router.Live from
-  // context rather than creating a fresh one. If Router.Live is provided
-  // separately (a second Effect.provide), it arrives after the groups are built,
-  // so every group gets its own fresh empty router and the outer httpApp sees an
-  // empty router → every route returns 404.
-  //
-  // Solution: merge appLayer + platform layers into one and provide in one call.
-  const fullLayer = Layer.mergeAll(
-    appLayer,
-    NodeHttpPlatform.layer,
-    NodeContext.layer,
+  // In Effect 4, HttpApiBuilder.layer registers routes into the ambient
+  // HttpRouter service. HttpRouter.toHttpEffect builds the final app effect
+  // directly from the app layer, so no manual Router.Live/Middleware.layer
+  // wiring is needed here (unlike Effect 3's HttpApiBuilder.Router.Live).
+  const platformLayer = Layer.mergeAll(
+    NodeServices.layer,
     Etag.layer,
-    HttpApiBuilder.Router.Live,
-    HttpApiBuilder.Middleware.layer
+    NodeHttpPlatform.layer.pipe(
+      Layer.provide(NodeServices.layer),
+      Layer.provide(Etag.layer)
+    )
   )
 
-  const nodeHandler = yield* HttpApiBuilder.httpApp.pipe(
-    Effect.flatMap((app) => NodeHttpServer.makeHandler(app)),
-    Effect.provide(fullLayer)
+  const fullLayer = appLayer.pipe(Layer.provide(platformLayer))
+
+  const scope = yield* Effect.scope
+
+  const nodeHandler = yield* HttpRouter.toHttpEffect(fullLayer).pipe(
+    Effect.flatMap((app) => NodeHttpServer.makeHandler(app, { scope }))
   )
 
   return supertest.agent(nodeHandler)

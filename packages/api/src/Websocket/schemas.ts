@@ -26,28 +26,31 @@ const BaseWebsocketRequest = S.Struct({
 })
 
 export const WebsocketConnectRequest = S.Struct({
-  eventType: S.Literal("CONNECT")
-}).pipe(S.extend(BaseWebsocketRequest))
+  eventType: S.Literal("CONNECT"),
+  ...BaseWebsocketRequest.fields
+})
 export type WebsocketConnectRequest = S.Schema.Type<typeof WebsocketConnectRequest>
 
 export const WebsocketMessageRequest = S.Struct({
   eventType: S.Literal("MESSAGE"),
-  messageId: S.String
-}).pipe(S.extend(BaseWebsocketRequest))
+  messageId: S.String,
+  ...BaseWebsocketRequest.fields
+})
 export type WebsocketMessageRequest = S.Schema.Type<typeof WebsocketMessageRequest>
 
 export const WebsocketDisconnectRequest = S.Struct({
   eventType: S.Literal("DISCONNECT"),
   disconnectStatusCode: S.Number,
-  disconnectReason: S.String
-}).pipe(S.extend(BaseWebsocketRequest))
+  disconnectReason: S.String,
+  ...BaseWebsocketRequest.fields
+})
 export type WebsocketDisconnectRequest = S.Schema.Type<typeof WebsocketDisconnectRequest>
 
-export const WebsocketRequestContext = S.Union(
+export const WebsocketRequestContext = S.Union([
   WebsocketConnectRequest,
   WebsocketMessageRequest,
   WebsocketDisconnectRequest
-)
+])
 export type WebsocketRequestContext = S.Schema.Type<typeof WebsocketRequestContext>
 
 // ============================================================================

@@ -1,7 +1,7 @@
 import type { Unauthorized } from "@dtapline/domain/Errors"
 import { Forbidden } from "@dtapline/domain/Errors"
-import type { HttpServerRequest } from "@effect/platform"
 import { Context, Effect, Layer } from "effect"
+import type { HttpServerRequest } from "effect/unstable/http"
 import { AuthService } from "./AuthService.js"
 
 /**
@@ -9,7 +9,7 @@ import { AuthService } from "./AuthService.js"
  *
  * Handles role-based authorization checks,  specifically for read-only users (demo accounts).
  */
-export interface AuthorizationService {
+export class AuthorizationService extends Context.Service<AuthorizationService, {
   /**
    * Require write access for the current user
    *
@@ -18,9 +18,7 @@ export interface AuthorizationService {
   readonly requireWriteAccess: (
     request: HttpServerRequest.HttpServerRequest
   ) => Effect.Effect<void, Forbidden | Unauthorized>
-}
-
-export const AuthorizationService = Context.GenericTag<AuthorizationService>("AuthorizationService")
+}>()("AuthorizationService") {}
 
 export const AuthorizationServiceLive = Layer.effect(
   AuthorizationService,

@@ -8,10 +8,9 @@ import { MongoClientTag, MongoDatabase } from "./MongoDB.js"
 /**
  * Better Auth instance tag
  */
-export class BetterAuthInstance extends Context.Tag("BetterAuthInstance")<
-  BetterAuthInstance,
-  ReturnType<typeof betterAuth>
->() {}
+export class BetterAuthInstance extends Context.Service<BetterAuthInstance, ReturnType<typeof betterAuth>>()(
+  "BetterAuthInstance"
+) {}
 
 /**
  * Create Better Auth instance with MongoDB adapter and GitHub OAuth

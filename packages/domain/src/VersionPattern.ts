@@ -11,14 +11,14 @@ export class VersionPattern extends Schema.Class<VersionPattern>("VersionPattern
   // Default pattern applied to all services
   defaultPattern: Schema.String, // e.g., "v?(\\d+\\.\\d+\\.\\d+)"
   // Per-service pattern overrides
-  servicePatterns: Schema.optional(Schema.Record({ key: Schema.String, value: Schema.String })),
+  servicePatterns: Schema.optional(Schema.Record(Schema.String, Schema.String)),
   updatedAt: Schema.Date
 }) {}
 
 // Update version pattern input
 export class UpdateVersionPatternInput extends Schema.Struct({
   defaultPattern: Schema.optional(Schema.String),
-  servicePatterns: Schema.optional(Schema.Record({ key: Schema.String, value: Schema.String }))
+  servicePatterns: Schema.optional(Schema.Record(Schema.String, Schema.String))
 }) {}
 
 // Test pattern request/response

@@ -1,14 +1,9 @@
-import type {
-  CreateDeploymentInput,
-  Deployment,
-  DeploymentFilters,
-  DeploymentStatus
-} from "@dtapline/domain/Deployment"
-import { DeploymentId } from "@dtapline/domain/Deployment"
-import type { EnvironmentId } from "@dtapline/domain/Environment"
+import type { CreateDeploymentInput, DeploymentFilters, DeploymentStatus } from "@dtapline/domain/Deployment"
+import { Deployment, DeploymentId } from "@dtapline/domain/Deployment"
+import { EnvironmentId } from "@dtapline/domain/Environment"
 import { DatabaseError, DeploymentNotFound } from "@dtapline/domain/Errors"
-import type { ProjectId } from "@dtapline/domain/Project"
-import type { ServiceId } from "@dtapline/domain/Service"
+import { ProjectId } from "@dtapline/domain/Project"
+import { ServiceId } from "@dtapline/domain/Service"
 import { Context, Effect, Layer, Schema } from "effect"
 import type { ObjectId } from "mongodb"
 import { createHash } from "node:crypto"
@@ -80,57 +75,54 @@ export interface CurrentDeployment {
 /**
  * Deployments Repository interface
  */
-export class DeploymentsRepository extends Context.Tag("DeploymentsRepository")<
-  DeploymentsRepository,
-  {
-    readonly create: (
-      projectId: string,
-      environmentId: string,
-      serviceId: string,
-      version: string,
-      input: typeof CreateDeploymentInput.Type
-    ) => Effect.Effect<Deployment, DatabaseError>
+export class DeploymentsRepository extends Context.Service<DeploymentsRepository, {
+  readonly create: (
+    projectId: string,
+    environmentId: string,
+    serviceId: string,
+    version: string,
+    input: typeof CreateDeploymentInput.Type
+  ) => Effect.Effect<Deployment, DatabaseError>
 
-    readonly findById: (
-      deploymentId: string
-    ) => Effect.Effect<Deployment, DeploymentNotFound | DatabaseError>
+  readonly findById: (
+    deploymentId: string
+  ) => Effect.Effect<Deployment, DeploymentNotFound | DatabaseError>
 
-    readonly findByFilters: (
-      projectId: string,
-      filters: typeof DeploymentFilters.Type
-    ) => Effect.Effect<ReadonlyArray<Deployment>, DatabaseError>
+  readonly findByFilters: (
+    projectId: string,
+    filters: typeof DeploymentFilters.Type
+  ) => Effect.Effect<ReadonlyArray<Deployment>, DatabaseError>
 
-    readonly getCurrentState: (
-      projectId: string
-    ) => Effect.Effect<ReadonlyArray<CurrentDeployment>, DatabaseError>
+  readonly getCurrentState: (
+    projectId: string
+  ) => Effect.Effect<ReadonlyArray<CurrentDeployment>, DatabaseError>
 
-    readonly getLatestForEnvironmentService: (
-      environmentId: string,
-      serviceId: string
-    ) => Effect.Effect<Deployment | null, DatabaseError>
+  readonly getLatestForEnvironmentService: (
+    environmentId: string,
+    serviceId: string
+  ) => Effect.Effect<Deployment | null, DatabaseError>
 
-    readonly countByFilters: (
-      projectId: string,
-      filters: typeof DeploymentFilters.Type
-    ) => Effect.Effect<number, DatabaseError>
-  }
->() {}
+  readonly countByFilters: (
+    projectId: string,
+    filters: typeof DeploymentFilters.Type
+  ) => Effect.Effect<number, DatabaseError>
+}>()("DeploymentsRepository") {}
 
 /**
  * Helper to convert MongoDB document to Deployment
  * Handles backward compatibility for old deployments without deploymentHash
  */
-const docToDeployment = (doc: DeploymentDocument): any => {
+const docToDeployment = (doc: DeploymentDocument): Deployment => {
   // Lazy migration: generate hash for old deployments
   const deploymentHash = doc.deploymentHash ||
     generateDeploymentHash(doc.projectId, doc.environmentId, doc.serviceId, doc.commitSha, doc.version)
 
-  return {
+  return new Deployment({
     id: Schema.decodeSync(DeploymentId)(doc._id.toHexString()),
     deploymentHash,
-    projectId: doc.projectId as unknown as ProjectId,
-    environmentId: doc.environmentId as unknown as EnvironmentId,
-    serviceId: doc.serviceId as unknown as ServiceId,
+    projectId: Schema.decodeSync(ProjectId)(doc.projectId),
+    environmentId: Schema.decodeSync(EnvironmentId)(doc.environmentId),
+    serviceId: Schema.decodeSync(ServiceId)(doc.serviceId),
     version: doc.version,
     commitSha: doc.commitSha,
     gitTag: doc.gitTag ?? undefined,
@@ -152,7 +144,7 @@ const docToDeployment = (doc: DeploymentDocument): any => {
     cicdPlatform: doc.cicdPlatform ?? undefined,
     cicdBuildUrl: doc.cicdBuildUrl ?? undefined,
     cicdBuildId: doc.cicdBuildId ?? undefined
-  }
+  })
 }
 
 /**

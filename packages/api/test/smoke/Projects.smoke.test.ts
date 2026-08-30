@@ -19,7 +19,7 @@ import { authRequest, setupTestApp, signUp } from "./_testApp.js"
  * - GET /api/v1/projects/:projectId/compare
  */
 describe("Projects API Smoke Tests", () => {
-  it.scoped("GET /api/v1/projects without auth returns 401", () =>
+  it.effect("GET /api/v1/projects without auth returns 401", () =>
     Effect.gen(function*() {
       const app = yield* setupTestApp
 
@@ -27,7 +27,7 @@ describe("Projects API Smoke Tests", () => {
       expect(response.status).toBe(401)
     }))
 
-  it.scoped("GET /api/v1/projects with auth returns empty project list initially", () =>
+  it.effect("GET /api/v1/projects with auth returns empty project list initially", () =>
     Effect.gen(function*() {
       const app = yield* setupTestApp
       yield* signUp(app, `projects-list-${Date.now()}@example.com`)
@@ -40,7 +40,7 @@ describe("Projects API Smoke Tests", () => {
       expect(data.projects).toHaveLength(0)
     }))
 
-  it.scoped("POST /api/v1/projects creates a new project", () =>
+  it.effect("POST /api/v1/projects creates a new project", () =>
     Effect.gen(function*() {
       const app = yield* setupTestApp
       yield* signUp(app, `projects-create-${Date.now()}@example.com`)
@@ -56,7 +56,7 @@ describe("Projects API Smoke Tests", () => {
       expect(data.project.id).toBeDefined()
     }))
 
-  it.scoped("GET /api/v1/projects/:projectId returns a single project", () =>
+  it.effect("GET /api/v1/projects/:projectId returns a single project", () =>
     Effect.gen(function*() {
       const app = yield* setupTestApp
       yield* signUp(app, `projects-get-${Date.now()}@example.com`)
@@ -74,7 +74,7 @@ describe("Projects API Smoke Tests", () => {
       expect(fetched.name).toBe("Get Project Test")
     }))
 
-  it.scoped("GET /api/v1/projects/:projectId with unknown id returns 404", () =>
+  it.effect("GET /api/v1/projects/:projectId with unknown id returns 404", () =>
     Effect.gen(function*() {
       const app = yield* setupTestApp
       yield* signUp(app, `projects-notfound-${Date.now()}@example.com`)
@@ -83,7 +83,7 @@ describe("Projects API Smoke Tests", () => {
       expect(response.status).toBe(404)
     }))
 
-  it.scoped("PUT /api/v1/projects/:projectId updates a project", () =>
+  it.effect("PUT /api/v1/projects/:projectId updates a project", () =>
     Effect.gen(function*() {
       const app = yield* setupTestApp
       yield* signUp(app, `projects-update-${Date.now()}@example.com`)
@@ -104,7 +104,7 @@ describe("Projects API Smoke Tests", () => {
       expect(data.project.id).toBe(project.id)
     }))
 
-  it.scoped("DELETE /api/v1/projects/:projectId deletes a project", () =>
+  it.effect("DELETE /api/v1/projects/:projectId deletes a project", () =>
     Effect.gen(function*() {
       const app = yield* setupTestApp
       yield* signUp(app, `projects-delete-${Date.now()}@example.com`)
@@ -122,7 +122,7 @@ describe("Projects API Smoke Tests", () => {
       expect(getRes.status).toBe(404)
     }))
 
-  it.scoped("GET /api/v1/projects/:projectId/matrix returns matrix structure", () =>
+  it.effect("GET /api/v1/projects/:projectId/matrix returns matrix structure", () =>
     Effect.gen(function*() {
       const app = yield* setupTestApp
       yield* signUp(app, `projects-matrix-${Date.now()}@example.com`)
@@ -145,7 +145,7 @@ describe("Projects API Smoke Tests", () => {
       expect(typeof data.deployments).toBe("object")
     }))
 
-  it.scoped("GET /api/v1/projects/:projectId/deployments returns paginated deployments", () =>
+  it.effect("GET /api/v1/projects/:projectId/deployments returns paginated deployments", () =>
     Effect.gen(function*() {
       const app = yield* setupTestApp
       yield* signUp(app, `projects-deployments-${Date.now()}@example.com`)
@@ -172,7 +172,7 @@ describe("Projects API Smoke Tests", () => {
       expect(data.offset).toBe(0)
     }))
 
-  it.scoped("GET /api/v1/projects/:projectId/compare returns comparison structure", () =>
+  it.effect("GET /api/v1/projects/:projectId/compare returns comparison structure", () =>
     Effect.gen(function*() {
       const app = yield* setupTestApp
       yield* signUp(app, `projects-compare-${Date.now()}@example.com`)

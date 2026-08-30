@@ -16,10 +16,7 @@ export interface ServerConfig {
 /**
  * Service tag for server configuration
  */
-export class ServerConfigService extends Context.Tag("ServerConfig")<
-  ServerConfigService,
-  ServerConfig
->() {}
+export class ServerConfigService extends Context.Service<ServerConfigService, ServerConfig>()("ServerConfig") {}
 
 /**
  * Live implementation that reads configuration from environment variables

@@ -1,5 +1,5 @@
 import { setup as setupMongo, teardown as teardownMongo } from "vitest-mongodb"
-import type { GlobalSetupContext } from "vitest/node"
+import type { TestProject } from "vitest/node"
 
 /**
  * Global setup for vitest-mongodb
@@ -9,7 +9,7 @@ import type { GlobalSetupContext } from "vitest/node"
  *
  * Replica set is required for Better Auth transaction support
  */
-export async function setup({ provide }: GlobalSetupContext) {
+export async function setup({ provide }: TestProject) {
   console.log("Setting up MongoDB in-memory replica set...")
 
   await setupMongo({

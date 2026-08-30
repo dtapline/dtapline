@@ -16,7 +16,7 @@ import { authRequest, setupTestApp, signUp } from "./_testApp.js"
  * - DELETE /api/v1/environments/:environmentId/hard (hard delete)
  */
 describe("Environments API Smoke Tests", () => {
-  it.scoped("GET /api/v1/environments returns empty list for new user", () =>
+  it.effect("GET /api/v1/environments returns empty list for new user", () =>
     Effect.gen(function*() {
       const app = yield* setupTestApp
       yield* signUp(app, `env-list-${Date.now()}@example.com`)
@@ -29,7 +29,7 @@ describe("Environments API Smoke Tests", () => {
       expect(data.environments).toHaveLength(0)
     }))
 
-  it.scoped("POST /api/v1/environments creates a new environment", () =>
+  it.effect("POST /api/v1/environments creates a new environment", () =>
     Effect.gen(function*() {
       const app = yield* setupTestApp
       yield* signUp(app, `env-create-${Date.now()}@example.com`)
@@ -49,7 +49,7 @@ describe("Environments API Smoke Tests", () => {
       expect(data.environment.id).toBeDefined()
     }))
 
-  it.scoped("PUT /api/v1/environments/:environmentId updates an environment", () =>
+  it.effect("PUT /api/v1/environments/:environmentId updates an environment", () =>
     Effect.gen(function*() {
       const app = yield* setupTestApp
       yield* signUp(app, `env-update-${Date.now()}@example.com`)
@@ -73,7 +73,7 @@ describe("Environments API Smoke Tests", () => {
       expect(data.environment.id).toBe(environment.id)
     }))
 
-  it.scoped("PUT /api/v1/environments/:environmentId/reorder reorders an environment", () =>
+  it.effect("PUT /api/v1/environments/:environmentId/reorder reorders an environment", () =>
     Effect.gen(function*() {
       const app = yield* setupTestApp
       yield* signUp(app, `env-reorder-${Date.now()}@example.com`)
@@ -96,7 +96,7 @@ describe("Environments API Smoke Tests", () => {
       expect(response.status).toBe(204)
     }))
 
-  it.scoped("DELETE /api/v1/environments/:environmentId archives (soft-deletes) an environment", () =>
+  it.effect("DELETE /api/v1/environments/:environmentId archives (soft-deletes) an environment", () =>
     Effect.gen(function*() {
       const app = yield* setupTestApp
       yield* signUp(app, `env-archive-${Date.now()}@example.com`)
@@ -118,7 +118,7 @@ describe("Environments API Smoke Tests", () => {
       expect(data.environments.find((e) => e.id === environment.id)).toBeUndefined()
     }))
 
-  it.scoped("DELETE /api/v1/environments/:environmentId/hard hard-deletes an environment", () =>
+  it.effect("DELETE /api/v1/environments/:environmentId/hard hard-deletes an environment", () =>
     Effect.gen(function*() {
       const app = yield* setupTestApp
       yield* signUp(app, `env-harddelete-${Date.now()}@example.com`)

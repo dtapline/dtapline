@@ -1,6 +1,9 @@
 import { DtaplineApi } from "@dtapline/domain/Api"
-import { HttpApiBuilder } from "@effect/platform"
 import { Layer } from "effect"
+import { HttpRouter } from "effect/unstable/http"
+import { HttpApiBuilder } from "effect/unstable/httpapi"
+import { BetterAuthLive } from "../Auth.js"
+import { AuthServiceLive } from "../Services/AuthService.js"
 import { ApiKeysGroupLive } from "./ApiKeysGroup.js"
 import { AuthGroupLive } from "./AuthGroup.js"
 import { DeploymentsWebhookGroupLive } from "./DeploymentsWebhookGroup.js"
@@ -14,7 +17,7 @@ import { VersionPatternsGroupLive } from "./VersionPatternsGroup.js"
  * Complete Dtapline API implementation
  * Combines all API groups into a single HTTP API layer
  */
-export const DtaplineApiLive = HttpApiBuilder.api(DtaplineApi).pipe(
+export const DtaplineApiLive = HttpApiBuilder.layer(DtaplineApi).pipe(
   Layer.provide(DeploymentsWebhookGroupLive),
   Layer.provide(AuthGroupLive),
   Layer.provide(ProjectsGroupLive),
@@ -22,5 +25,7 @@ export const DtaplineApiLive = HttpApiBuilder.api(DtaplineApi).pipe(
   Layer.provide(ServicesGroupLive),
   Layer.provide(ApiKeysGroupLive),
   Layer.provide(VersionPatternsGroupLive),
-  Layer.provide(UserGroupLive)
+  Layer.provide(UserGroupLive),
+  HttpRouter.provideRequest(AuthServiceLive),
+  HttpRouter.provideRequest(BetterAuthLive)
 )

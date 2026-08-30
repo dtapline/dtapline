@@ -8,25 +8,25 @@ export class ServiceId extends Schema.String.pipe(Schema.brand("ServiceId")) {}
 export class Service extends Schema.Class<Service>("Service")({
   id: ServiceId,
   projectId: ProjectId,
-  slug: Schema.String.pipe(Schema.minLength(1), Schema.maxLength(50)), // e.g., "api-server"
-  name: Schema.String.pipe(Schema.minLength(1), Schema.maxLength(100)), // e.g., "API Server"
-  repositoryUrl: Schema.optional(Schema.String.pipe(Schema.pattern(/^https?:\/\/.+/))),
-  iconUrl: Schema.optional(Schema.String.pipe(Schema.pattern(/^https?:\/\/.+/))),
+  slug: Schema.NonEmptyString.check(Schema.isMaxLength(50)), // e.g., "api-server"
+  name: Schema.NonEmptyString.check(Schema.isMaxLength(100)), // e.g., "API Server"
+  repositoryUrl: Schema.optional(Schema.String.check(Schema.isPattern(/^https?:\/\/.+/))),
+  iconUrl: Schema.optional(Schema.String.check(Schema.isPattern(/^https?:\/\/.+/))),
   archived: Schema.Boolean,
   createdAt: Schema.Date
 }) {}
 
 // Create service input
 export class CreateServiceInput extends Schema.Struct({
-  slug: Schema.String.pipe(Schema.minLength(1), Schema.maxLength(50)),
-  name: Schema.String.pipe(Schema.minLength(1), Schema.maxLength(100)),
-  repositoryUrl: Schema.optional(Schema.String.pipe(Schema.pattern(/^https?:\/\/.+/))),
-  iconUrl: Schema.optional(Schema.String.pipe(Schema.pattern(/^https?:\/\/.+/)))
+  slug: Schema.NonEmptyString.check(Schema.isMaxLength(50)),
+  name: Schema.NonEmptyString.check(Schema.isMaxLength(100)),
+  repositoryUrl: Schema.optional(Schema.String.check(Schema.isPattern(/^https?:\/\/.+/))),
+  iconUrl: Schema.optional(Schema.String.check(Schema.isPattern(/^https?:\/\/.+/)))
 }) {}
 
 // Update service input
 export class UpdateServiceInput extends Schema.Struct({
-  name: Schema.optional(Schema.String.pipe(Schema.minLength(1), Schema.maxLength(100))),
-  repositoryUrl: Schema.optional(Schema.String.pipe(Schema.pattern(/^https?:\/\/.+/))),
-  iconUrl: Schema.optional(Schema.String.pipe(Schema.pattern(/^https?:\/\/.+/)))
+  name: Schema.optional(Schema.NonEmptyString.check(Schema.isMaxLength(100))),
+  repositoryUrl: Schema.optional(Schema.String.check(Schema.isPattern(/^https?:\/\/.+/))),
+  iconUrl: Schema.optional(Schema.String.check(Schema.isPattern(/^https?:\/\/.+/)))
 }) {}

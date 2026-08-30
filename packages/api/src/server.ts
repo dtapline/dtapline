@@ -1,7 +1,7 @@
-import { HttpApiBuilder, HttpMiddleware } from "@effect/platform"
 import { NodeHttpServer, NodeRuntime } from "@effect/platform-node"
 import { config } from "dotenv"
 import { Effect, Layer } from "effect"
+import { HttpMiddleware, HttpRouter } from "effect/unstable/http"
 import { createServer } from "node:http"
 import { AppLive } from "./Layers.js"
 
@@ -44,11 +44,12 @@ const allowedOrigins = process.env.CORS_ORIGINS?.split(",").map((s) => s.trim())
 ]
 console.log(`🌐 CORS enabled for: ${allowedOrigins.join(", ")}`)
 
-const HttpLive = HttpApiBuilder.serve(HttpMiddleware.logger).pipe(
-  Layer.provide(HttpApiBuilder.middlewareCors({ allowedOrigins, credentials: true })),
-  Layer.provide(AppLive),
+const HttpLive = HttpRouter.serve(
+  Layer.mergeAll(AppLive, HttpRouter.cors({ allowedOrigins, credentials: true })),
+  { middleware: HttpMiddleware.logger }
+).pipe(
   Layer.provide(NodeHttpServer.layer(createServer, { port: 3000 })),
-  Layer.tapErrorCause((cause) =>
+  Layer.tapCause((cause) =>
     Effect.sync(() => {
       console.error("\n❌ Server failed to start:")
       console.error(cause)

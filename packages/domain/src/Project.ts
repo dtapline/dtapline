@@ -1,4 +1,4 @@
-import { Schema } from "effect"
+import { Effect, Schema } from "effect"
 import { EnvironmentId } from "./Environment.js"
 import { UserId } from "./User.js"
 
@@ -6,33 +6,33 @@ import { UserId } from "./User.js"
 export class ProjectId extends Schema.String.pipe(Schema.brand("ProjectId")) {}
 
 // Project tier for future monetization
-export const ProjectTier = Schema.Literal("free", "pro", "enterprise")
+export const ProjectTier = Schema.Literals(["free", "pro", "enterprise"])
 export type ProjectTier = Schema.Schema.Type<typeof ProjectTier>
 
 // Project schema
 export class Project extends Schema.Class<Project>("Project")({
   id: ProjectId,
   userId: UserId,
-  name: Schema.String.pipe(Schema.minLength(1), Schema.maxLength(100)),
+  name: Schema.NonEmptyString.check(Schema.isMaxLength(100)),
   description: Schema.optional(Schema.String),
-  gitRepoUrl: Schema.optional(Schema.String.pipe(Schema.pattern(/^https?:\/\/.+/))),
+  gitRepoUrl: Schema.optional(Schema.String.check(Schema.isPattern(/^https?:\/\/.+/))),
   selectedEnvironmentIds: Schema.Array(EnvironmentId).pipe(Schema.optional), // Environments enabled for this project
-  tier: Schema.optionalWith(ProjectTier, { default: () => "free" as const }),
+  tier: ProjectTier.pipe(Schema.optional, Schema.withDecodingDefault(Effect.succeed("free" as const))),
   createdAt: Schema.Date,
   updatedAt: Schema.Date
 }) {}
 
 // Create project input (for API)
 export class CreateProjectInput extends Schema.Struct({
-  name: Schema.String.pipe(Schema.minLength(1), Schema.maxLength(100)),
+  name: Schema.NonEmptyString.check(Schema.isMaxLength(100)),
   description: Schema.optional(Schema.String),
-  gitRepoUrl: Schema.optional(Schema.String.pipe(Schema.pattern(/^https?:\/\/.+/)))
+  gitRepoUrl: Schema.optional(Schema.String.check(Schema.isPattern(/^https?:\/\/.+/)))
 }) {}
 
 // Update project input
 export class UpdateProjectInput extends Schema.Struct({
-  name: Schema.optional(Schema.String.pipe(Schema.minLength(1), Schema.maxLength(100))),
+  name: Schema.optional(Schema.NonEmptyString.check(Schema.isMaxLength(100))),
   description: Schema.optional(Schema.String),
-  gitRepoUrl: Schema.optional(Schema.String.pipe(Schema.pattern(/^https?:\/\/.+/))),
+  gitRepoUrl: Schema.optional(Schema.String.check(Schema.isPattern(/^https?:\/\/.+/))),
   selectedEnvironmentIds: Schema.optional(Schema.Array(EnvironmentId))
 }) {}

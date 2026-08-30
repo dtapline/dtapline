@@ -1,10 +1,11 @@
 import { DtaplineApi } from "@dtapline/domain/Api"
-import { Args, CliConfig, Command, Options } from "@effect/cli"
-import { HttpApiClient, HttpClient, HttpClientRequest } from "@effect/platform"
-import { NodeContext, NodeHttpClient, NodeRuntime } from "@effect/platform-node"
+import { NodeHttpClient, NodeRuntime, NodeServices } from "@effect/platform-node"
 import { createCliRenderer } from "@opentui/core"
 import { createRoot } from "@opentui/react"
 import { Config, Console, Effect, Layer, Option } from "effect"
+import { Argument, CliConfig, Command, Flag } from "effect/unstable/cli"
+import { HttpClient, HttpClientRequest } from "effect/unstable/http"
+import { HttpApiClient } from "effect/unstable/httpapi"
 import React from "react"
 import { detectCICD, getGitCommitSha } from "./cicd-detect.js"
 import { signIn } from "./dashboard/api-client.js"
@@ -31,67 +32,67 @@ function getVersion(): string {
 // CLI Arguments
 // ============================================================================
 
-const environmentArg = Args.text({ name: "environment" }).pipe(
-  Args.withDescription("The deployment environment (e.g., dev, staging, production)")
+const environmentArg = Argument.string("environment").pipe(
+  Argument.withDescription("The deployment environment (e.g., dev, staging, production)")
 )
 
-const serviceArg = Args.text({ name: "service" }).pipe(
-  Args.withDescription("The service name being deployed")
+const serviceArg = Argument.string("service").pipe(
+  Argument.withDescription("The service name being deployed")
 )
 
-const commitShaArg = Args.text({ name: "commitSha" }).pipe(
-  Args.withDescription("Git commit SHA (auto-detected in CI/CD or from git)"),
-  Args.optional
+const commitShaArg = Argument.string("commitSha").pipe(
+  Argument.withDescription("Git commit SHA (auto-detected in CI/CD or from git)"),
+  Argument.optional
 )
 
 // ============================================================================
 // CLI Options
 // ============================================================================
 
-const apiKeyOption = Options.text("api-key").pipe(
-  Options.withDescription("Dtapline API key (or set DTAPLINE_API_KEY env var)"),
-  Options.withFallbackConfig(Config.string("DTAPLINE_API_KEY"))
+const apiKeyOption = Flag.string("api-key").pipe(
+  Flag.withDescription("Dtapline API key (or set DTAPLINE_API_KEY env var)"),
+  Flag.withFallbackConfig(Config.string("DTAPLINE_API_KEY"))
 )
 
-const serverUrlOption = Options.text("server-url").pipe(
-  Options.withDescription("Dtapline API server URL (or set DTAPLINE_SERVER_URL env var)"),
-  Options.withFallbackConfig(Config.string("DTAPLINE_SERVER_URL")),
-  Options.withDefault("https://api.dtapline.com")
+const serverUrlOption = Flag.string("server-url").pipe(
+  Flag.withDescription("Dtapline API server URL (or set DTAPLINE_SERVER_URL env var)"),
+  Flag.withFallbackConfig(Config.string("DTAPLINE_SERVER_URL")),
+  Flag.withDefault("https://api.dtapline.com")
 )
 
-const gitTagOption = Options.text("git-tag").pipe(
-  Options.withDescription("Git tag for this deployment (e.g., v1.2.3)"),
-  Options.optional
+const gitTagOption = Flag.string("git-tag").pipe(
+  Flag.withDescription("Git tag for this deployment (e.g., v1.2.3)"),
+  Flag.optional
 )
 
-const prUrlOption = Options.text("pr-url").pipe(
-  Options.withDescription("Pull request URL"),
-  Options.optional
+const prUrlOption = Flag.string("pr-url").pipe(
+  Flag.withDescription("Pull request URL"),
+  Flag.optional
 )
 
-const deployedByOption = Options.text("deployed-by").pipe(
-  Options.withDescription("Who/what triggered the deployment"),
-  Options.optional
+const deployedByOption = Flag.string("deployed-by").pipe(
+  Flag.withDescription("Who/what triggered the deployment"),
+  Flag.optional
 )
 
-const statusOption = Options.choice("status", ["success", "failed", "in_progress", "rolled_back"]).pipe(
-  Options.withDescription("Deployment status"),
-  Options.withDefault("success" as const)
+const statusOption = Flag.choice("status", ["success", "failed", "in_progress", "rolled_back"]).pipe(
+  Flag.withDescription("Deployment status"),
+  Flag.withDefault("success" as const)
 )
 
-const buildUrlOption = Options.text("build-url").pipe(
-  Options.withDescription("Build/CI pipeline URL"),
-  Options.optional
+const buildUrlOption = Flag.string("build-url").pipe(
+  Flag.withDescription("Build/CI pipeline URL"),
+  Flag.optional
 )
 
-const releaseNotesOption = Options.text("release-notes").pipe(
-  Options.withDescription("Release notes or changelog"),
-  Options.optional
+const releaseNotesOption = Flag.string("release-notes").pipe(
+  Flag.withDescription("Release notes or changelog"),
+  Flag.optional
 )
 
-const deployedVersionOption = Options.text("deployed-version").pipe(
-  Options.withDescription("Semantic version for this deployment (e.g., 1.2.3)"),
-  Options.optional
+const deployedVersionOption = Flag.string("deployed-version").pipe(
+  Flag.withDescription("Semantic version for this deployment (e.g., 1.2.3)"),
+  Flag.optional
 )
 
 // ============================================================================
@@ -187,10 +188,10 @@ const deployCommand = Command.make(
           })
         }
       }).pipe(
-        Effect.catchAll((error) =>
+        Effect.catchCause((cause) =>
           Effect.gen(function*() {
             yield* Console.error("❌ Failed to report deployment:")
-            yield* Console.error(String(error))
+            yield* Console.error(String(cause))
             return yield* Effect.fail(new Error("Deployment reporting failed"))
           })
         )
@@ -274,9 +275,9 @@ const loginCommand = Command.make(
 // Dashboard Command
 // ============================================================================
 
-const refreshOption = Options.integer("refresh").pipe(
-  Options.withDescription("Auto-refresh interval in seconds"),
-  Options.withDefault(30)
+const refreshOption = Flag.integer("refresh").pipe(
+  Flag.withDescription("Auto-refresh interval in seconds"),
+  Flag.withDefault(30)
 )
 
 const dashboardCommand = Command.make(
@@ -319,19 +320,18 @@ const rootCommand = Command.make("dtapline").pipe(
 // Run CLI
 // ============================================================================
 
-const cli = Command.run(rootCommand, {
-  name: "Dtapline CLI",
+const cli = Command.runWith(rootCommand, {
   version: getVersion()
 })
 
 const MainLayer = Layer.mergeAll(
-  NodeContext.layer,
-  NodeHttpClient.layer,
-  CliConfig.layer({ showBuiltIns: false })
+  NodeServices.layer,
+  NodeHttpClient.layerUndici,
+  CliConfig.layer({ builtIns: [] })
 )
 
 Effect.suspend(() => cli(process.argv)).pipe(
   Effect.provide(MainLayer),
-  Effect.tapErrorCause(Effect.logError),
+  Effect.tapCause(Effect.logError),
   NodeRuntime.runMain
 )

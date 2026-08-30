@@ -25,7 +25,7 @@ describe("API Keys Smoke Tests", () => {
       return data.project.id
     })
 
-  it.scoped("GET /api/v1/projects/:projectId/api-keys returns empty list initially", () =>
+  it.effect("GET /api/v1/projects/:projectId/api-keys returns empty list initially", () =>
     Effect.gen(function*() {
       const app = yield* setupTestApp
       yield* signUp(app, `apikeys-list-${Date.now()}@example.com`)
@@ -39,7 +39,7 @@ describe("API Keys Smoke Tests", () => {
       expect(data.apiKeys).toHaveLength(0)
     }))
 
-  it.scoped("POST /api/v1/projects/:projectId/api-keys creates an API key and returns plain key", () =>
+  it.effect("POST /api/v1/projects/:projectId/api-keys creates an API key and returns plain key", () =>
     Effect.gen(function*() {
       const app = yield* setupTestApp
       yield* signUp(app, `apikeys-create-${Date.now()}@example.com`)
@@ -61,7 +61,7 @@ describe("API Keys Smoke Tests", () => {
       expect(data.scopes).toContain("deployments:write")
     }))
 
-  it.scoped("DELETE /api/v1/projects/:projectId/api-keys/:apiKeyId revokes an API key", () =>
+  it.effect("DELETE /api/v1/projects/:projectId/api-keys/:apiKeyId revokes an API key", () =>
     Effect.gen(function*() {
       const app = yield* setupTestApp
       yield* signUp(app, `apikeys-revoke-${Date.now()}@example.com`)

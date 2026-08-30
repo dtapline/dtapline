@@ -8,25 +8,25 @@ export class EnvironmentId extends Schema.String.pipe(Schema.brand("EnvironmentI
 export class Environment extends Schema.Class<Environment>("Environment")({
   id: EnvironmentId,
   userId: UserId, // Changed from projectId to userId for global environments
-  slug: Schema.String.pipe(Schema.minLength(1), Schema.maxLength(50)), // e.g., "production"
-  name: Schema.String.pipe(Schema.minLength(1), Schema.maxLength(100)), // e.g., "Production"
-  color: Schema.optional(Schema.String.pipe(Schema.pattern(/^#[0-9A-Fa-f]{6}$/))), // Hex color
-  order: Schema.Number.pipe(Schema.int(), Schema.greaterThanOrEqualTo(0)),
+  slug: Schema.NonEmptyString.check(Schema.isMaxLength(50)), // e.g., "production"
+  name: Schema.NonEmptyString.check(Schema.isMaxLength(100)), // e.g., "Production"
+  color: Schema.optional(Schema.String.check(Schema.isPattern(/^#[0-9A-Fa-f]{6}$/))), // Hex color
+  order: Schema.Natural,
   archived: Schema.Boolean,
   createdAt: Schema.Date
 }) {}
 
 // Create environment input
 export class CreateEnvironmentInput extends Schema.Struct({
-  slug: Schema.String.pipe(Schema.minLength(1), Schema.maxLength(50)),
-  name: Schema.String.pipe(Schema.minLength(1), Schema.maxLength(100)),
-  color: Schema.optional(Schema.String.pipe(Schema.pattern(/^#[0-9A-Fa-f]{6}$/))),
-  order: Schema.optional(Schema.Number.pipe(Schema.int(), Schema.greaterThanOrEqualTo(0)))
+  slug: Schema.NonEmptyString.check(Schema.isMaxLength(50)),
+  name: Schema.NonEmptyString.check(Schema.isMaxLength(100)),
+  color: Schema.optional(Schema.String.check(Schema.isPattern(/^#[0-9A-Fa-f]{6}$/))),
+  order: Schema.optional(Schema.Natural)
 }) {}
 
 // Update environment input
 // Note: order is not included - use the dedicated reorder endpoint for atomic ordering
 export class UpdateEnvironmentInput extends Schema.Struct({
-  name: Schema.optional(Schema.String.pipe(Schema.minLength(1), Schema.maxLength(100))),
-  color: Schema.optional(Schema.String.pipe(Schema.pattern(/^#[0-9A-Fa-f]{6}$/)))
+  name: Schema.optional(Schema.NonEmptyString.check(Schema.isMaxLength(100))),
+  color: Schema.optional(Schema.String.check(Schema.isPattern(/^#[0-9A-Fa-f]{6}$/)))
 }) {}

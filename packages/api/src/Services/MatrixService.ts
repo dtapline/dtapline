@@ -38,26 +38,23 @@ export interface DeploymentMatrix {
  * Matrix Service
  * Handles querying and formatting deployment matrix state
  */
-export class MatrixService extends Context.Tag("MatrixService")<
-  MatrixService,
-  {
-    /**
-     * Get the deployment matrix for a project
-     * Returns a 2D grid of current deployment state
-     */
-    readonly getMatrix: (
-      projectId: string
-    ) => Effect.Effect<DeploymentMatrix, ProjectNotFound | DatabaseError>
+export class MatrixService extends Context.Service<MatrixService, {
+  /**
+   * Get the deployment matrix for a project
+   * Returns a 2D grid of current deployment state
+   */
+  readonly getMatrix: (
+    projectId: string
+  ) => Effect.Effect<DeploymentMatrix, ProjectNotFound | DatabaseError>
 
-    /**
-     * Get the current deployment state as a flat list
-     * Useful for API responses that don't need matrix structure
-     */
-    readonly getCurrentState: (
-      projectId: string
-    ) => Effect.Effect<ReadonlyArray<CurrentDeployment>, ProjectNotFound | DatabaseError>
-  }
->() {}
+  /**
+   * Get the current deployment state as a flat list
+   * Useful for API responses that don't need matrix structure
+   */
+  readonly getCurrentState: (
+    projectId: string
+  ) => Effect.Effect<ReadonlyArray<CurrentDeployment>, ProjectNotFound | DatabaseError>
+}>()("MatrixService") {}
 
 /**
  * Live implementation of MatrixService

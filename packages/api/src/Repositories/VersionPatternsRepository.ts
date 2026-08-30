@@ -1,7 +1,7 @@
 import { DatabaseError } from "@dtapline/domain/Errors"
-import type { ProjectId } from "@dtapline/domain/Project"
-import type { UpdateVersionPatternInput, VersionPattern } from "@dtapline/domain/VersionPattern"
-import { VersionPatternId } from "@dtapline/domain/VersionPattern"
+import { ProjectId } from "@dtapline/domain/Project"
+import type { UpdateVersionPatternInput } from "@dtapline/domain/VersionPattern"
+import { VersionPattern, VersionPatternId } from "@dtapline/domain/VersionPattern"
 import { Context, Effect, Layer, Schema } from "effect"
 import type { ObjectId } from "mongodb"
 import { MongoDatabase } from "../MongoDB.js"
@@ -25,39 +25,37 @@ const DEFAULT_VERSION_PATTERN = "v?(\\d+\\.\\d+\\.\\d+)"
 /**
  * Version Patterns Repository interface
  */
-export class VersionPatternsRepository extends Context.Tag("VersionPatternsRepository")<
-  VersionPatternsRepository,
-  {
-    readonly getOrCreate: (
-      projectId: string
-    ) => Effect.Effect<VersionPattern, DatabaseError>
+export class VersionPatternsRepository extends Context.Service<VersionPatternsRepository, {
+  readonly getOrCreate: (
+    projectId: string
+  ) => Effect.Effect<VersionPattern, DatabaseError>
 
-    readonly update: (
-      projectId: string,
-      input: typeof UpdateVersionPatternInput.Type
-    ) => Effect.Effect<VersionPattern, DatabaseError>
+  readonly update: (
+    projectId: string,
+    input: typeof UpdateVersionPatternInput.Type
+  ) => Effect.Effect<VersionPattern, DatabaseError>
 
-    readonly getPatternForService: (
-      projectId: string,
-      serviceName: string
-    ) => Effect.Effect<string, DatabaseError>
+  readonly getPatternForService: (
+    projectId: string,
+    serviceName: string
+  ) => Effect.Effect<string, DatabaseError>
 
-    readonly delete: (
-      projectId: string
-    ) => Effect.Effect<void, DatabaseError>
-  }
->() {}
+  readonly delete: (
+    projectId: string
+  ) => Effect.Effect<void, DatabaseError>
+}>()("VersionPatternsRepository") {}
 
 /**
  * Helper to convert MongoDB document to VersionPattern
  */
-const docToVersionPattern = (doc: VersionPatternDocument): any => ({
-  id: Schema.decodeSync(VersionPatternId)(doc._id.toHexString()),
-  projectId: doc.projectId as unknown as ProjectId,
-  defaultPattern: doc.defaultPattern,
-  servicePatterns: doc.servicePatterns ?? undefined,
-  updatedAt: doc.updatedAt
-})
+const docToVersionPattern = (doc: VersionPatternDocument): VersionPattern =>
+  new VersionPattern({
+    id: Schema.decodeSync(VersionPatternId)(doc._id.toHexString()),
+    projectId: Schema.decodeSync(ProjectId)(doc.projectId),
+    defaultPattern: doc.defaultPattern,
+    servicePatterns: doc.servicePatterns ?? undefined,
+    updatedAt: doc.updatedAt
+  })
 
 /**
  * Live implementation of VersionPatternsRepository

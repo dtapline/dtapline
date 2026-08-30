@@ -8,7 +8,7 @@ export class UserId extends Schema.String.pipe(Schema.brand("UserId")) {}
 // proUser: Paid plan with unlimited projects
 // freeUser: Free plan with limited projects
 // demoUser: Read-only demo account with pre-seeded data
-export const UserRole = Schema.Literal("admin", "proUser", "freeUser", "demoUser")
+export const UserRole = Schema.Literals(["admin", "proUser", "freeUser", "demoUser"])
 export type UserRole = Schema.Schema.Type<typeof UserRole>
 
 // Plan limits configuration based on role
@@ -22,7 +22,7 @@ export const RoleLimits = {
 // User schema (aligned with Better Auth structure)
 export class User extends Schema.Class<User>("User")({
   id: UserId,
-  email: Schema.String.pipe(Schema.pattern(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)),
+  email: Schema.String.check(Schema.isPattern(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)),
   name: Schema.String,
   emailVerified: Schema.Boolean,
   image: Schema.NullOr(Schema.String),

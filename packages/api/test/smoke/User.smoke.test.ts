@@ -14,7 +14,7 @@ import { authRequest, setupTestApp, signIn, signUp } from "./_testApp.js"
  * - GET /api/auth/get-session
  */
 describe("User & Auth API Smoke Tests", () => {
-  it.scoped("GET /api/v1/user/me without auth returns 401", () =>
+  it.effect("GET /api/v1/user/me without auth returns 401", () =>
     Effect.gen(function*() {
       const app = yield* setupTestApp
 
@@ -22,7 +22,7 @@ describe("User & Auth API Smoke Tests", () => {
       expect(response.status).toBe(401)
     }))
 
-  it.scoped("GET /api/v1/user/me with valid session returns the authenticated user", () =>
+  it.effect("GET /api/v1/user/me with valid session returns the authenticated user", () =>
     Effect.gen(function*() {
       const app = yield* setupTestApp
       const email = `user-me-${Date.now()}@example.com`
@@ -38,7 +38,7 @@ describe("User & Auth API Smoke Tests", () => {
       expect(user.id).toBeDefined()
     }))
 
-  it.scoped("POST /api/auth/sign-up/email creates a new user", () =>
+  it.effect("POST /api/auth/sign-up/email creates a new user", () =>
     Effect.gen(function*() {
       const app = yield* setupTestApp
       const email = `signup-smoke-${Date.now()}@example.com`
@@ -61,7 +61,7 @@ describe("User & Auth API Smoke Tests", () => {
       expect(data.token).toBeDefined()
     }))
 
-  it.scoped("POST /api/auth/sign-in/email authenticates an existing user", () =>
+  it.effect("POST /api/auth/sign-in/email authenticates an existing user", () =>
     Effect.gen(function*() {
       const app = yield* setupTestApp
       const email = `signin-smoke-${Date.now()}@example.com`
@@ -77,7 +77,7 @@ describe("User & Auth API Smoke Tests", () => {
       expect(meResponse.status).toBe(200)
     }))
 
-  it.scoped("GET /api/auth/get-session returns session data with valid cookie", () =>
+  it.effect("GET /api/auth/get-session returns session data with valid cookie", () =>
     Effect.gen(function*() {
       const app = yield* setupTestApp
       const email = `getsession-${Date.now()}@example.com`

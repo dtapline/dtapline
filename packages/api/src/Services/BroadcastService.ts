@@ -17,12 +17,12 @@ import { ConnectionRecord, type WebsocketMessage } from "../Websocket/schemas.js
  * Concrete type for DynamoDBStore instance.
  * TypeScript 5.7+ cannot resolve the proxy types in DynamoDBStore.Type.
  */
-type DynamoDBStoreInstance = Effect.Effect.Success<ReturnType<typeof makeDynamoDBStore>>
+type DynamoDBStoreInstance = Effect.Success<ReturnType<typeof makeDynamoDBStore>>
 
 /**
  * BroadcastService interface
  */
-export interface BroadcastService {
+export class BroadcastService extends Context.Service<BroadcastService, {
   /**
    * Send a WebSocket message to all connections belonging to a user
    */
@@ -30,12 +30,7 @@ export interface BroadcastService {
     userId: string,
     event: WebsocketMessage<T>
   ) => Effect.Effect<void>
-}
-
-/**
- * Service tag
- */
-export const BroadcastService = Context.GenericTag<BroadcastService>("BroadcastService")
+}>()("BroadcastService") {}
 
 /**
  * Live implementation for AWS Lambda
@@ -59,7 +54,7 @@ export const BroadcastServiceLive = Layer.effect(
             ExpressionAttributeValues: { ":userId": userId }
           })
 
-          const connections = yield* Schema.decodeUnknown(
+          const connections = yield* Schema.decodeUnknownEffect(
             Schema.Array(ConnectionRecord)
           )(items)
 
@@ -82,7 +77,7 @@ export const BroadcastServiceLive = Layer.effect(
           )
         }).pipe(
           // Broadcasting should never fail the main request
-          Effect.catchAllCause((cause) => Effect.logWarning("Broadcast failed", { cause, userId }))
+          Effect.catchCause((cause) => Effect.logWarning("Broadcast failed", { cause, userId }))
         )
     })
   })
@@ -98,7 +93,7 @@ export const AGMApiServiceLive = Effect.gen(function*() {
   return ApiGatewayManagementApiService.layer({
     endpoint: `https://${url.host}${url.pathname}`
   })
-}).pipe(Layer.unwrapEffect)
+}).pipe(Layer.unwrap)
 
 /**
  * Complete broadcast layer for production Lambda
