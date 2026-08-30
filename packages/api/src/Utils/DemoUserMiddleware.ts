@@ -1,7 +1,7 @@
 import { DemoUserMiddleware } from "@dtapline/domain/Api"
-import { Effect, Layer } from "effect"
+import * as Effect from "effect/Effect"
+import * as Layer from "effect/Layer"
 import { HttpServerRequest } from "effect/unstable/http"
-import { HttpApiError } from "effect/unstable/httpapi"
 import { AuthorizationService } from "../Services/AuthorizationService.js"
 
 export const DemoUserMiddlewareLive = Layer.effect(
@@ -9,7 +9,8 @@ export const DemoUserMiddlewareLive = Layer.effect(
   Effect.gen(function*() {
     const authService = yield* AuthorizationService
 
-    // Middleware implementation wraps the endpoint response effect.
+    // Middleware implementation as an Effect
+    // that can access the `HttpServerRequest` context.
     return (res) =>
       Effect.gen(function*() {
         const request = yield* HttpServerRequest.HttpServerRequest
@@ -31,8 +32,7 @@ export const DemoUserMiddlewareLive = Layer.effect(
         }
 
         yield* authService.requireWriteAccess(request).pipe(
-          Effect.catchTag("Unauthorized", () => Effect.void), // Ignore unauthorized errors, let auth middleware handle it
-          Effect.catchTag("Forbidden", () => new HttpApiError.Forbidden())
+          Effect.catchTag("Unauthorized", () => Effect.void) // Ignore unauthorized errors, let auth middleware handle it
         )
 
         return yield* res

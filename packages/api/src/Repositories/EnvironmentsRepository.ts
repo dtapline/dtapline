@@ -1,5 +1,5 @@
-import type { CreateEnvironmentInput, UpdateEnvironmentInput } from "@dtapline/domain/Environment"
 import { Environment, EnvironmentId } from "@dtapline/domain/Environment"
+import type { CreateEnvironmentInput, UpdateEnvironmentInput } from "@dtapline/domain/Environment"
 import {
   DatabaseError,
   EnvironmentAlreadyExists,
@@ -7,7 +7,10 @@ import {
   EnvironmentNotFound
 } from "@dtapline/domain/Errors"
 import { UserId } from "@dtapline/domain/User"
-import { Context, Effect, Layer, Schema } from "effect"
+import * as Context from "effect/Context"
+import * as Effect from "effect/Effect"
+import * as Layer from "effect/Layer"
+import * as Schema from "effect/Schema"
 import type { ObjectId } from "mongodb"
 import { MongoDatabase } from "../MongoDB.js"
 import { toObjectId } from "../ObjectIdSchema.js"

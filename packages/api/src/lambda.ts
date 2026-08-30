@@ -1,5 +1,5 @@
-import { LambdaHandler } from "@effect-aws/lambda"
-import { Layer } from "effect"
+import * as LambdaHandler from "@effect-aws/lambda/LambdaHandler"
+import * as Layer from "effect/Layer"
 import { HttpMiddleware, HttpServer } from "effect/unstable/http"
 import { AppLive } from "./Layers.js"
 
@@ -44,7 +44,7 @@ import { AppLive } from "./Layers.js"
 const corsOrigins = process.env.CORS_ORIGINS?.split(",").map((s) => s.trim()) || ["*"]
 
 export const handler = LambdaHandler.fromHttpApi(
-  Layer.provideMerge(AppLive, HttpServer.layerServices),
+  AppLive.pipe(Layer.provide(HttpServer.layerServices)),
   {
     middleware: HttpMiddleware.cors({
       allowedOrigins: corsOrigins,

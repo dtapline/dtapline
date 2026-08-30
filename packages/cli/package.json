@@ -27,11 +27,11 @@
   },
   "dependencies": {
     "@dtapline/domain": "workspace:*",
-    "@effect/platform-node": "4.0.0-rc.112",
+    "@effect/platform-bun": "catalog:",
     "@opentui/core": "^0.1.82",
     "@opentui/react": "^0.1.82",
     "date-fns": "^4.1.0",
-    "effect": "4.0.0-rc.112",
+    "effect": "catalog:",
     "react": "^19.0.0"
   },
   "devDependencies": {

@@ -4,10 +4,24 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+catalogs:
+  default:
+    '@effect/platform-bun':
+      specifier: 4.0.0-rc.112
+      version: 4.0.0-rc.112
+    '@effect/platform-node':
+      specifier: 4.0.0-rc.112
+      version: 4.0.0-rc.112
+    '@effect/vitest':
+      specifier: 4.0.0-rc.112
+      version: 4.0.0-rc.112
+    effect:
+      specifier: 4.0.0-rc.112
+      version: 4.0.0-rc.112
+
 overrides:
   '@changesets/assemble-release-plan': 6.0.5
   vitest: ^4.1.11
-  effect: 4.0.0-rc.112
 
 patchedDependencies:
   '@changesets/assemble-release-plan@6.0.5':
@@ -55,7 +69,7 @@ importers:
         specifier: ^0.87.2
         version: 0.87.2
       '@effect/vitest':
-        specifier: 4.0.0-rc.112
+        specifier: 'catalog:'
         version: 4.0.0-rc.112(effect@4.0.0-rc.112)(vitest@4.1.11(@types/node@22.14.0)(vite@6.2.5(@types/node@22.14.0)(jiti@2.6.1)(lightningcss@1.31.1)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2)))
       '@eslint/compat':
         specifier: 1.2.2
@@ -79,7 +93,7 @@ importers:
         specifier: ^0.4.0
         version: 0.4.0(patch_hash=lz2aochwly4t7pzapzh4fqay4m)(@babel/core@7.26.10)
       effect:
-        specifier: 4.0.0-rc.112
+        specifier: 'catalog:'
         version: 4.0.0-rc.112
       eslint:
         specifier: ^9.13.0
@@ -151,7 +165,7 @@ importers:
         specifier: 2.0.0-beta.5
         version: 2.0.0-beta.5(@effect/platform-node-shared@4.0.0-rc.112(effect@4.0.0-rc.112))(effect@4.0.0-rc.112)
       '@effect/platform-node':
-        specifier: 4.0.0-rc.112
+        specifier: 'catalog:'
         version: 4.0.0-rc.112(effect@4.0.0-rc.112)(redis@6.2.1)
       aws4:
         specifier: ^1.13.2
@@ -166,7 +180,7 @@ importers:
         specifier: ^17.2.3
         version: 17.2.3
       effect:
-        specifier: 4.0.0-rc.112
+        specifier: 'catalog:'
         version: 4.0.0-rc.112
       mongodb:
         specifier: ^7.0.0
@@ -202,9 +216,9 @@ importers:
       '@dtapline/domain':
         specifier: workspace:*
         version: link:../domain/dist
-      '@effect/platform-node':
-        specifier: 4.0.0-rc.112
-        version: 4.0.0-rc.112(effect@4.0.0-rc.112)(redis@6.2.1)
+      '@effect/platform-bun':
+        specifier: 'catalog:'
+        version: 4.0.0-rc.112(effect@4.0.0-rc.112)
       '@opentui/core':
         specifier: ^0.1.82
         version: 0.1.82(stage-js@1.0.1)(typescript@5.9.3)(web-tree-sitter@0.25.10)
@@ -215,7 +229,7 @@ importers:
         specifier: ^4.1.0
         version: 4.1.0
       effect:
-        specifier: 4.0.0-rc.112
+        specifier: 'catalog:'
         version: 4.0.0-rc.112
       react:
         specifier: ^19.0.0
@@ -234,7 +248,7 @@ importers:
   packages/domain:
     dependencies:
       effect:
-        specifier: 4.0.0-rc.112
+        specifier: 'catalog:'
         version: 4.0.0-rc.112
     publishDirectory: dist
 
@@ -310,7 +324,7 @@ importers:
         specifier: ^4.1.0
         version: 4.1.0
       effect:
-        specifier: 4.0.0-rc.112
+        specifier: 'catalog:'
         version: 4.0.0-rc.112
       lucide-react:
         specifier: ^0.487.0
@@ -1188,17 +1202,17 @@ packages:
   '@effect-aws/client-api-gateway-management-api@2.0.0-beta.4':
     resolution: {integrity: sha512-FrsSt6uAQP3iRq7cxMynWSAhxujqFplTM/5ox4s4OqVQ1WK2LCpserp3D1czT51KB0JIqXqWNhLhTNiErM601Q==}
     peerDependencies:
-      effect: 4.0.0-rc.112
+      effect: '>=4.0.0 <5.0.0'
 
   '@effect-aws/client-dynamodb@2.0.0-beta.4':
     resolution: {integrity: sha512-2hfDC0K0RPvHGd4xUIbbPwhPSiqfPz4/jTQ2BRWodndd9PejysmZ9AiDXf+jJXgfVqYsziaT3DKTxgAukYFsIA==}
     peerDependencies:
-      effect: 4.0.0-rc.112
+      effect: '>=4.0.0 <5.0.0'
 
   '@effect-aws/commons@1.0.0-beta.4':
     resolution: {integrity: sha512-u2HU2HbAbzgQaMlsFjc40Kmdb6juNWFNjOhNO2zPpaHjjtMizsRGBqABL+Su3sMlDXw+PTjNXRHJSRB5aNdgIQ==}
     peerDependencies:
-      effect: 4.0.0-rc.112
+      effect: '>=4.0.0 <5.0.0'
 
   '@effect-aws/dynamodb@2.0.0-beta.5':
     resolution: {integrity: sha512-nW0u8ut/JgXd9pdFmZ1UBbRFIqBLx880+9sbFiZo6T1yBAX3khvzWlrLrqa3d5NK9CjHHupyDa6n+Fn0cLhAzQ==}
@@ -1210,7 +1224,7 @@ packages:
     resolution: {integrity: sha512-iGQfEZgFTUpNEn5/ksRVMfBun2PJHQnZuQ8ypD1D8FHBhl/lK4BKsNOPuYaPdwPb4to+DMxyyF9dnpMumz1f9w==}
     peerDependencies:
       '@effect/platform-node-shared': '>=4.0.0 <5.0.0'
-      effect: 4.0.0-rc.112
+      effect: '>=4.0.0 <5.0.0'
 
   '@effect/build-utils@0.8.9':
     resolution: {integrity: sha512-wzunjr8pyNjghLueo5ePQD7vaM3qeO2H/jF57hNYbQM/rxfipBWYKukoqWyp04qGZ+V86FyOHb8zD5+PMZvH2A==}
@@ -1224,17 +1238,22 @@ packages:
     resolution: {integrity: sha512-CfiSoaVQO8pZgaMZGw5VvMvRGybsJ2LaSDoLYaqiVGvo/YYPYVR2GzUKY0h1NtIweq/+SQ5XLrvtzPIttWQ0GQ==}
     hasBin: true
 
+  '@effect/platform-bun@4.0.0-rc.112':
+    resolution: {integrity: sha512-Y5n2HhV/vsbrJls9ukX42RL7zqXQxISHegWFsP9njsCyDmGTnq7QYSO82rglwrLPwtTrv5dkSRTuGw4+oXxgMg==}
+    peerDependencies:
+      effect: 4.0.0-rc.112
+
   '@effect/platform-node-shared@4.0.0-rc.112':
     resolution: {integrity: sha512-ttjz0xKamFN7vL8pNDYVwddJLjZvqKePc05djlz2VcdaKbLsnYbtMnL1rbOfHgEnIUSHGh7FkjaN4DM1Ov81sQ==}
     engines: {node: '>=18.0.0'}
     peerDependencies:
-      effect: 4.0.0-rc.112
+      effect: ^4.0.0-rc.112
 
   '@effect/platform-node@4.0.0-rc.112':
     resolution: {integrity: sha512-/BMAcdNGQQskLmI0Zoa95KfTZkr9HV9N4NSxaSrusG6GeW6Ulp9KvZ+Rlaiw8lnOt43CXjFLdfll5/k5rxL4hQ==}
     engines: {node: '>=18.0.0'}
     peerDependencies:
-      effect: 4.0.0-rc.112
+      effect: ^4.0.0-rc.112
       redis: '>=5.0.0 <7.0.0'
 
   '@effect/vitest@4.0.0-rc.112':
@@ -7974,6 +7993,14 @@ snapshots:
       prettier-linter-helpers: 1.0.0
 
   '@effect/language-service@0.87.2': {}
+
+  '@effect/platform-bun@4.0.0-rc.112(effect@4.0.0-rc.112)':
+    dependencies:
+      '@effect/platform-node-shared': 4.0.0-rc.112(effect@4.0.0-rc.112)
+      effect: 4.0.0-rc.112
+    transitivePeerDependencies:
+      - bufferutil
+      - utf-8-validate
 
   '@effect/platform-node-shared@4.0.0-rc.112(effect@4.0.0-rc.112)':
     dependencies:

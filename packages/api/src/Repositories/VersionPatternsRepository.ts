@@ -1,8 +1,11 @@
 import { DatabaseError } from "@dtapline/domain/Errors"
 import { ProjectId } from "@dtapline/domain/Project"
-import type { UpdateVersionPatternInput } from "@dtapline/domain/VersionPattern"
 import { VersionPattern, VersionPatternId } from "@dtapline/domain/VersionPattern"
-import { Context, Effect, Layer, Schema } from "effect"
+import type { UpdateVersionPatternInput } from "@dtapline/domain/VersionPattern"
+import * as Context from "effect/Context"
+import * as Effect from "effect/Effect"
+import * as Layer from "effect/Layer"
+import * as Schema from "effect/Schema"
 import type { ObjectId } from "mongodb"
 import { MongoDatabase } from "../MongoDB.js"
 

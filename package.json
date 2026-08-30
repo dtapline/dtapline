@@ -39,7 +39,7 @@
     "@effect/build-utils": "^0.8.9",
     "@effect/eslint-plugin": "^0.3.2",
     "@effect/language-service": "^0.87.2",
-    "@effect/vitest": "4.0.0-rc.112",
+    "@effect/vitest": "catalog:",
     "@eslint/compat": "1.2.2",
     "@eslint/eslintrc": "3.1.0",
     "@eslint/js": "9.13.0",
@@ -47,7 +47,7 @@
     "@typescript-eslint/eslint-plugin": "^8.12.2",
     "@typescript-eslint/parser": "^8.12.2",
     "babel-plugin-annotate-pure-calls": "^0.4.0",
-    "effect": "4.0.0-rc.112",
+    "effect": "catalog:",
     "eslint": "^9.13.0",
     "eslint-import-resolver-typescript": "^3.6.3",
     "eslint-plugin-codegen": "^0.29.0",
@@ -66,8 +66,7 @@
   "pnpm": {
     "overrides": {
       "@changesets/assemble-release-plan": "6.0.5",
-      "vitest": "^4.1.11",
-      "effect": "4.0.0-rc.112"
+      "vitest": "^4.1.11"
     },
     "patchedDependencies": {
       "@changesets/get-github-info@0.6.0": "patches/@changesets__get-github-info@0.6.0.patch",

@@ -10,7 +10,9 @@ import type {
 import type { Project } from "@dtapline/domain/Project"
 import type { Service } from "@dtapline/domain/Service"
 import { extractVersion } from "@dtapline/domain/Utils/VersionExtractor"
-import { Context, Effect, Layer } from "effect"
+import * as Context from "effect/Context"
+import * as Effect from "effect/Effect"
+import * as Layer from "effect/Layer"
 import { DeploymentsRepository } from "../Repositories/DeploymentsRepository.js"
 import { EnvironmentsRepository } from "../Repositories/EnvironmentsRepository.js"
 import { ProjectsRepository } from "../Repositories/ProjectsRepository.js"
@@ -199,7 +201,7 @@ export const DeploymentServiceLive = Layer.effect(
             const iconUrl = getCICDIcon(input.cicdPlatform)
             if (iconUrl) {
               // Best-effort: ignore errors if icon update fails
-              yield* servicesRepo.update(service.id, { iconUrl }).pipe(Effect.orElseSucceed(() => undefined))
+              yield* servicesRepo.update(service.id, { iconUrl }).pipe(Effect.catch(() => Effect.void))
             }
           }
 

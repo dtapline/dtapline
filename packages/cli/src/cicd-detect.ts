@@ -3,8 +3,9 @@
  * Detects which CI/CD platform the CLI is running on based on environment variables
  */
 
-import { Effect } from "effect"
-import { ChildProcess, ChildProcessSpawner } from "effect/unstable/process"
+import * as Effect from "effect/Effect"
+import * as ChildProcess from "effect/unstable/process/ChildProcess"
+import * as ChildProcessSpawner from "effect/unstable/process/ChildProcessSpawner"
 
 export interface CICDInfo {
   platform: string

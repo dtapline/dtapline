@@ -1,8 +1,12 @@
 import { DtaplineApi } from "@dtapline/domain/Api"
-import { NodeHttpClient, NodeRuntime, NodeServices } from "@effect/platform-node"
+import { BunHttpClient, BunRuntime, BunServices } from "@effect/platform-bun"
 import { createCliRenderer } from "@opentui/core"
 import { createRoot } from "@opentui/react"
-import { Config, Console, Effect, Layer, Option } from "effect"
+import * as Config from "effect/Config"
+import * as Console from "effect/Console"
+import * as Effect from "effect/Effect"
+import * as Layer from "effect/Layer"
+import * as Option from "effect/Option"
 import { Argument, CliConfig, Command, Flag } from "effect/unstable/cli"
 import { HttpClient, HttpClientRequest } from "effect/unstable/http"
 import { HttpApiClient } from "effect/unstable/httpapi"
@@ -325,13 +329,13 @@ const cli = Command.runWith(rootCommand, {
 })
 
 const MainLayer = Layer.mergeAll(
-  NodeServices.layer,
-  NodeHttpClient.layerUndici,
+  BunHttpClient.layer,
+  BunServices.layer,
   CliConfig.layer({ builtIns: [] })
 )
 
-Effect.suspend(() => cli(process.argv)).pipe(
+Effect.suspend(() => cli(process.argv.slice(2))).pipe(
   Effect.provide(MainLayer),
   Effect.tapCause(Effect.logError),
-  NodeRuntime.runMain
+  BunRuntime.runMain
 )

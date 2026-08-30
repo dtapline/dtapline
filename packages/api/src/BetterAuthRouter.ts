@@ -1,4 +1,4 @@
-import { Effect } from "effect"
+import * as Effect from "effect/Effect"
 import * as HttpRouter from "effect/unstable/http/HttpRouter"
 import type * as HttpServerRequest from "effect/unstable/http/HttpServerRequest"
 import * as HttpServerResponse from "effect/unstable/http/HttpServerResponse"
@@ -55,9 +55,9 @@ export const betterAuthHandler = (req: HttpServerRequest.HttpServerRequest) =>
     // cookie and other cookies on the same response.
     return HttpServerResponse.fromWeb(webResponse)
   }).pipe(
-    Effect.catchCause((cause) =>
-      Effect.logError(cause).pipe(
-        Effect.andThen(Effect.succeed(HttpServerResponse.text("Auth handler error", { status: 500 })))
+    Effect.catch((error) =>
+      Effect.logError(error).pipe(
+        Effect.map(() => HttpServerResponse.text("Auth handler error", { status: 500 }))
       )
     )
   )

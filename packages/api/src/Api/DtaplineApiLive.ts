@@ -1,5 +1,5 @@
 import { DtaplineApi } from "@dtapline/domain/Api"
-import { Layer } from "effect"
+import * as Layer from "effect/Layer"
 import { HttpRouter } from "effect/unstable/http"
 import { HttpApiBuilder } from "effect/unstable/httpapi"
 import { BetterAuthLive } from "../Auth.js"

@@ -1,5 +1,7 @@
 import { DatabaseError } from "@dtapline/domain/Errors"
-import { Context, Effect, Layer } from "effect"
+import * as Context from "effect/Context"
+import * as Effect from "effect/Effect"
+import * as Layer from "effect/Layer"
 import type { Db } from "mongodb"
 import { MongoClient } from "mongodb"
 import { ServerConfigService } from "./Config.js"

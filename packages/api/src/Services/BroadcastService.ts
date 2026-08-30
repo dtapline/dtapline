@@ -6,10 +6,14 @@
  * DynamoDB + API Gateway Management API. In local dev, it uses
  * in-memory WebSocket connections.
  */
-import { ApiGatewayManagementApiService } from "@effect-aws/client-api-gateway-management-api"
-import type { makeDynamoDBStore } from "@effect-aws/dynamodb"
-import { DynamoDBStore } from "@effect-aws/dynamodb"
-import { Config, Context, Effect, Layer, Schema } from "effect"
+import { ApiGatewayManagementApiService } from "@effect-aws/client-api-gateway-management-api/ApiGatewayManagementApiService"
+import type { makeDynamoDBStore } from "@effect-aws/dynamodb/DynamoDBStore"
+import { DynamoDBStore } from "@effect-aws/dynamodb/DynamoDBStore"
+import * as Config from "effect/Config"
+import * as Context from "effect/Context"
+import * as Effect from "effect/Effect"
+import * as Layer from "effect/Layer"
+import * as Schema from "effect/Schema"
 import { ConnectionsStoreLive } from "../Websocket/context.js"
 import { ConnectionRecord, type WebsocketMessage } from "../Websocket/schemas.js"
 
