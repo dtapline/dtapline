@@ -16,6 +16,7 @@ import { ComparisonServiceLive } from "./Services/ComparisonService.js"
 import { DeploymentServiceLive } from "./Services/DeploymentService.js"
 import { MatrixServiceLive } from "./Services/MatrixService.js"
 import { DemoUserMiddlewareLive } from "./Utils/DemoUserMiddleware.js"
+import { SchemaErrorMiddlewareLive } from "./Utils/SchemaErrorMiddleware.js"
 
 /**
  * Application Layer Composition
@@ -86,6 +87,7 @@ const BroadcastLayerLive = Layer.unwrap(
  */
 export const AppLive = DtaplineApiLive.pipe(
   Layer.provide(BroadcastLayerLive), // Provide BroadcastService (real or noop)
+  Layer.provide(SchemaErrorMiddlewareLive), // Convert schema decode failures into ValidationError responses
   Layer.provide(DemoUserMiddlewareLive),
   Layer.provide(AuthorizationServiceLive), // Provide AuthorizationService for authorization
   Layer.provide(AuthServiceLive), // Provide AuthService for authenticated endpoints

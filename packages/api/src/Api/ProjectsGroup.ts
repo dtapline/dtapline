@@ -1,4 +1,5 @@
 import { DtaplineApi } from "@dtapline/domain/Api"
+import { Deployment } from "@dtapline/domain/Deployment"
 import { DeploymentNotFound, PlanLimitExceeded } from "@dtapline/domain/Errors"
 import { RoleLimits } from "@dtapline/domain/User"
 import { Effect } from "effect"
@@ -154,10 +155,10 @@ export const ProjectsGroupLive = HttpApiBuilder.group(
             )
 
             // Return deployment with calculated diffUrl
-            return {
+            return new Deployment({
               ...deployment,
               diffUrl: diffUrl ?? deployment.diffUrl
-            }
+            })
           }))
         // GET /api/v1/projects/:projectId/compare
         .handle("compareEnvironments", ({ params: { projectId }, query: { env1, env2 } }) =>

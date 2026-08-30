@@ -492,6 +492,22 @@ export class DemoUserMiddleware extends HttpApiMiddleware.Service<DemoUserMiddle
   error: HttpApiError.Forbidden
 }) {}
 
+/**
+ * Middleware that converts request decoding failures (invalid params, query,
+ * headers, or payload) into a `ValidationError` with a descriptive message.
+ *
+ * By default, Effect's HttpApi responds to schema decode failures with an
+ * empty 400 response (to avoid leaking internal schema details). This
+ * middleware restores a JSON error body describing what failed, matching the
+ * rest of this API's error responses.
+ */
+export class SchemaErrorMiddleware extends HttpApiMiddleware.Service<SchemaErrorMiddleware>()(
+  "SchemaErrorMiddleware",
+  {
+    error: Errors.ValidationError
+  }
+) {}
+
 // ============================================================================
 // Main API
 // ============================================================================
@@ -506,4 +522,5 @@ export class DtaplineApi extends HttpApi.make("dtapline-api")
   .add(VersionPatternsGroup)
   .add(UserGroup)
   .middleware(DemoUserMiddleware) // Apply demo user middleware to all endpoints
+  .middleware(SchemaErrorMiddleware) // Convert schema decode failures into descriptive ValidationError responses
 {}

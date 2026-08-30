@@ -22,6 +22,7 @@ import { ComparisonServiceLive } from "../../src/Services/ComparisonService.js"
 import { DeploymentServiceLive } from "../../src/Services/DeploymentService.js"
 import { MatrixServiceLive } from "../../src/Services/MatrixService.js"
 import { DemoUserMiddlewareLive } from "../../src/Utils/DemoUserMiddleware.js"
+import { SchemaErrorMiddlewareLive } from "../../src/Utils/SchemaErrorMiddleware.js"
 
 /** A supertest agent with a cookie jar for session-based auth. */
 export type TestApp = InstanceType<typeof supertest.agent>
@@ -96,6 +97,7 @@ export const setupTestApp = Effect.gen(function*() {
 
   const appLayer = DtaplineApiLive.pipe(
     Layer.provide(BroadcastServiceNoop),
+    Layer.provide(SchemaErrorMiddlewareLive),
     Layer.provide(demoUserMiddlewareLayer),
     Layer.provide(authorizationServiceLayer),
     Layer.provide(authServiceLayer),
