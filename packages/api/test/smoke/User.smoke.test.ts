@@ -1,6 +1,6 @@
 import type { User } from "@dtapline/domain/User"
 import { it } from "@effect/vitest"
-import { Effect } from "effect"
+import * as Effect from "effect/Effect"
 import { describe, expect } from "vitest"
 import { authRequest, setupTestApp, signIn, signUp } from "./_testApp.js"
 

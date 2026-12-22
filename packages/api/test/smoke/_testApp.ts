@@ -1,6 +1,7 @@
 import type { User } from "@dtapline/domain/User"
 import { NodeHttpPlatform, NodeHttpServer, NodeServices } from "@effect/platform-node"
-import { Effect, Layer } from "effect"
+import * as Effect from "effect/Effect"
+import * as Layer from "effect/Layer"
 import { Etag, HttpRouter } from "effect/unstable/http"
 import { MongoClient } from "mongodb"
 import supertest from "supertest"

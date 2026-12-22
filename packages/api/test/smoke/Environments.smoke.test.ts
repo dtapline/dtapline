@@ -1,6 +1,6 @@
 import type { Environment } from "@dtapline/domain/Environment"
 import { it } from "@effect/vitest"
-import { Effect } from "effect"
+import * as Effect from "effect/Effect"
 import { describe, expect } from "vitest"
 import { authRequest, setupTestApp, signUp } from "./_testApp.js"
 

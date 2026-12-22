@@ -1,6 +1,6 @@
 import type { Service } from "@dtapline/domain/Service"
 import { it } from "@effect/vitest"
-import { Effect } from "effect"
+import * as Effect from "effect/Effect"
 import { describe, expect } from "vitest"
 import type { TestApp } from "./_testApp.js"
 import { authRequest, setupTestApp, signUp } from "./_testApp.js"

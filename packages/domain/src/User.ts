@@ -1,4 +1,4 @@
-import { Schema } from "effect"
+import * as Schema from "effect/Schema"
 
 // Branded type for User ID
 export class UserId extends Schema.String.pipe(Schema.brand("UserId")) {}

@@ -1,6 +1,7 @@
 import { SchemaErrorMiddleware } from "@dtapline/domain/Api"
 import { ValidationError } from "@dtapline/domain/Errors"
-import { Effect, SchemaIssue } from "effect"
+import * as Effect from "effect/Effect"
+import * as SchemaIssue from "effect/SchemaIssue"
 import { HttpApiMiddleware } from "effect/unstable/httpapi"
 
 // ============================================================================
