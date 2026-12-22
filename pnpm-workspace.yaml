@@ -2,7 +2,7 @@ packages:
   - packages/*
 
 catalog:
-  "effect": "4.0.0-rc.112"
-  "@effect/platform-node": "4.0.0-rc.112"
-  "@effect/platform-bun": "4.0.0-rc.112"
-  "@effect/vitest": "4.0.0-rc.112"
+  "effect": "4.2.1"
+  "@effect/platform-node": "4.2.1"
+  "@effect/platform-bun": "4.2.1"
+  "@effect/vitest": "4.2.1"

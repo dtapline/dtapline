@@ -3,9 +3,9 @@ import type { UserRole } from "@dtapline/domain/User"
 import { User, UserId } from "@dtapline/domain/User"
 import * as Context from "effect/Context"
 import * as Effect from "effect/Effect"
+import type { HttpServerRequest } from "effect/http"
 import * as Layer from "effect/Layer"
 import * as Schema from "effect/Schema"
-import type { HttpServerRequest } from "effect/unstable/http"
 import { BetterAuthInstance } from "../Auth.js"
 
 /**

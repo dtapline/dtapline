@@ -2,14 +2,14 @@ import { DtaplineApi } from "@dtapline/domain/Api"
 import { BunHttpClient, BunRuntime, BunServices } from "@effect/platform-bun"
 import { createCliRenderer } from "@opentui/core"
 import { createRoot } from "@opentui/react"
+import { Argument, CliConfig, Command, Flag } from "effect/cli"
 import * as Config from "effect/Config"
 import * as Console from "effect/Console"
 import * as Effect from "effect/Effect"
+import { HttpClient, HttpClientRequest } from "effect/http"
+import { HttpApiClient } from "effect/http-api"
 import * as Layer from "effect/Layer"
 import * as Option from "effect/Option"
-import { Argument, CliConfig, Command, Flag } from "effect/unstable/cli"
-import { HttpClient, HttpClientRequest } from "effect/unstable/http"
-import { HttpApiClient } from "effect/unstable/httpapi"
 import React from "react"
 import { detectCICD, getGitCommitSha } from "./cicd-detect.js"
 import { signIn } from "./dashboard/api-client.js"
@@ -36,15 +36,15 @@ function getVersion(): string {
 // CLI Arguments
 // ============================================================================
 
-const environmentArg = Argument.string("environment").pipe(
+const environmentArg = Argument.String("environment").pipe(
   Argument.withDescription("The deployment environment (e.g., dev, staging, production)")
 )
 
-const serviceArg = Argument.string("service").pipe(
+const serviceArg = Argument.String("service").pipe(
   Argument.withDescription("The service name being deployed")
 )
 
-const commitShaArg = Argument.string("commitSha").pipe(
+const commitShaArg = Argument.String("commitSha").pipe(
   Argument.withDescription("Git commit SHA (auto-detected in CI/CD or from git)"),
   Argument.optional
 )
@@ -53,48 +53,48 @@ const commitShaArg = Argument.string("commitSha").pipe(
 // CLI Options
 // ============================================================================
 
-const apiKeyOption = Flag.string("api-key").pipe(
+const apiKeyOption = Flag.String("api-key").pipe(
   Flag.withDescription("Dtapline API key (or set DTAPLINE_API_KEY env var)"),
-  Flag.withFallbackConfig(Config.string("DTAPLINE_API_KEY"))
+  Flag.withFallbackConfig(Config.String("DTAPLINE_API_KEY"))
 )
 
-const serverUrlOption = Flag.string("server-url").pipe(
+const serverUrlOption = Flag.String("server-url").pipe(
   Flag.withDescription("Dtapline API server URL (or set DTAPLINE_SERVER_URL env var)"),
-  Flag.withFallbackConfig(Config.string("DTAPLINE_SERVER_URL")),
+  Flag.withFallbackConfig(Config.String("DTAPLINE_SERVER_URL")),
   Flag.withDefault("https://api.dtapline.com")
 )
 
-const gitTagOption = Flag.string("git-tag").pipe(
+const gitTagOption = Flag.String("git-tag").pipe(
   Flag.withDescription("Git tag for this deployment (e.g., v1.2.3)"),
   Flag.optional
 )
 
-const prUrlOption = Flag.string("pr-url").pipe(
+const prUrlOption = Flag.String("pr-url").pipe(
   Flag.withDescription("Pull request URL"),
   Flag.optional
 )
 
-const deployedByOption = Flag.string("deployed-by").pipe(
+const deployedByOption = Flag.String("deployed-by").pipe(
   Flag.withDescription("Who/what triggered the deployment"),
   Flag.optional
 )
 
-const statusOption = Flag.choice("status", ["success", "failed", "in_progress", "rolled_back"]).pipe(
+const statusOption = Flag.Literals("status", ["success", "failed", "in_progress", "rolled_back"]).pipe(
   Flag.withDescription("Deployment status"),
   Flag.withDefault("success" as const)
 )
 
-const buildUrlOption = Flag.string("build-url").pipe(
+const buildUrlOption = Flag.String("build-url").pipe(
   Flag.withDescription("Build/CI pipeline URL"),
   Flag.optional
 )
 
-const releaseNotesOption = Flag.string("release-notes").pipe(
+const releaseNotesOption = Flag.String("release-notes").pipe(
   Flag.withDescription("Release notes or changelog"),
   Flag.optional
 )
 
-const deployedVersionOption = Flag.string("deployed-version").pipe(
+const deployedVersionOption = Flag.String("deployed-version").pipe(
   Flag.withDescription("Semantic version for this deployment (e.g., 1.2.3)"),
   Flag.optional
 )
@@ -279,7 +279,7 @@ const loginCommand = Command.make(
 // Dashboard Command
 // ============================================================================
 
-const refreshOption = Flag.integer("refresh").pipe(
+const refreshOption = Flag.Int("refresh").pipe(
   Flag.withDescription("Auto-refresh interval in seconds"),
   Flag.withDefault(30)
 )

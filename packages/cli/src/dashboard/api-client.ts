@@ -14,9 +14,9 @@ import type { Project } from "@dtapline/domain/Project"
 import type { Service } from "@dtapline/domain/Service"
 import { BunHttpClient } from "@effect/platform-bun"
 import * as Effect from "effect/Effect"
+import { HttpClient, HttpClientRequest } from "effect/http"
+import { HttpApiClient } from "effect/http-api"
 import * as Schema from "effect/Schema"
-import { HttpClient, HttpClientRequest } from "effect/unstable/http"
-import { HttpApiClient } from "effect/unstable/httpapi"
 
 export { type Deployment, type Environment, type Project, type Service }
 

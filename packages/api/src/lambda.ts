@@ -1,6 +1,6 @@
 import * as LambdaHandler from "@effect-aws/lambda/LambdaHandler"
+import { HttpMiddleware, HttpServer } from "effect/http"
 import * as Layer from "effect/Layer"
-import { HttpMiddleware, HttpServer } from "effect/unstable/http"
 import { AppLive } from "./Layers.js"
 
 /**

@@ -1,5 +1,5 @@
 import { DtaplineApi } from "@dtapline/domain/Api"
-import { HttpApiBuilder } from "effect/unstable/httpapi"
+import { HttpApiBuilder } from "effect/http-api"
 import { betterAuthHandler } from "../BetterAuthRouter.js"
 
 /**

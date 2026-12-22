@@ -1,6 +1,6 @@
 import { DtaplineApi } from "@dtapline/domain/Api"
 import * as Effect from "effect/Effect"
-import { HttpApiBuilder } from "effect/unstable/httpapi"
+import { HttpApiBuilder } from "effect/http-api"
 import { ApiKeysRepository } from "../Repositories/ApiKeysRepository.js"
 import { AuthService } from "../Services/AuthService.js"
 

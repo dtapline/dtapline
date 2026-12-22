@@ -1,9 +1,9 @@
 import type { Unauthorized } from "@dtapline/domain/Errors"
 import * as Context from "effect/Context"
 import * as Effect from "effect/Effect"
+import type { HttpServerRequest } from "effect/http"
+import { Forbidden } from "effect/http-api/HttpApiError"
 import * as Layer from "effect/Layer"
-import type { HttpServerRequest } from "effect/unstable/http"
-import { Forbidden } from "effect/unstable/httpapi/HttpApiError"
 import { AuthService } from "./AuthService.js"
 
 /**

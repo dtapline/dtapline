@@ -7,17 +7,17 @@ settings:
 catalogs:
   default:
     '@effect/platform-bun':
-      specifier: 4.0.0-rc.112
-      version: 4.0.0-rc.112
+      specifier: 4.2.1
+      version: 4.2.1
     '@effect/platform-node':
-      specifier: 4.0.0-rc.112
-      version: 4.0.0-rc.112
+      specifier: 4.2.1
+      version: 4.2.1
     '@effect/vitest':
-      specifier: 4.0.0-rc.112
-      version: 4.0.0-rc.112
+      specifier: 4.2.1
+      version: 4.2.1
     effect:
-      specifier: 4.0.0-rc.112
-      version: 4.0.0-rc.112
+      specifier: 4.2.1
+      version: 4.2.1
 
 overrides:
   '@changesets/assemble-release-plan': 6.0.5
@@ -70,7 +70,7 @@ importers:
         version: 0.87.2
       '@effect/vitest':
         specifier: 'catalog:'
-        version: 4.0.0-rc.112(effect@4.0.0-rc.112)(vitest@4.1.11(@types/node@22.14.0)(vite@6.2.5(@types/node@22.14.0)(jiti@2.6.1)(lightningcss@1.31.1)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2)))
+        version: 4.2.1(effect@4.2.1)(vitest@4.1.11(@types/node@22.14.0)(vite@6.2.5(@types/node@22.14.0)(jiti@2.6.1)(lightningcss@1.31.1)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2)))
       '@eslint/compat':
         specifier: 1.2.2
         version: 1.2.2(eslint@9.24.0(jiti@2.6.1))
@@ -94,7 +94,7 @@ importers:
         version: 0.4.0(patch_hash=lz2aochwly4t7pzapzh4fqay4m)(@babel/core@7.26.10)
       effect:
         specifier: 'catalog:'
-        version: 4.0.0-rc.112
+        version: 4.2.1
       eslint:
         specifier: ^9.13.0
         version: 9.24.0(jiti@2.6.1)
@@ -153,20 +153,20 @@ importers:
         specifier: workspace:^
         version: link:../domain/dist
       '@effect-aws/client-api-gateway-management-api':
-        specifier: 2.0.0-beta.4
-        version: 2.0.0-beta.4(effect@4.0.0-rc.112)
+        specifier: 2.0.0
+        version: 2.0.0(effect@4.2.1)
       '@effect-aws/client-dynamodb':
-        specifier: 2.0.0-beta.4
-        version: 2.0.0-beta.4(effect@4.0.0-rc.112)
+        specifier: 2.0.0
+        version: 2.0.0(effect@4.2.1)
       '@effect-aws/dynamodb':
-        specifier: 2.0.0-beta.5
-        version: 2.0.0-beta.5(@effect-aws/client-dynamodb@2.0.0-beta.4(effect@4.0.0-rc.112))(effect@4.0.0-rc.112)
+        specifier: 2.0.0
+        version: 2.0.0(@effect-aws/client-dynamodb@2.0.0(effect@4.2.1))(effect@4.2.1)
       '@effect-aws/lambda':
-        specifier: 2.0.0-beta.5
-        version: 2.0.0-beta.5(@effect/platform-node-shared@4.0.0-rc.112(effect@4.0.0-rc.112))(effect@4.0.0-rc.112)
+        specifier: 2.2.0
+        version: 2.2.0(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.2.1))(effect@4.2.1)
       '@effect/platform-node':
         specifier: 'catalog:'
-        version: 4.0.0-rc.112(effect@4.0.0-rc.112)(redis@6.2.1)
+        version: 4.2.1(effect@4.2.1)(redis@6.2.1)
       aws4:
         specifier: ^1.13.2
         version: 1.13.2
@@ -181,7 +181,7 @@ importers:
         version: 17.2.3
       effect:
         specifier: 'catalog:'
-        version: 4.0.0-rc.112
+        version: 4.2.1
       mongodb:
         specifier: ^7.0.0
         version: 7.1.0(socks@2.8.7)
@@ -190,7 +190,7 @@ importers:
         version: 2.8.7
       ws:
         specifier: ^8.19.0
-        version: 8.21.3
+        version: 8.23.4
     devDependencies:
       '@types/aws-lambda':
         specifier: ^8.10.160
@@ -203,7 +203,7 @@ importers:
         version: 7.2.0
       '@types/ws':
         specifier: ^8.18.1
-        version: 8.18.1
+        version: 8.18.2
       supertest:
         specifier: ^7.2.2
         version: 7.2.2
@@ -218,19 +218,19 @@ importers:
         version: link:../domain/dist
       '@effect/platform-bun':
         specifier: 'catalog:'
-        version: 4.0.0-rc.112(effect@4.0.0-rc.112)
+        version: 4.2.1(effect@4.2.1)
       '@opentui/core':
         specifier: ^0.1.82
         version: 0.1.82(stage-js@1.0.1)(typescript@5.9.3)(web-tree-sitter@0.25.10)
       '@opentui/react':
         specifier: ^0.1.82
-        version: 0.1.82(react-devtools-core@7.0.1)(react@19.2.4)(stage-js@1.0.1)(typescript@5.9.3)(web-tree-sitter@0.25.10)(ws@8.21.3)
+        version: 0.1.82(react-devtools-core@7.0.1)(react@19.2.4)(stage-js@1.0.1)(typescript@5.9.3)(web-tree-sitter@0.25.10)(ws@8.23.4)
       date-fns:
         specifier: ^4.1.0
         version: 4.1.0
       effect:
         specifier: 'catalog:'
-        version: 4.0.0-rc.112
+        version: 4.2.1
       react:
         specifier: ^19.0.0
         version: 19.2.4
@@ -249,7 +249,7 @@ importers:
     dependencies:
       effect:
         specifier: 'catalog:'
-        version: 4.0.0-rc.112
+        version: 4.2.1
     publishDirectory: dist
 
   packages/ui:
@@ -325,7 +325,7 @@ importers:
         version: 4.1.0
       effect:
         specifier: 'catalog:'
-        version: 4.0.0-rc.112
+        version: 4.2.1
       lucide-react:
         specifier: ^0.487.0
         version: 0.487.0(react@19.2.4)
@@ -1199,32 +1199,36 @@ packages:
   '@dprint/typescript@0.91.8':
     resolution: {integrity: sha512-tuKn4leCPItox1O4uunHcQF0QllDCvPWklnNQIh2PiWWVtRAGltJJnM4Cwj5AciplosD1Hiz7vAY3ew3crLb3A==}
 
-  '@effect-aws/client-api-gateway-management-api@2.0.0-beta.4':
-    resolution: {integrity: sha512-FrsSt6uAQP3iRq7cxMynWSAhxujqFplTM/5ox4s4OqVQ1WK2LCpserp3D1czT51KB0JIqXqWNhLhTNiErM601Q==}
+  '@effect-aws/client-api-gateway-management-api@2.0.0':
+    resolution: {integrity: sha512-t+ejP8uizkvHe89oIWzFF5xnOwfa/r9GLZrxQYHk/7mQVlYMqs66x2t+Krz6jiEYtZnpLikUHd1frEHoOZqSIA==}
     peerDependencies:
-      effect: '>=4.0.0 <5.0.0'
+      effect: '>=4.0.0-beta.66 <5.0.0'
 
-  '@effect-aws/client-dynamodb@2.0.0-beta.4':
-    resolution: {integrity: sha512-2hfDC0K0RPvHGd4xUIbbPwhPSiqfPz4/jTQ2BRWodndd9PejysmZ9AiDXf+jJXgfVqYsziaT3DKTxgAukYFsIA==}
+  '@effect-aws/client-dynamodb@2.0.0':
+    resolution: {integrity: sha512-qnwooFL6GIMlc0YUjoZQ1C/RrzhBMWv5vVf7BqcF+QlijcoGfbz8blZQxHncokX0S2nV25//OhORvcg/OrN2rw==}
     peerDependencies:
-      effect: '>=4.0.0 <5.0.0'
+      effect: '>=4.0.0-beta.66 <5.0.0'
 
-  '@effect-aws/commons@1.0.0-beta.4':
-    resolution: {integrity: sha512-u2HU2HbAbzgQaMlsFjc40Kmdb6juNWFNjOhNO2zPpaHjjtMizsRGBqABL+Su3sMlDXw+PTjNXRHJSRB5aNdgIQ==}
+  '@effect-aws/commons@1.1.0':
+    resolution: {integrity: sha512-sB3Wu7sbdZ5JpW7lPnG9FVd5DVkLZXs4PaPBcQtNTv8ClnUfKjEFJ9pyO/fsZMPGaGXxNScKNj6b4mddtq7Z2w==}
     peerDependencies:
-      effect: '>=4.0.0 <5.0.0'
+      effect: '>=4.0.0-beta.66 <5.0.0'
 
-  '@effect-aws/dynamodb@2.0.0-beta.5':
-    resolution: {integrity: sha512-nW0u8ut/JgXd9pdFmZ1UBbRFIqBLx880+9sbFiZo6T1yBAX3khvzWlrLrqa3d5NK9CjHHupyDa6n+Fn0cLhAzQ==}
+  '@effect-aws/dynamodb@2.0.0':
+    resolution: {integrity: sha512-OPmNNVDx2rnrIqst/sRDUePRN2INZH/0ZlGhd/7KDT0qeEeSYJ7MHk3YrSJ5Es7gAcA+7Y8QYnKiWugshBm6sg==}
     peerDependencies:
-      '@effect-aws/client-dynamodb': ^2.0.0-beta.4
-      effect: 4.0.0-rc.112
+      '@effect-aws/client-dynamodb': ^2.0.0
+      effect: '>=4.0.0-beta.66 <5.0.0'
 
-  '@effect-aws/lambda@2.0.0-beta.5':
-    resolution: {integrity: sha512-iGQfEZgFTUpNEn5/ksRVMfBun2PJHQnZuQ8ypD1D8FHBhl/lK4BKsNOPuYaPdwPb4to+DMxyyF9dnpMumz1f9w==}
+  '@effect-aws/lambda@2.2.0':
+    resolution: {integrity: sha512-O4hGYjOBWSxdopB7nP9kmbZ5iEWh/HTUbj4BdhZzccw4o0JH0cPnY3JDocPIMzffUPuuoBuZ1VTyxU83KTO42g==}
     peerDependencies:
+      '@effect/platform-node': '>=4.0.0 <5.0.0'
       '@effect/platform-node-shared': '>=4.0.0 <5.0.0'
-      effect: '>=4.0.0 <5.0.0'
+      effect: '>=4.0.0-beta.66 <5.0.0'
+    peerDependenciesMeta:
+      '@effect/platform-node':
+        optional: true
 
   '@effect/build-utils@0.8.9':
     resolution: {integrity: sha512-wzunjr8pyNjghLueo5ePQD7vaM3qeO2H/jF57hNYbQM/rxfipBWYKukoqWyp04qGZ+V86FyOHb8zD5+PMZvH2A==}
@@ -1238,28 +1242,28 @@ packages:
     resolution: {integrity: sha512-CfiSoaVQO8pZgaMZGw5VvMvRGybsJ2LaSDoLYaqiVGvo/YYPYVR2GzUKY0h1NtIweq/+SQ5XLrvtzPIttWQ0GQ==}
     hasBin: true
 
-  '@effect/platform-bun@4.0.0-rc.112':
-    resolution: {integrity: sha512-Y5n2HhV/vsbrJls9ukX42RL7zqXQxISHegWFsP9njsCyDmGTnq7QYSO82rglwrLPwtTrv5dkSRTuGw4+oXxgMg==}
+  '@effect/platform-bun@4.2.1':
+    resolution: {integrity: sha512-Qlb5gRX487De7gpTTcBkpBhkLqbX2LLF9PXkXDXu1Ayz6FQ7pmWc6396aa/6tGbf1rcOl5ETlprzsGQXMOflMw==}
     peerDependencies:
-      effect: 4.0.0-rc.112
+      effect: ^4.2.1
 
-  '@effect/platform-node-shared@4.0.0-rc.112':
-    resolution: {integrity: sha512-ttjz0xKamFN7vL8pNDYVwddJLjZvqKePc05djlz2VcdaKbLsnYbtMnL1rbOfHgEnIUSHGh7FkjaN4DM1Ov81sQ==}
-    engines: {node: '>=18.0.0'}
+  '@effect/platform-node-shared@4.2.1':
+    resolution: {integrity: sha512-c2dtjIuXQZ9O5NfizsFnV5ecIDGx/AekcS8dMXT1WVAf+hreBypVyYnpWYjkKqCxaJUqBfFkByJWsm8yruzsMQ==}
+    engines: {node: '>=22.19.0'}
     peerDependencies:
-      effect: ^4.0.0-rc.112
+      effect: ^4.2.1
 
-  '@effect/platform-node@4.0.0-rc.112':
-    resolution: {integrity: sha512-/BMAcdNGQQskLmI0Zoa95KfTZkr9HV9N4NSxaSrusG6GeW6Ulp9KvZ+Rlaiw8lnOt43CXjFLdfll5/k5rxL4hQ==}
-    engines: {node: '>=18.0.0'}
+  '@effect/platform-node@4.2.1':
+    resolution: {integrity: sha512-CnhbuIoM8oxEzgsRznv7cCyaQtN8XBMoDuUtd7z/V759GlJOBZccu6L84Su5LQb+i1ywoZQ+K2laF8ZX9v7rHQ==}
+    engines: {node: '>=22.19.0'}
     peerDependencies:
-      effect: ^4.0.0-rc.112
-      redis: '>=5.0.0 <7.0.0'
+      effect: ^4.2.1
+      redis: '>=5.1.0 <7.0.0'
 
-  '@effect/vitest@4.0.0-rc.112':
-    resolution: {integrity: sha512-mEKh/FI64mt8JK1/v9mpOrJYdnp+UFZdRUBMEdZMiKz7klg6NPqVgg/oeAGH6wOOQc2iAPcfc2H9BbAv1KyzMQ==}
+  '@effect/vitest@4.2.1':
+    resolution: {integrity: sha512-7F/u/v1xbegPssiyTjGUzpFe2U0V/+jJ4I0KgPPjdc4HNHb35fDPJBWd57Ok8GdT2EDF9n8DIa6EHMcFCCFQfg==}
     peerDependencies:
-      effect: 4.0.0-rc.112
+      effect: ^4.2.1
       vitest: ^4.1.11
 
   '@emnapi/core@1.8.1':
@@ -1823,36 +1827,6 @@ packages:
 
   '@mongodb-js/saslprep@1.4.6':
     resolution: {integrity: sha512-y+x3H1xBZd38n10NZF/rEBlvDOOMQ6LKUTHqr8R9VkJ+mmQOYtJFxIlkkK8fZrtOiL6VixbOBWMbZGBdal3Z1g==}
-
-  '@msgpackr-extract/msgpackr-extract-darwin-arm64@3.0.4':
-    resolution: {integrity: sha512-LCkGo6JDfaBhgST7UpPWgNgLINpcpabaHfyz5OBx75nUYxBsaEPxjnyNjWpeb/xBup/682QnBfRBy2/LvPutZQ==}
-    cpu: [arm64]
-    os: [darwin]
-
-  '@msgpackr-extract/msgpackr-extract-darwin-x64@3.0.4':
-    resolution: {integrity: sha512-zExlW9zUJKZH/tOtVMttwjKa4Xm/3KcNjnE3dPN92uCktwavMxpgCA3MoJK/DOnTWsQgo224OaST27/mPNAf+w==}
-    cpu: [x64]
-    os: [darwin]
-
-  '@msgpackr-extract/msgpackr-extract-linux-arm64@3.0.4':
-    resolution: {integrity: sha512-dgX0P/9wGPJeHFBG+ZmhgE6bmtMt7NP5CRBGyyktpopdk/mW4POnrpQsSLtKI1dwpc+pPLuXHDh6vvskyQE/sw==}
-    cpu: [arm64]
-    os: [linux]
-
-  '@msgpackr-extract/msgpackr-extract-linux-arm@3.0.4':
-    resolution: {integrity: sha512-Tg3yX65f5GbtXLkrYEHE5oibZG9epyYWas7FogTTEJeDEF9JlXJzKgXaNhT3UXlTOeA+AfZpYZYZ0uPj7Cfquw==}
-    cpu: [arm]
-    os: [linux]
-
-  '@msgpackr-extract/msgpackr-extract-linux-x64@3.0.4':
-    resolution: {integrity: sha512-8TNXMEjJc3QEy7R/x1INhgiU+XakDAFUzBhaz7+Rbrs8NH5UQeHQxxmzsSBJGyV6I1jW79undiQm8tOI+D+8FQ==}
-    cpu: [x64]
-    os: [linux]
-
-  '@msgpackr-extract/msgpackr-extract-win32-x64@3.0.4':
-    resolution: {integrity: sha512-CmCXPQrkbwExx3j946/PtHWHbYJiCRBRDl4BlkRQcJB/YOwQxJRTpoo7aTsortjgoJ1x7opzTSxn7C+ASSLVjQ==}
-    cpu: [x64]
-    os: [win32]
 
   '@napi-rs/wasm-runtime@0.2.8':
     resolution: {integrity: sha512-OBlgKdX7gin7OIq4fadsjpg+cp2ZphvAIKucHsNfTdJiqdOmOEwQd/bHi0VwNrcw5xpBJyUw6cK/QilCqy1BSg==}
@@ -2617,6 +2591,9 @@ packages:
   '@smithy/core@3.33.3':
     resolution: {integrity: sha512-CsOeKq/9kA3y6VJHt+/+VTCtBaxJ4OTFpgrjIUhPpDIKxBci1k2bJaQASF2h/ELWrulGp+t97DZ0mevfAD8idg==}
     engines: {node: '>=18.0.0'}
+    deprecated: |-
+      Deprecated due to a bug in custom logger data redaction. Upgrade to the latest version. If you used a custom logger with this
+        version, review your logs and rotate any credentials or other secrets. See https://github.com/aws/aws-sdk-js-v3/issues/8393.
 
   '@smithy/credential-provider-imds@4.2.8':
     resolution: {integrity: sha512-FNT0xHS1c/CPN8upqbMFP83+ul5YgdisfCfkZ86Jh2NSmnqw/AJ6x5pEogVCTVvSm7j9MopRU89bmDelxuDMYw==}
@@ -3111,8 +3088,8 @@ packages:
   '@types/whatwg-url@13.0.0':
     resolution: {integrity: sha512-N8WXpbE6Wgri7KUSvrmQcqrMllKZ9uxkYWMt+mCSGwNc0Hsw9VQTW7ApqI4XNrx6/SaM2QQJCzMPDEXE058s+Q==}
 
-  '@types/ws@8.18.1':
-    resolution: {integrity: sha512-ThVF6DCVhA8kUGy+aazFQ4kXQ7E1Ty7A3ypFOe0IcJV8O/M511G99AW24irKrW56Wt44yG9+ij8FaqoBGkuBXg==}
+  '@types/ws@8.18.2':
+    resolution: {integrity: sha512-67MQl+fpWKVTT1NYdnmo3U4sc/xPo/zQBncVnI74qmQa0z/b+1g6iYqNmGCPbxO+zz2aklb08a0oHfegiVd0/w==}
 
   '@types/yargs-parser@21.0.3':
     resolution: {integrity: sha512-I4q9QU9MQv4oEOz4tAHJtNz1cwuLxn2F3xcc2iV5WdqLPpUnj30aUuxt1mAxYTG+oe8CZMV/+6rU4S4gRDzqtQ==}
@@ -3902,8 +3879,8 @@ packages:
   eastasianwidth@0.2.0:
     resolution: {integrity: sha512-I88TYZWc9XiYHRQ4/3c5rjjfgkjhLyW2luGIheGERbNQ6OY7yTybanSpDXZa8y7VUP9YmDcYa+eyq4ca7iLqWA==}
 
-  effect@4.0.0-rc.112:
-    resolution: {integrity: sha512-wXxwuh1Ywnv4cPRM3Wfa0vDwuOHnZ1TsTgHJkG9XgzND6inhBH9n1vBxhg3iIXOia/OrpmvVmd3lrD4vq6bF3A==}
+  effect@4.2.1:
+    resolution: {integrity: sha512-8iAVVp7ERkoZ/UnvdLryTMv84qJZTdcBHDJgKuPWsfZNrIvcE+otuWtFeEXvobvCmJqoJ++V18Va7ZjNbF2+xw==}
 
   ejs@3.1.10:
     resolution: {integrity: sha512-UeJmFfOrAQS8OJWPZ4qtgHyWExa088/MtK5UEyoJGFH67cDEXkZSviOiKRCZ4Xij0zxI3JECgYs3oKx+AizQBA==}
@@ -4158,10 +4135,6 @@ packages:
   external-editor@3.1.0:
     resolution: {integrity: sha512-hMQ4CX1p1izmuLYyZqLMO/qGNw10wSv9QDCPfzXfyFrOaCSSoRfqE1Kf1s5an66J5JZC62NewG+mK49jOCtQew==}
     engines: {node: '>=4'}
-
-  fast-check@4.9.0:
-    resolution: {integrity: sha512-7ms6T7SybUev/PQITciI0yLM2pOSFy5zpG8Ty7tQofcVaQUvrMXp6CBwqF6fThLCLOrfBtuHAtwq6Yu4XPCllg==}
-    engines: {node: '>=12.17.0'}
 
   fast-deep-equal@3.1.3:
     resolution: {integrity: sha512-f3qQ9oQy9j2AhBe/H9VC91wLmKBCCU/gDOnKNAYG5hswO7BLKj09Hc5HYNz9cGI++xlpDCIgDaitVs03ATR84Q==}
@@ -5023,11 +4996,6 @@ packages:
     engines: {node: '>=10.0.0'}
     hasBin: true
 
-  mime@4.1.0:
-    resolution: {integrity: sha512-X5ju04+cAzsojXKes0B/S4tcYtFAJ6tTMuSPBEn9CPGlrWr8Fiw7qYeLT0XyH80HSoAoqWCaz+MWKh22P7G1cw==}
-    engines: {node: '>=16'}
-    hasBin: true
-
   mimic-function@5.0.1:
     resolution: {integrity: sha512-VP79XUPxV2CigYP3jWwAUFSku2aKqBH7uTAapFWCBqutsbmDo96KY5o8uh6U+/YSIn5OxJnXp73beVkpqMIGhA==}
     engines: {node: '>=18'}
@@ -5132,13 +5100,6 @@ packages:
   ms@2.1.3:
     resolution: {integrity: sha512-6FlzubTLZG3J2a/NVCAleEhjzq5oxgHyaCU9yYXvcLsvoVaHJq/s5xXI6/XXP6tz7R9xAOtHnSO/tXtF3WRTlA==}
 
-  msgpackr-extract@3.0.4:
-    resolution: {integrity: sha512-4kmO/MdyUIkLIvTPr8VHLil4AtoKIoniWPIEk5+CDy0xnWC84azhSFmuJ7PxZdsYtiP5kEeQsORAVIeMgxT+Hw==}
-    hasBin: true
-
-  msgpackr@2.1.0:
-    resolution: {integrity: sha512-p/pBCVO63CsvvpkomUnNNag6+n38rULuDA6HHe70o2gtC8ODI52foF/4ko2qQcp6OiErJXTmrZeXmsGGHsIQNQ==}
-
   mz@2.7.0:
     resolution: {integrity: sha512-z81GNO7nnYMEhrGh9LeymoE4+Yr0Wn5McHIZMK5cfQCl+NDX08sCZgUc9/6MHni9IWuFLm1Z3HTCXu2z9fN62Q==}
 
@@ -5173,10 +5134,6 @@ packages:
     peerDependenciesMeta:
       encoding:
         optional: true
-
-  node-gyp-build-optional-packages@5.2.2:
-    resolution: {integrity: sha512-s+w+rBWnpTMwSFbaE0UXsRlg7hU4FjekKU4eyAih5T8nJuNZT1nNsskXpxmeqSK9UzkBl6UgRlnKc8hz8IEqOw==}
-    hasBin: true
 
   node-releases@2.0.27:
     resolution: {integrity: sha512-nmh3lCkYZ3grZvqcCH+fjmQ7X+H0OeZgP40OierEaAptX4XofMh5kwNbWh7lBduUzCcV/8kZ+NDLCwm2iorIlA==}
@@ -5508,9 +5465,6 @@ packages:
   punycode@2.3.1:
     resolution: {integrity: sha512-vYt7UD1U9Wg6138shLtLOvdAu+8DsC/ilFtEVHcH+wydcSpNE20AfSOduf6MkRFahL5FY7X1oU7nKVZFtfq8Fg==}
     engines: {node: '>=6'}
-
-  pure-rand@8.4.2:
-    resolution: {integrity: sha512-vvuOGgcuPJAirlHvuQw1TrOiw7ptaIXXmIbNuiNOY6lNGJJH49PQ1Kj4nd783nPdQhQdicgOjVI2yI/9BD6/Ng==}
 
   qs@6.15.0:
     resolution: {integrity: sha512-mAZTtNCeetKMH+pSjrb76NAM8V9a05I9aBZOHztWy/UqcJdQYNsf59vrRKWnojAT9Y+GbIvoTBC++CPHqpDBhQ==}
@@ -6134,6 +6088,7 @@ packages:
 
   tw-animate-css@1.2.5:
     resolution: {integrity: sha512-ABzjfgVo+fDbhRREGL4KQZUqqdPgvc5zVrLyeW9/6mVqvaDepXc7EvedA+pYmMnIOsUAQMwcWzNvom26J2qYvQ==}
+    deprecated: Versions prior to 1.5.0 are no longer maintained. Please update to version 1.5.0+
 
   type-check@0.4.0:
     resolution: {integrity: sha512-XleUoc9uwGXqjWwXaUTZAmzMcFZ5858QA2vvx1Ur5xIcixXIP+8LnFDgRplU30us6teqdlskFfu+ae4K79Ooew==}
@@ -6200,8 +6155,8 @@ packages:
   undici-types@7.16.0:
     resolution: {integrity: sha512-Zz+aZWSj8LE6zoxD+xrjh4VfkIG8Ya6LvYkZqtUQGJPZjYl53ypCaUwWqo7eI0x66KBGeRo+mlBEkMSeSZ38Nw==}
 
-  undici@8.10.0:
-    resolution: {integrity: sha512-HvltHd7avK13QIw/oLe4qoOLyoVSoafqJ2jYOrtMRBkbYT31eiBQ8O0ehRKZiEZCMEyLFQNIADpgCWC5fALvYQ==}
+  undici@8.14.1:
+    resolution: {integrity: sha512-mZ8eZekRw1Cv94xAigmXNwZJqvLz8VSt4w61TYkf61twqjTMog818vNzOIbnnuUeyWE5VrKQHG3607WVwRHEGQ==}
     engines: {node: '>=22.19.0'}
 
   unicode-canonical-property-names-ecmascript@2.0.1:
@@ -6519,8 +6474,8 @@ packages:
       utf-8-validate:
         optional: true
 
-  ws@8.21.3:
-    resolution: {integrity: sha512-201TZ/kPWxoPr/OKWjquZR1SWKXcvxdH+e1xrx89b3YbmzLMFCLfnaG1HFIgWzJOEWZ7MvpK++odZufgYR50Rw==}
+  ws@8.23.4:
+    resolution: {integrity: sha512-fCvBW950sCPQdxt9hnxMvBNfEuoVX+yoX47AfFV1lrNkH2UVa51ek9M44MbNYqJ8yL6akB3JNdzSYGjeDv3DMw==}
     engines: {node: '>=10.0.0'}
     peerDependencies:
       bufferutil: ^4.0.1
@@ -7943,43 +7898,45 @@ snapshots:
 
   '@dprint/typescript@0.91.8': {}
 
-  '@effect-aws/client-api-gateway-management-api@2.0.0-beta.4(effect@4.0.0-rc.112)':
+  '@effect-aws/client-api-gateway-management-api@2.0.0(effect@4.2.1)':
     dependencies:
       '@aws-sdk/client-apigatewaymanagementapi': 3.990.0
-      '@effect-aws/commons': 1.0.0-beta.4(effect@4.0.0-rc.112)
-      effect: 4.0.0-rc.112
+      '@effect-aws/commons': 1.1.0(effect@4.2.1)
+      effect: 4.2.1
     transitivePeerDependencies:
       - aws-crt
 
-  '@effect-aws/client-dynamodb@2.0.0-beta.4(effect@4.0.0-rc.112)':
+  '@effect-aws/client-dynamodb@2.0.0(effect@4.2.1)':
     dependencies:
       '@aws-sdk/client-dynamodb': 3.990.0
-      '@effect-aws/commons': 1.0.0-beta.4(effect@4.0.0-rc.112)
-      effect: 4.0.0-rc.112
+      '@effect-aws/commons': 1.1.0(effect@4.2.1)
+      effect: 4.2.1
     transitivePeerDependencies:
       - aws-crt
 
-  '@effect-aws/commons@1.0.0-beta.4(effect@4.0.0-rc.112)':
+  '@effect-aws/commons@1.1.0(effect@4.2.1)':
     dependencies:
       '@smithy/protocol-http': 5.6.2
       '@smithy/smithy-client': 4.15.2
       '@smithy/types': 4.17.2
-      effect: 4.0.0-rc.112
+      effect: 4.2.1
 
-  '@effect-aws/dynamodb@2.0.0-beta.5(@effect-aws/client-dynamodb@2.0.0-beta.4(effect@4.0.0-rc.112))(effect@4.0.0-rc.112)':
+  '@effect-aws/dynamodb@2.0.0(@effect-aws/client-dynamodb@2.0.0(effect@4.2.1))(effect@4.2.1)':
     dependencies:
       '@aws-sdk/client-dynamodb': 3.990.0
       '@aws-sdk/lib-dynamodb': 3.990.0(@aws-sdk/client-dynamodb@3.990.0)
-      '@effect-aws/client-dynamodb': 2.0.0-beta.4(effect@4.0.0-rc.112)
-      '@effect-aws/commons': 1.0.0-beta.4(effect@4.0.0-rc.112)
-      effect: 4.0.0-rc.112
+      '@effect-aws/client-dynamodb': 2.0.0(effect@4.2.1)
+      '@effect-aws/commons': 1.1.0(effect@4.2.1)
+      effect: 4.2.1
     transitivePeerDependencies:
       - aws-crt
 
-  '@effect-aws/lambda@2.0.0-beta.5(@effect/platform-node-shared@4.0.0-rc.112(effect@4.0.0-rc.112))(effect@4.0.0-rc.112)':
+  '@effect-aws/lambda@2.2.0(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.2.1))(effect@4.2.1)':
     dependencies:
-      '@effect/platform-node-shared': 4.0.0-rc.112(effect@4.0.0-rc.112)
-      effect: 4.0.0-rc.112
+      '@effect/platform-node-shared': 4.2.1(effect@4.2.1)
+      effect: 4.2.1
+    optionalDependencies:
+      '@effect/platform-node': 4.2.1(effect@4.2.1)(redis@6.2.1)
 
   '@effect/build-utils@0.8.9':
     dependencies:
@@ -7994,37 +7951,36 @@ snapshots:
 
   '@effect/language-service@0.87.2': {}
 
-  '@effect/platform-bun@4.0.0-rc.112(effect@4.0.0-rc.112)':
+  '@effect/platform-bun@4.2.1(effect@4.2.1)':
     dependencies:
-      '@effect/platform-node-shared': 4.0.0-rc.112(effect@4.0.0-rc.112)
-      effect: 4.0.0-rc.112
+      '@effect/platform-node-shared': 4.2.1(effect@4.2.1)
+      effect: 4.2.1
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
 
-  '@effect/platform-node-shared@4.0.0-rc.112(effect@4.0.0-rc.112)':
+  '@effect/platform-node-shared@4.2.1(effect@4.2.1)':
     dependencies:
-      '@types/ws': 8.18.1
-      effect: 4.0.0-rc.112
-      ws: 8.21.3
+      '@types/ws': 8.18.2
+      effect: 4.2.1
+      ws: 8.23.4
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
 
-  '@effect/platform-node@4.0.0-rc.112(effect@4.0.0-rc.112)(redis@6.2.1)':
+  '@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.2.1)':
     dependencies:
-      '@effect/platform-node-shared': 4.0.0-rc.112(effect@4.0.0-rc.112)
-      effect: 4.0.0-rc.112
-      mime: 4.1.0
+      '@effect/platform-node-shared': 4.2.1(effect@4.2.1)
+      effect: 4.2.1
       redis: 6.2.1
-      undici: 8.10.0
+      undici: 8.14.1
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
 
-  '@effect/vitest@4.0.0-rc.112(effect@4.0.0-rc.112)(vitest@4.1.11(@types/node@22.14.0)(vite@6.2.5(@types/node@22.14.0)(jiti@2.6.1)(lightningcss@1.31.1)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2)))':
+  '@effect/vitest@4.2.1(effect@4.2.1)(vitest@4.1.11(@types/node@22.14.0)(vite@6.2.5(@types/node@22.14.0)(jiti@2.6.1)(lightningcss@1.31.1)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2)))':
     dependencies:
-      effect: 4.0.0-rc.112
+      effect: 4.2.1
       vitest: 4.1.11(@types/node@22.14.0)(vite@6.2.5(@types/node@22.14.0)(jiti@2.6.1)(lightningcss@1.31.1)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2))
 
   '@emnapi/core@1.8.1':
@@ -8548,24 +8504,6 @@ snapshots:
     dependencies:
       sparse-bitfield: 3.0.3
 
-  '@msgpackr-extract/msgpackr-extract-darwin-arm64@3.0.4':
-    optional: true
-
-  '@msgpackr-extract/msgpackr-extract-darwin-x64@3.0.4':
-    optional: true
-
-  '@msgpackr-extract/msgpackr-extract-linux-arm64@3.0.4':
-    optional: true
-
-  '@msgpackr-extract/msgpackr-extract-linux-arm@3.0.4':
-    optional: true
-
-  '@msgpackr-extract/msgpackr-extract-linux-x64@3.0.4':
-    optional: true
-
-  '@msgpackr-extract/msgpackr-extract-win32-x64@3.0.4':
-    optional: true
-
   '@napi-rs/wasm-runtime@0.2.8':
     dependencies:
       '@emnapi/core': 1.8.1
@@ -8637,13 +8575,13 @@ snapshots:
       - stage-js
       - typescript
 
-  '@opentui/react@0.1.82(react-devtools-core@7.0.1)(react@19.2.4)(stage-js@1.0.1)(typescript@5.9.3)(web-tree-sitter@0.25.10)(ws@8.21.3)':
+  '@opentui/react@0.1.82(react-devtools-core@7.0.1)(react@19.2.4)(stage-js@1.0.1)(typescript@5.9.3)(web-tree-sitter@0.25.10)(ws@8.23.4)':
     dependencies:
       '@opentui/core': 0.1.82(stage-js@1.0.1)(typescript@5.9.3)(web-tree-sitter@0.25.10)
       react: 19.2.4
       react-devtools-core: 7.0.1
       react-reconciler: 0.32.0(react@19.2.4)
-      ws: 8.21.3
+      ws: 8.23.4
     transitivePeerDependencies:
       - stage-js
       - typescript
@@ -9849,7 +9787,7 @@ snapshots:
     dependencies:
       '@types/webidl-conversions': 7.0.3
 
-  '@types/ws@8.18.1':
+  '@types/ws@8.18.2':
     dependencies:
       '@types/node': 22.14.0
 
@@ -10591,10 +10529,7 @@ snapshots:
 
   eastasianwidth@0.2.0: {}
 
-  effect@4.0.0-rc.112:
-    dependencies:
-      fast-check: 4.9.0
-      msgpackr: 2.1.0
+  effect@4.2.1: {}
 
   ejs@3.1.10:
     dependencies:
@@ -10993,10 +10928,6 @@ snapshots:
       chardet: 0.7.0
       iconv-lite: 0.4.24
       tmp: 0.0.33
-
-  fast-check@4.9.0:
-    dependencies:
-      pure-rand: 8.4.2
 
   fast-deep-equal@3.1.3: {}
 
@@ -11851,8 +11782,6 @@ snapshots:
 
   mime@3.0.0: {}
 
-  mime@4.1.0: {}
-
   mimic-function@5.0.1: {}
 
   minimatch@10.2.4:
@@ -11954,22 +11883,6 @@ snapshots:
 
   ms@2.1.3: {}
 
-  msgpackr-extract@3.0.4:
-    dependencies:
-      node-gyp-build-optional-packages: 5.2.2
-    optionalDependencies:
-      '@msgpackr-extract/msgpackr-extract-darwin-arm64': 3.0.4
-      '@msgpackr-extract/msgpackr-extract-darwin-x64': 3.0.4
-      '@msgpackr-extract/msgpackr-extract-linux-arm': 3.0.4
-      '@msgpackr-extract/msgpackr-extract-linux-arm64': 3.0.4
-      '@msgpackr-extract/msgpackr-extract-linux-x64': 3.0.4
-      '@msgpackr-extract/msgpackr-extract-win32-x64': 3.0.4
-    optional: true
-
-  msgpackr@2.1.0:
-    optionalDependencies:
-      msgpackr-extract: 3.0.4
-
   mz@2.7.0:
     dependencies:
       any-promise: 1.3.0
@@ -11995,11 +11908,6 @@ snapshots:
   node-fetch@2.7.0:
     dependencies:
       whatwg-url: 5.0.0
-
-  node-gyp-build-optional-packages@5.2.2:
-    dependencies:
-      detect-libc: 2.1.2
-    optional: true
 
   node-releases@2.0.27: {}
 
@@ -12300,8 +12208,6 @@ snapshots:
   process@0.11.10: {}
 
   punycode@2.3.1: {}
-
-  pure-rand@8.4.2: {}
 
   qs@6.15.0:
     dependencies:
@@ -13085,7 +12991,7 @@ snapshots:
   undici-types@7.16.0:
     optional: true
 
-  undici@8.10.0: {}
+  undici@8.14.1: {}
 
   unicode-canonical-property-names-ecmascript@2.0.1: {}
 
@@ -13497,7 +13403,7 @@ snapshots:
 
   ws@7.5.10: {}
 
-  ws@8.21.3: {}
+  ws@8.23.4: {}
 
   xml-parse-from-string@1.0.1: {}
 

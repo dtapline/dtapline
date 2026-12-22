@@ -1,8 +1,8 @@
 import { SchemaErrorMiddleware } from "@dtapline/domain/Api"
 import { ValidationError } from "@dtapline/domain/Errors"
 import * as Effect from "effect/Effect"
+import { HttpApiMiddleware } from "effect/http-api"
 import * as SchemaIssue from "effect/SchemaIssue"
-import { HttpApiMiddleware } from "effect/unstable/httpapi"
 
 // ============================================================================
 // Tree formatter — port of Effect 3's `ParseResult.TreeFormatter`, adapted to

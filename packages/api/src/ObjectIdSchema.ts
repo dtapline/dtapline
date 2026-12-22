@@ -26,13 +26,13 @@ export const ObjectIdFromString = Schema.String.pipe(
     description: "24-character hexadecimal ObjectId string"
   }),
   Schema.decodeTo(ObjectIdFromSelf, {
-    decode: SchemaGetter.transformOrFail((str) =>
+    decode: SchemaGetter.transformEffect((str) =>
       Effect.try({
         try: () => new MongoObjectId(str),
         catch: (error: any) => new SchemaIssue.InvalidValue({ message: `Invalid ObjectId format: ${error.message}` })
       })
     ),
-    encode: SchemaGetter.transformOrFail((objectId) =>
+    encode: SchemaGetter.transformEffect((objectId) =>
       Effect.try({
         try: () => objectId.toHexString(),
         catch: (error: any) =>

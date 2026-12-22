@@ -1,7 +1,7 @@
 import { DemoUserMiddleware } from "@dtapline/domain/Api"
 import * as Effect from "effect/Effect"
+import { HttpServerRequest } from "effect/http"
 import * as Layer from "effect/Layer"
-import { HttpServerRequest } from "effect/unstable/http"
 import { AuthorizationService } from "../Services/AuthorizationService.js"
 
 export const DemoUserMiddlewareLive = Layer.effect(

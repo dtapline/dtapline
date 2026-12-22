@@ -92,7 +92,7 @@ export const BroadcastServiceLive = Layer.effect(
  * Reads the WebSocket API URL from environment and configures the management API client
  */
 export const AGMApiServiceLive = Effect.gen(function*() {
-  const wsApiUrl = yield* Config.string("WS_API_URL")
+  const wsApiUrl = yield* Config.String("WS_API_URL")
   const url = new URL(wsApiUrl)
   return ApiGatewayManagementApiService.layer({
     endpoint: `https://${url.host}${url.pathname}`

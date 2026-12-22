@@ -1,7 +1,7 @@
 import { DtaplineApi } from "@dtapline/domain/Api"
 import { testPattern } from "@dtapline/domain/Utils/VersionExtractor"
 import * as Effect from "effect/Effect"
-import { HttpApiBuilder } from "effect/unstable/httpapi"
+import { HttpApiBuilder } from "effect/http-api"
 import { VersionPatternsRepository } from "../Repositories/VersionPatternsRepository.js"
 
 /**

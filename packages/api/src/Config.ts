@@ -27,25 +27,25 @@ export class ServerConfigService extends Context.Service<ServerConfigService, Se
 export const ServerConfigLive = Layer.effect(
   ServerConfigService,
   Effect.gen(function*() {
-    const mongodbUri = yield* Config.string("MONGODB_URI")
-    const corsOriginsStr = yield* Config.string("CORS_ORIGINS").pipe(
+    const mongodbUri = yield* Config.String("MONGODB_URI")
+    const corsOriginsStr = yield* Config.String("CORS_ORIGINS").pipe(
       Config.withDefault("http://localhost:5173")
     )
     const corsOrigins = corsOriginsStr.split(",").map((s) => s.trim())
 
-    const authSecret = yield* Config.string("AUTH_SECRET")
-    const authUrl = yield* Config.string("AUTH_URL").pipe(
+    const authSecret = yield* Config.String("AUTH_SECRET")
+    const authUrl = yield* Config.String("AUTH_URL").pipe(
       Config.withDefault("http://localhost:3000")
     )
 
-    const githubClientId = yield* Config.string("GITHUB_CLIENT_ID").pipe(
+    const githubClientId = yield* Config.String("GITHUB_CLIENT_ID").pipe(
       Config.withDefault(null)
     )
-    const githubClientSecret = yield* Config.string("GITHUB_CLIENT_SECRET").pipe(
+    const githubClientSecret = yield* Config.String("GITHUB_CLIENT_SECRET").pipe(
       Config.withDefault(null)
     )
 
-    const selfHosted = yield* Config.boolean("SELF_HOSTED").pipe(
+    const selfHosted = yield* Config.Boolean("SELF_HOSTED").pipe(
       Config.withDefault(false)
     )
 

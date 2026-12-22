@@ -1,8 +1,8 @@
 import { NodeHttpServer, NodeRuntime } from "@effect/platform-node"
 import { config } from "dotenv"
 import * as Effect from "effect/Effect"
+import { HttpMiddleware, HttpRouter } from "effect/http"
 import * as Layer from "effect/Layer"
-import { HttpMiddleware, HttpRouter } from "effect/unstable/http"
 import { createServer } from "node:http"
 import { AppLive } from "./Layers.js"
 

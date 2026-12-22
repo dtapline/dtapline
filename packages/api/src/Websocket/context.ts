@@ -16,7 +16,7 @@ import * as Layer from "effect/Layer"
  * Reads table name from WS_CONNECTIONS_TABLE environment variable
  */
 export const ConnectionsStoreLive = DynamoDBStore.layerConfig({
-  tableName: Config.string("WS_CONNECTIONS_TABLE")
+  tableName: Config.String("WS_CONNECTIONS_TABLE")
 }).pipe(
   Layer.provide(DynamoDBDocumentService.defaultLayer),
   Layer.provide(setDynamoDBServiceConfig({ logger: true }))

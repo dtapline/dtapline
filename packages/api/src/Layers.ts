@@ -69,7 +69,7 @@ export const ServicesLive = Layer.mergeAll(
  * are configured, falls back to noop when not configured (local dev)
  */
 const BroadcastLayerLive = Layer.unwrap(
-  Config.all([Config.string("WS_API_URL"), Config.string("WS_CONNECTIONS_TABLE")]).pipe(
+  Config.all([Config.String("WS_API_URL"), Config.String("WS_CONNECTIONS_TABLE")]).pipe(
     Config.map(() => BroadcastLive),
     Config.withDefault(BroadcastServiceNoop)
   )
