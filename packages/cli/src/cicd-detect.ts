@@ -4,7 +4,7 @@
  */
 
 import { Command } from "@effect/platform"
-import { NodeContext } from "@effect/platform-node"
+import { BunContext } from "@effect/platform-bun"
 import { Effect } from "effect"
 
 export interface CICDInfo {
@@ -290,5 +290,5 @@ export const getGitCommitSha = (): Effect.Effect<string | undefined> =>
     Command.string,
     Effect.map((output) => output.trim() || undefined),
     Effect.catchAll(() => Effect.succeed(undefined)),
-    Effect.provide(NodeContext.layer)
+    Effect.provide(BunContext.layer)
   )

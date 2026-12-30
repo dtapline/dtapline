@@ -1,7 +1,7 @@
 import { DtaplineApi } from "@dtapline/domain/Api"
 import { Args, CliConfig, Command, Options } from "@effect/cli"
 import { HttpApiClient, HttpClient, HttpClientRequest } from "@effect/platform"
-import { NodeContext, NodeHttpClient, NodeRuntime } from "@effect/platform-node"
+import { BunContext, BunRuntime } from "@effect/platform-bun"
 import { createCliRenderer } from "@opentui/core"
 import { createRoot } from "@opentui/react"
 import { Config, Console, Effect, Layer, Option } from "effect"
@@ -10,6 +10,7 @@ import { detectCICD, getGitCommitSha } from "./cicd-detect.js"
 import { signIn } from "./dashboard/api-client.js"
 import { App } from "./dashboard/App.js"
 import { loadSession, saveSession } from "./dashboard/auth.js"
+import { HttpClientLayer } from "./http-client.js"
 
 /**
  * Dtapline CLI
@@ -22,7 +23,7 @@ function getVersion(): string {
     // __VERSION__ is replaced at build time by tsup
     return __VERSION__
   } catch {
-    // Fallback for running source directly (e.g., with tsx)
+    // Fallback for running source directly (e.g., `bun src/index.ts`)
     return "dev"
   }
 }
@@ -325,13 +326,13 @@ const cli = Command.run(rootCommand, {
 })
 
 const MainLayer = Layer.mergeAll(
-  NodeContext.layer,
-  NodeHttpClient.layer,
+  BunContext.layer,
+  HttpClientLayer,
   CliConfig.layer({ showBuiltIns: false })
 )
 
 Effect.suspend(() => cli(process.argv)).pipe(
   Effect.provide(MainLayer),
   Effect.tapErrorCause(Effect.logError),
-  NodeRuntime.runMain
+  BunRuntime.runMain
 )

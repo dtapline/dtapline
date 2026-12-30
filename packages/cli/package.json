@@ -22,6 +22,7 @@
   "scripts": {
     "build": "bun run script/build.ts --single",
     "clean": "rm -rf dist",
+    "start": "bun src/index.ts",
     "check": "tsc -b tsconfig.json",
     "test": "vitest"
   },
@@ -29,7 +30,7 @@
     "@dtapline/domain": "workspace:*",
     "@effect/cli": "^0.73.1",
     "@effect/platform": "^0.94.2",
-    "@effect/platform-node": "^0.104.1",
+    "@effect/platform-bun": "^0.87.1",
     "@opentui/core": "^0.1.82",
     "@opentui/react": "^0.1.82",
     "date-fns": "^4.1.0",
