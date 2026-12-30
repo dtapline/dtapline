@@ -2,4 +2,4 @@
 "@dtapline/cli": patch
 ---
 
-Run the CLI on the Bun platform (`@effect/platform-bun` and the fetch-based HTTP client) instead of `@effect/platform-node`, matching the compiled Bun binary that is shipped. Adds a `start` script (`bun src/index.ts`).
+Run the CLI on the Bun platform (`@effect/platform-bun`) instead of `@effect/platform-node`, matching the compiled Bun binary that is shipped. The CLI now uses Bun's fetch for HTTP, so `HTTP_PROXY`/`HTTPS_PROXY`/`NO_PROXY` are honoured (set `NO_PROXY` for internal or localhost servers). Redirects are not followed, so a 3xx response is reported as a failed deployment.

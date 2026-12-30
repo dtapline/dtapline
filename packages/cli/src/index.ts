@@ -1,6 +1,6 @@
 import { DtaplineApi } from "@dtapline/domain/Api"
 import { Args, CliConfig, Command, Options } from "@effect/cli"
-import { FetchHttpClient, HttpApiClient, HttpClient, HttpClientRequest } from "@effect/platform"
+import { HttpApiClient, HttpClient, HttpClientRequest } from "@effect/platform"
 import { BunContext, BunRuntime } from "@effect/platform-bun"
 import { createCliRenderer } from "@opentui/core"
 import { createRoot } from "@opentui/react"
@@ -10,6 +10,7 @@ import { detectCICD, getGitCommitSha } from "./cicd-detect.js"
 import { signIn } from "./dashboard/api-client.js"
 import { App } from "./dashboard/App.js"
 import { loadSession, saveSession } from "./dashboard/auth.js"
+import { HttpClientLayer } from "./http-client.js"
 
 /**
  * Dtapline CLI
@@ -22,7 +23,7 @@ function getVersion(): string {
     // __VERSION__ is replaced at build time by tsup
     return __VERSION__
   } catch {
-    // Fallback for running source directly (e.g., with tsx)
+    // Fallback for running source directly (e.g., `bun src/index.ts`)
     return "dev"
   }
 }
@@ -326,7 +327,7 @@ const cli = Command.run(rootCommand, {
 
 const MainLayer = Layer.mergeAll(
   BunContext.layer,
-  FetchHttpClient.layer,
+  HttpClientLayer,
   CliConfig.layer({ showBuiltIns: false })
 )
 
