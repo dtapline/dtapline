@@ -12,8 +12,7 @@ import type { Environment } from "@dtapline/domain/Environment"
 import { ProjectId } from "@dtapline/domain/Project"
 import type { Project } from "@dtapline/domain/Project"
 import type { Service } from "@dtapline/domain/Service"
-import { HttpApiClient, HttpClient, HttpClientRequest } from "@effect/platform"
-import { NodeHttpClient } from "@effect/platform-node"
+import { FetchHttpClient, HttpApiClient, HttpClient, HttpClientRequest } from "@effect/platform"
 import { Effect, Schema } from "effect"
 
 export { type Deployment, type Environment, type Project, type Service }
@@ -69,12 +68,12 @@ function makeSessionClient(serverUrl: string, token: string) {
 }
 
 /**
- * Run an Effect that requires HttpClient with NodeHttpClient.layer provided,
+ * Run an Effect that requires HttpClient with FetchHttpClient.layer provided,
  * translating 401/403 errors into AuthExpiredError and other failures into ApiError.
  */
 async function runWithClient<A>(effect: Effect.Effect<A, unknown, HttpClient.HttpClient>): Promise<A> {
   const program = effect.pipe(
-    Effect.provide(NodeHttpClient.layer)
+    Effect.provide(FetchHttpClient.layer)
   )
   const result = await Effect.runPromise(program as Effect.Effect<A, unknown, never>).catch((err) => {
     // Check for HttpClientError with status 401/403
