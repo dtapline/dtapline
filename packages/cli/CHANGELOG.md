@@ -1,5 +1,11 @@
 # @dtapline/cli
 
+## 0.5.1
+
+### Patch Changes
+
+- [#29](https://github.com/dtapline/dtapline/pull/29) [`6e8ad7e`](https://github.com/dtapline/dtapline/commit/6e8ad7e0ddd9e3baa08cdff987cf2ff739ffd372) Thanks @floydspace! - Run the CLI on the Bun platform (`@effect/platform-bun`) instead of `@effect/platform-node`, matching the compiled Bun binary that is shipped. The CLI now uses Bun's fetch for HTTP, so `HTTP_PROXY`/`HTTPS_PROXY`/`NO_PROXY` are honoured (set `NO_PROXY` for internal or localhost servers). Redirects are not followed for `deploy` and the dashboard's data requests, and a 3xx response is reported as a failure, as before.
+
 ## 0.5.0
 
 ### Minor Changes
