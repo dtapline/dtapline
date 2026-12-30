@@ -3,6 +3,7 @@ import { Etag, HttpApiBuilder } from "@effect/platform"
 import { NodeContext, NodeHttpPlatform, NodeHttpServer } from "@effect/platform-node"
 import { Effect, Layer } from "effect"
 import { MongoClient } from "mongodb"
+import * as http from "node:http"
 import supertest from "supertest"
 import { inject } from "vitest"
 import { DtaplineApiLive } from "../../src/Api/DtaplineApiLive.js"
@@ -30,8 +31,9 @@ export type TestApp = InstanceType<typeof supertest.agent>
  * Sets up a full test application instance backed by in-memory MongoDB.
  * Each call creates a unique database to ensure test isolation.
  *
- * Uses NodeHttpServer.makeHandler to produce a Node.js request handler
- * and wraps it in a supertest agent (with a cookie jar for session management).
+ * Uses NodeHttpServer.makeHandler to produce a Node.js request handler, serves it
+ * on a loopback-only ephemeral port and wraps it in a supertest agent (with a
+ * cookie jar for session management).
  *
  * Returns a scoped Effect — use with `it.scoped` in each test. The MongoDB
  * connection is automatically released when the scope closes.
@@ -132,7 +134,25 @@ export const setupTestApp = Effect.gen(function*() {
     Effect.provide(fullLayer)
   )
 
-  return supertest.agent(nodeHandler)
+  // Listen explicitly on 127.0.0.1. When supertest is handed a bare handler it calls
+  // `listen(0)`, which binds the wildcard address; on macOS that can pick an ephemeral
+  // port that another process already holds on 127.0.0.1 (dev servers, mongod, ...), and
+  // since the client connects to 127.0.0.1 the request lands on that foreign process
+  // (404, 401 with a foreign body, "socket hang up").
+  const server = yield* Effect.acquireRelease(
+    Effect.async<http.Server>((resume) => {
+      const instance = http.createServer(nodeHandler)
+      instance.once("error", (error) => resume(Effect.die(error)))
+      instance.listen(0, "127.0.0.1", () => resume(Effect.succeed(instance)))
+    }),
+    (instance) =>
+      Effect.async<void>((resume) => {
+        instance.close(() => resume(Effect.void))
+        instance.closeAllConnections()
+      })
+  )
+
+  return supertest.agent(server)
 })
 
 /**

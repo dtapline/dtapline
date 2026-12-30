@@ -4,6 +4,14 @@ import { inject } from "vitest"
 export const TEST_ORIGIN = "http://localhost:5173"
 
 /**
+ * Per-test timeout for these suites. Importing `lambda.ts` (the full `AppLive` graph plus the
+ * AWS SDK clients) and building its runtime on the first request is CPU-bound cold-start work:
+ * ~1-2 s alone, but 3-4x that wall-clock when a full parallel run (and a busy host) competes
+ * for CPU, which can exceed vitest's 5 s default.
+ */
+export const COLD_START_TIMEOUT_MS = 60_000
+
+/**
  * Sets the environment the real Lambda entry points read their configuration from
  * (see `ServerConfigLive` and `Layers.ts`). Must run BEFORE `lambda.ts` is imported,
  * because `lambda.ts` reads `CORS_ORIGINS` at module load time.
