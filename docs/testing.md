@@ -85,7 +85,9 @@ pnpm --filter @dtapline/e2e exec playwright install chromium
   error. The UI's realtime WebSocket (served by a separate API Gateway Lambda in production, not by `server.ts`) is
   answered inside the browser with `page.routeWebSocket`.
 
-Everything is torn down at the end: each spawned server is its own process group and the whole group is killed.
+Everything is torn down at the end: each spawned server is its own process group and the whole group is killed,
+also when the runner is interrupted (Ctrl-C / SIGINT, SIGTERM, SIGHUP) or exits abnormally; only a runner killed with
+SIGKILL can leave servers behind.
 The harness starts `server.ts` on a free port by passing it the `PORT` environment variable.
 
 Useful switches: `DTAPLINE_E2E_VERBOSE=1` echoes the output of the spawned servers; `pnpm --filter @dtapline/e2e test:cli`

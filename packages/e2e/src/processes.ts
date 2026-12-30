@@ -27,10 +27,32 @@ const killGroup = (child: ChildProcess, signal: NodeJS.Signals) => {
   }
 }
 
-// Last-resort cleanup so a crashed runner never leaves servers behind
-process.on("exit", () => {
+const killAll = () => {
   for (const managed of live) killGroup(managed.child, "SIGKILL")
-})
+}
+
+let cleanupInstalled = false
+
+/**
+ * Last-resort cleanup so an interrupted or crashed runner never leaves servers behind. 'exit' alone is not
+ * enough: Vitest and Playwright runners terminated by Ctrl-C (SIGINT), `pnpm` (SIGTERM) or a closed terminal
+ * (SIGHUP) die from the signal without emitting 'exit'. Installed by the first spawn, so it is registered in
+ * whichever process actually spawns the groups (the Vitest main process, the Playwright runner, a test worker).
+ */
+const installCleanup = () => {
+  if (cleanupInstalled) return
+  cleanupInstalled = true
+  process.on("exit", killAll)
+  for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"] as const) {
+    const onSignal = () => {
+      killAll()
+      process.off(signal, onSignal)
+      // Only re-raise when nobody else handles the signal, so the runner's own graceful shutdown still works
+      if (process.listenerCount(signal) === 0) process.kill(process.pid, signal)
+    }
+    process.on(signal, onSignal)
+  }
+}
 
 export interface SpawnOptions {
   readonly cwd: string
@@ -42,6 +64,7 @@ export interface SpawnOptions {
  * (pnpm -> tsx -> node, vite -> esbuild, ...) can be terminated together.
  */
 export const spawnManaged = (name: string, command: string, args: ReadonlyArray<string>, options: SpawnOptions) => {
+  installCleanup()
   const child = spawn(command, [...args], {
     cwd: options.cwd,
     env: options.env,

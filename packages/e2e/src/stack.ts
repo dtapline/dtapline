@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto"
 import { createServer } from "node:net"
 import * as path from "node:path"
 import { fileURLToPath } from "node:url"
@@ -9,25 +10,49 @@ import { spawnManaged } from "./processes.js"
 export const e2eRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 export const repoRoot = path.resolve(e2eRoot, "..", "..")
 
-const AUTH_SECRET = "e2e-secret-key-for-end-to-end-tests-only"
+/** Signing key for the spawned API: random per run, so no secret-looking constant lives in the repo */
+const AUTH_SECRET = randomBytes(32).toString("hex")
 
 /** Origin the API trusts when no other is given (the usual Vite dev server origin) */
 export const DEFAULT_ORIGIN = "http://localhost:5173"
 
-/** Asks the OS for a currently free TCP port. */
-export const getFreePort = (): Promise<number> =>
+export interface PortReservation {
+  readonly port: number
+  /** Frees the port (idempotent); call it right before handing the port to the server that will bind it */
+  readonly release: () => Promise<void>
+}
+
+/**
+ * Asks the OS for a currently free TCP port and keeps it bound until released. The probe binds the wildcard
+ * address, like the servers that will use the port do, so a port that is only taken on another interface is
+ * not handed out.
+ */
+export const reservePort = (): Promise<PortReservation> =>
   new Promise((resolve, reject) => {
     const server = createServer()
     server.unref()
     server.once("error", reject)
-    server.listen(0, "127.0.0.1", () => {
+    server.listen(0, () => {
       const address = server.address()
-      server.close(() => {
-        if (address !== null && typeof address === "object") resolve(address.port)
-        else reject(new Error("Could not determine a free port"))
-      })
+      if (address === null || typeof address !== "object") {
+        server.close()
+        reject(new Error("Could not determine a free port"))
+        return
+      }
+      let released: Promise<void> | undefined
+      const release = () => (released ??= new Promise<void>((done) => {
+        server.close(() => done())
+      }))
+      resolve({ port: address.port, release })
     })
   })
+
+/** Asks the OS for a currently free TCP port (not held; the caller binds it right away). */
+export const getFreePort = async (): Promise<number> => {
+  const reservation = await reservePort()
+  await reservation.release()
+  return reservation.port
+}
 
 /** Polls until `check` resolves truthy; fails early if the process dies or the timeout passes. */
 const waitUntilReady = async (
@@ -143,20 +168,30 @@ export interface RunningUi {
   readonly stop: () => Promise<void>
 }
 
-/** Spawns the UI's Vite dev server on a free port, pointed at the given API (VITE_API_BASE_URL). */
-export const startUi = async (options: { readonly port: number; readonly apiUrl: string }): Promise<RunningUi> => {
-  const url = `http://localhost:${options.port}`
+/**
+ * Spawns the UI's Vite dev server on a reserved port, pointed at the given API (VITE_API_BASE_URL).
+ * The reservation is released right before the server starts, to keep the window for a port race small.
+ * Every VITE_* variable the UI reads is set explicitly, so a developer's packages/ui/.env* cannot leak in.
+ */
+export const startUi = async (
+  options: { readonly port: PortReservation; readonly apiUrl: string }
+): Promise<RunningUi> => {
+  const url = `http://localhost:${options.port.port}`
   const uiRoot = path.join(repoRoot, "packages", "ui")
 
+  await options.port.release()
   const ui = spawnManaged(
     "ui",
     path.join(uiRoot, "node_modules", ".bin", "vite"),
-    ["--host", "localhost", "--port", String(options.port), "--strictPort"],
+    ["--host", "localhost", "--port", String(options.port.port), "--strictPort"],
     {
       cwd: uiRoot,
       env: {
         ...baseEnv(),
-        VITE_API_BASE_URL: options.apiUrl
+        VITE_API_BASE_URL: options.apiUrl,
+        // Empty = not configured: the UI derives the WebSocket URL from the API base URL
+        VITE_WS_URL: "",
+        VITE_DISABLE_SOCIAL_LOGIN: "false"
       }
     }
   )

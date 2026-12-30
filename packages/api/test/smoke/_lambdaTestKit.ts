@@ -9,7 +9,7 @@ export const TEST_ORIGIN = "http://localhost:5173"
  * ~1-2 s alone, but 3-4x that wall-clock when a full parallel run (and a busy host) competes
  * for CPU, which can exceed vitest's 5 s default.
  */
-export const COLD_START_TIMEOUT_MS = 60_000
+export const COLD_START_TIMEOUT_MS = 30_000
 
 /**
  * Sets the environment the real Lambda entry points read their configuration from

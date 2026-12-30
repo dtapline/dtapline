@@ -142,8 +142,12 @@ export const setupTestApp = Effect.gen(function*() {
   const server = yield* Effect.acquireRelease(
     Effect.async<http.Server>((resume) => {
       const instance = http.createServer(nodeHandler)
-      instance.once("error", (error) => resume(Effect.die(error)))
-      instance.listen(0, "127.0.0.1", () => resume(Effect.succeed(instance)))
+      const onError = (error: Error) => resume(Effect.die(error))
+      instance.once("error", onError)
+      instance.listen(0, "127.0.0.1", () => {
+        instance.off("error", onError)
+        resume(Effect.succeed(instance))
+      })
     }),
     (instance) =>
       Effect.async<void>((resume) => {

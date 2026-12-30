@@ -4,6 +4,8 @@
  * HTTP + JSON on purpose, so it stays valid whatever the server is built with.
  */
 
+import { randomUUID } from "node:crypto"
+
 export interface ApiResponse<T = unknown> {
   readonly status: number
   readonly body: T
@@ -75,7 +77,7 @@ export const makeApiClient = (baseUrl: string, origin: string): ApiClient => {
   }
 
   return {
-    signUp: async (email, password = "testpass123", name = "E2E User") => {
+    signUp: async (email, password = `e2e-${randomUUID()}`, name = "E2E User") => {
       const response = await sendJson(baseUrl, "POST", "/api/auth/sign-up/email", {
         origin,
         body: { email, password, name }

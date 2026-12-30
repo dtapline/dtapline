@@ -46,7 +46,7 @@ test("sign up, set up a project, report a deployment and see it in the matrix", 
   await page.getByRole("button", { name: "Add Environment" }).click()
   await page.getByRole("dialog").getByLabel("Name", { exact: true }).fill("Production")
   await page.getByRole("dialog").getByRole("button", { name: "Create", exact: true }).click()
-  await expect(page.getByText("Production").first()).toBeVisible()
+  await expect(page.getByRole("heading", { name: "Production", level: 3 })).toBeVisible()
 
   // 4. Add a service to the project
   await page.goto(projectUrl)
@@ -78,7 +78,7 @@ test("sign up, set up a project, report a deployment and see it in the matrix", 
   // 7. It shows up in the matrix (the page also renders a hidden mobile layout, so only count visible text)
   await page.goto(projectUrl)
   await expect(page.getByRole("heading", { name: "Deployment Matrix" })).toBeVisible()
-  await expect(page.getByText("Production").filter({ visible: true }).first()).toBeVisible()
+  await expect(page.getByRole("columnheader", { name: "Production" })).toBeVisible()
   await expect(page.getByText("API Server").filter({ visible: true }).first()).toBeVisible()
   await expect(page.getByText("1.2.3").filter({ visible: true }).first()).toBeVisible()
 

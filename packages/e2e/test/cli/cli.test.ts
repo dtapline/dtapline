@@ -1,14 +1,31 @@
-import { describe, expect, inject, it } from "vitest"
+import * as fs from "node:fs/promises"
+import * as os from "node:os"
+import * as path from "node:path"
+import { afterAll, beforeAll, describe, expect, inject, it } from "vitest"
 import { makeApiClient } from "../../src/apiClient.js"
 import { runToCompletion } from "../../src/processes.js"
 import { DEFAULT_ORIGIN, repoRoot } from "../../src/stack.js"
+
+// The CLI keeps its session under ~/.config/dtapline: point it at a throwaway home so the tests
+// can never read or write the developer's real one. Corepack (which provides `pnpm`) caches its
+// downloads under the home too, so it keeps using the real cache instead of downloading pnpm again.
+const corepackHome = process.env.COREPACK_HOME ?? path.join(os.homedir(), ".cache", "node", "corepack")
+let homeDir: string
+
+beforeAll(async () => {
+  homeDir = await fs.mkdtemp(path.join(os.tmpdir(), "dtapline-e2e-home-"))
+})
+
+afterAll(async () => {
+  await fs.rm(homeDir, { recursive: true, force: true })
+})
 
 /** Runs the real CLI exactly as documented: `pnpm --filter @dtapline/cli start -- <args>` (bun src/index.ts). */
 const runCli = (args: ReadonlyArray<string>) => {
   const { DTAPLINE_API_KEY: _key, DTAPLINE_SERVER_URL: _url, ...env } = process.env
   return runToCompletion("cli", "pnpm", ["--filter", "@dtapline/cli", "start", "--", ...args], {
     cwd: repoRoot,
-    env,
+    env: { ...env, HOME: homeDir, XDG_CONFIG_HOME: path.join(homeDir, ".config"), COREPACK_HOME: corepackHome },
     timeoutMs: 90_000
   })
 }
