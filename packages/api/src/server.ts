@@ -1,7 +1,7 @@
 import { HttpApiBuilder, HttpMiddleware } from "@effect/platform"
 import { NodeHttpServer, NodeRuntime } from "@effect/platform-node"
 import { config } from "dotenv"
-import { Effect, Layer } from "effect"
+import { Config, Effect, Layer } from "effect"
 import { createServer } from "node:http"
 import { AppLive } from "./Layers.js"
 
@@ -11,7 +11,7 @@ config()
 /**
  * Local development server for Dtapline API
  *
- * Starts an HTTP API server on port 3000 with request logging middleware.
+ * Starts an HTTP API server (port from PORT, default 3000) with request logging middleware.
  * All dependencies (MongoDB, repositories, services, auth) are automatically
  * provided by the AppLive layer.
  *
@@ -24,7 +24,8 @@ config()
  * tsx src/server.ts
  * ```
  *
- * Environment variables required:
+ * Environment variables:
+ * - PORT: (optional) port to listen on (default 3000)
  * - MONGODB_URI: MongoDB connection string
  * - AUTH_SECRET: Secret for signing cookies
  * - AUTH_URL: Base URL for auth (e.g. http://localhost:3000)
@@ -34,7 +35,6 @@ config()
 
 // Log startup
 console.log("🚀 Starting Dtapline API server...")
-console.log(`📍 Server will listen on http://localhost:3000`)
 console.log(`🗄️  MongoDB URI: ${process.env.MONGODB_URI?.replace(/\/\/[^:]+:[^@]+@/, "//<credentials>@") || "NOT SET"}`)
 
 // Get allowed CORS origins from environment
@@ -44,17 +44,33 @@ const allowedOrigins = process.env.CORS_ORIGINS?.split(",").map((s) => s.trim())
 ]
 console.log(`🌐 CORS enabled for: ${allowedOrigins.join(", ")}`)
 
-const HttpLive = HttpApiBuilder.serve(HttpMiddleware.logger).pipe(
-  Layer.provide(HttpApiBuilder.middlewareCors({ allowedOrigins, credentials: true })),
-  Layer.provide(AppLive),
-  Layer.provide(NodeHttpServer.layer(createServer, { port: 3000 })),
+const HttpLive = Layer.unwrapEffect(
+  Effect.gen(function*() {
+    const port = yield* Config.integer("PORT").pipe(
+      Config.validate({
+        message: "Expected PORT to be an integer between 1 and 65535",
+        validation: (n) => n >= 1 && n <= 65535
+      }),
+      Config.withDefault(3000)
+    )
+    console.log(`📍 Server will listen on http://localhost:${port}`)
+
+    return HttpApiBuilder.serve(HttpMiddleware.logger).pipe(
+      Layer.provide(HttpApiBuilder.middlewareCors({ allowedOrigins, credentials: true })),
+      Layer.provide(AppLive),
+      Layer.provide(NodeHttpServer.layer(createServer, { port })),
+      Layer.tap(() =>
+        Effect.sync(() => console.log(`\n✅ Server is ready and listening on http://localhost:${port}\n`))
+      )
+    )
+  })
+).pipe(
   Layer.tapErrorCause((cause) =>
     Effect.sync(() => {
       console.error("\n❌ Server failed to start:")
       console.error(cause)
     })
-  ),
-  Layer.tap(() => Effect.sync(() => console.log("\n✅ Server is ready and listening on http://localhost:3000\n")))
+  )
 )
 
 NodeRuntime.runMain(

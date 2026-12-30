@@ -1,6 +1,6 @@
 import { createServer } from "node:net"
 import * as path from "node:path"
-import { fileURLToPath, pathToFileURL } from "node:url"
+import { fileURLToPath } from "node:url"
 import { inspect } from "node:util"
 import { setup as setupMongo, teardown as teardownMongo } from "vitest-mongodb"
 import type { ManagedProcess } from "./processes.js"
@@ -110,8 +110,6 @@ export const startApi = async (options: ApiOptions): Promise<RunningApi> => {
   const dbUri = new URL(options.mongoUri)
   dbUri.pathname = `/e2e-${Date.now()}-${Math.floor(Math.random() * 1000000)}`
 
-  const preload = pathToFileURL(path.join(e2eRoot, "src", "apiPortPreload.mjs")).href
-
   const api = spawnManaged(
     "api",
     path.join(repoRoot, "node_modules", ".bin", "tsx"),
@@ -121,8 +119,7 @@ export const startApi = async (options: ApiOptions): Promise<RunningApi> => {
       cwd: e2eRoot,
       env: {
         ...baseEnv(),
-        NODE_OPTIONS: `--import ${preload}`,
-        DTAPLINE_E2E_API_PORT: String(port),
+        PORT: String(port),
         MONGODB_URI: dbUri.toString(),
         AUTH_SECRET,
         AUTH_URL: url,

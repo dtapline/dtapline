@@ -86,8 +86,7 @@ pnpm --filter @dtapline/e2e exec playwright install chromium
   answered inside the browser with `page.routeWebSocket`.
 
 Everything is torn down at the end: each spawned server is its own process group and the whole group is killed.
-`server.ts` hardcodes port 3000, so the e2e harness preloads `packages/e2e/src/apiPortPreload.mjs` into it
-(`NODE_OPTIONS=--import`), which redirects that `listen` to a free port without touching the server code.
+The harness starts `server.ts` on a free port by passing it the `PORT` environment variable.
 
 Useful switches: `DTAPLINE_E2E_VERBOSE=1` echoes the output of the spawned servers; `pnpm --filter @dtapline/e2e test:cli`
 and `pnpm --filter @dtapline/e2e test:ui` run one half. `packages/e2e` is excluded from the root Vitest workspace
