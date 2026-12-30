@@ -15,6 +15,8 @@ pnpm lint-fix           # Auto-fix linting issues
 
 # Testing
 pnpm test               # Run all tests (vitest workspace)
+pnpm test:smoke         # Run only the in-process smoke tests (packages/api/test/smoke)
+pnpm test:e2e           # Run the CLI + Playwright e2e suite (spawns servers; see docs/testing.md)
 pnpm coverage           # Run tests with coverage
 ```
 
