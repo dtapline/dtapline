@@ -12,7 +12,7 @@ import {
   AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
-  AlertDialogTitle
+  AlertDialogTitle,
 } from "./ui/alert-dialog"
 import { Button } from "./ui/button"
 
@@ -36,7 +36,7 @@ export function ServicesList({ projectId }: ServicesListProps) {
     archiveMutation.mutate(
       {
         projectId,
-        serviceId: archivingService.id
+        serviceId: archivingService.id,
       },
       {
         onSuccess: () => {
@@ -44,7 +44,7 @@ export function ServicesList({ projectId }: ServicesListProps) {
         },
         onError: (err: Error) => {
           setArchiveError(err.message || "Failed to archive service")
-        }
+        },
       }
     )
   }
@@ -67,7 +67,8 @@ export function ServicesList({ projectId }: ServicesListProps) {
         (
           <div className="rounded-lg border border-dashed p-8 text-center">
             <p className="text-muted-foreground">
-              No services yet. Add your first service to start tracking deployments.
+              No services yet. Add your first service to start tracking
+              deployments.
             </p>
           </div>
         ) :
@@ -80,7 +81,9 @@ export function ServicesList({ projectId }: ServicesListProps) {
               >
                 <div className="space-y-1">
                   <h3 className="font-medium">{service.name}</h3>
-                  <p className="text-sm text-muted-foreground">{service.slug}</p>
+                  <p className="text-sm text-muted-foreground">
+                    {service.slug}
+                  </p>
                   {service.repositoryUrl && (
                     <a
                       href={service.repositoryUrl}
@@ -93,10 +96,18 @@ export function ServicesList({ projectId }: ServicesListProps) {
                   )}
                 </div>
                 <div className="flex gap-2">
-                  <Button variant="outline" size="sm" onClick={() => setEditingService(service)}>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setEditingService(service)}
+                  >
                     Edit
                   </Button>
-                  <Button variant="outline" size="sm" onClick={() => setArchivingService(service)}>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setArchivingService(service)}
+                  >
                     Archive
                   </Button>
                 </div>
@@ -105,7 +116,11 @@ export function ServicesList({ projectId }: ServicesListProps) {
           </div>
         )}
 
-      <ServiceDialog projectId={projectId} open={isCreateOpen} onOpenChange={setIsCreateOpen} />
+      <ServiceDialog
+        projectId={projectId}
+        open={isCreateOpen}
+        onOpenChange={setIsCreateOpen}
+      />
 
       <ServiceDialog
         projectId={projectId}
@@ -125,7 +140,8 @@ export function ServicesList({ projectId }: ServicesListProps) {
           <AlertDialogHeader>
             <AlertDialogTitle>Archive Service</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to archive "{archivingService?.name}"? Archived services can be restored later.
+              Are you sure you want to archive "{archivingService?.name}"?
+              Archived services can be restored later.
             </AlertDialogDescription>
           </AlertDialogHeader>
           {archiveError && (

@@ -1,6 +1,12 @@
 import { SocialLoginButton } from "@/components/auth/SocialLoginButton"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { signIn, useSession } from "@/lib/auth-client"
@@ -30,7 +36,7 @@ export default function LoginPage() {
     try {
       const result = await signIn.email({
         email,
-        password
+        password,
       })
 
       console.log("Login result:", result)
@@ -56,7 +62,8 @@ export default function LoginPage() {
   }
 
   // Check if social login is disabled (enabled by default)
-  const isSocialLoginDisabled = import.meta.env.VITE_DISABLE_SOCIAL_LOGIN === "true"
+  const isSocialLoginDisabled =
+    import.meta.env.VITE_DISABLE_SOCIAL_LOGIN === "true"
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-background">

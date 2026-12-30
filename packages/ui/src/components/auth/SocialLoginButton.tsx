@@ -10,7 +10,9 @@ interface SocialLoginButtonProps {
   mode: "login" | "signup"
 }
 
-export function SocialLoginButton({ disabled, mode, onError }: SocialLoginButtonProps) {
+export function SocialLoginButton(
+  { disabled, mode, onError }: SocialLoginButtonProps
+) {
   const [isLoading, setIsLoading] = useState(false)
 
   const handleGithubSignIn = async () => {
@@ -22,7 +24,7 @@ export function SocialLoginButton({ disabled, mode, onError }: SocialLoginButton
       const frontendUrl = window.location.origin
       await signIn.social({
         provider: "github",
-        callbackURL: `${frontendUrl}/`
+        callbackURL: `${frontendUrl}/`,
       })
     } catch (err) {
       console.error("GitHub login error:", err)

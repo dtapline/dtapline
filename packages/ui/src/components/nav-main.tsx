@@ -3,18 +3,18 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-} from "@/components/ui/sidebar";
-import { Link } from "@tanstack/react-router";
-import type { LucideIcon } from "lucide-react";
+} from "@/components/ui/sidebar"
+import { Link } from "@tanstack/react-router"
+import type { LucideIcon } from "lucide-react"
 
 export function NavMain({
   items,
 }: {
   items: {
-    title: string;
-    to: string;
-    icon?: LucideIcon;
-  }[];
+    title: string
+    to: string
+    icon?: LucideIcon
+  }[]
 }) {
   return (
     <SidebarGroup>
@@ -31,5 +31,5 @@ export function NavMain({
         ))}
       </SidebarMenu>
     </SidebarGroup>
-  );
+  )
 }

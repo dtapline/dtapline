@@ -1,9 +1,19 @@
 import type { Service } from "@dtapline/domain/Service"
 import { useEffect, useState } from "react"
-import { useCreateService, useUpdateService } from "../../lib/hooks/use-services"
+import {
+  useCreateService,
+  useUpdateService,
+} from "../../lib/hooks/use-services"
 import { Alert, AlertDescription } from "../ui/alert"
 import { Button } from "../ui/button"
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "../ui/dialog"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "../ui/dialog"
 import { Input } from "../ui/input"
 import { Label } from "../ui/label"
 
@@ -14,7 +24,9 @@ interface ServiceDialogProps {
   onOpenChange: (open: boolean) => void
 }
 
-export function ServiceDialog({ onOpenChange, open, projectId, service }: ServiceDialogProps) {
+export function ServiceDialog(
+  { onOpenChange, open, projectId, service }: ServiceDialogProps
+) {
   const [name, setName] = useState("")
   const [slug, setSlug] = useState("")
   const [repositoryUrl, setRepositoryUrl] = useState("")
@@ -71,18 +83,20 @@ export function ServiceDialog({ onOpenChange, open, projectId, service }: Servic
           input: {
             name,
             repositoryUrl: repositoryUrl || undefined,
-            iconUrl: iconUrl || undefined
+            iconUrl: iconUrl || undefined,
           },
           projectId,
-          serviceId: service.id
+          serviceId: service.id,
         },
         {
           onSuccess: () => {
             onOpenChange(false)
           },
           onError: (err: any) => {
-            setError(err.data?.message || err.message || "Failed to update service")
-          }
+            setError(
+              err.data?.message || err.message || "Failed to update service"
+            )
+          },
         }
       )
     } else {
@@ -92,17 +106,19 @@ export function ServiceDialog({ onOpenChange, open, projectId, service }: Servic
             slug,
             name,
             repositoryUrl: repositoryUrl || undefined,
-            iconUrl: iconUrl || undefined
+            iconUrl: iconUrl || undefined,
           },
-          projectId
+          projectId,
         },
         {
           onSuccess: () => {
             onOpenChange(false)
           },
           onError: (err: any) => {
-            setError(err.data?.message || err.message || "Failed to create service")
-          }
+            setError(
+              err.data?.message || err.message || "Failed to create service"
+            )
+          },
         }
       )
     }
@@ -112,7 +128,9 @@ export function ServiceDialog({ onOpenChange, open, projectId, service }: Servic
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{isEditing ? "Edit Service" : "Add Service"}</DialogTitle>
+          <DialogTitle>
+            {isEditing ? "Edit Service" : "Add Service"}
+          </DialogTitle>
           <DialogDescription>
             {isEditing
               ? "Update the service details below."
@@ -156,7 +174,8 @@ export function ServiceDialog({ onOpenChange, open, projectId, service }: Servic
                 disabled={isEditing}
               />
               <p className="text-xs text-muted-foreground">
-                A short identifier (e.g., api-server, web-app) {isEditing && "- cannot be changed"}
+                A short identifier (e.g., api-server, web-app){" "}
+                {isEditing && "- cannot be changed"}
               </p>
             </div>
 
@@ -198,17 +217,26 @@ export function ServiceDialog({ onOpenChange, open, projectId, service }: Servic
                       e.currentTarget.style.display = "none"
                     }}
                   />
-                  <span className="text-xs text-muted-foreground">Icon preview</span>
+                  <span className="text-xs text-muted-foreground">
+                    Icon preview
+                  </span>
                 </div>
               )}
             </div>
           </div>
 
           <DialogFooter className="mt-6">
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => onOpenChange(false)}
+            >
               Cancel
             </Button>
-            <Button type="submit" disabled={createMutation.isPending || updateMutation.isPending}>
+            <Button
+              type="submit"
+              disabled={createMutation.isPending || updateMutation.isPending}
+            >
               {isEditing ? "Update" : "Create"}
             </Button>
           </DialogFooter>

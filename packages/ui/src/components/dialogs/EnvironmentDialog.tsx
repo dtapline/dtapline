@@ -1,10 +1,20 @@
 import type { Environment } from "@dtapline/domain/Environment"
 import { useEffect, useState } from "react"
-import { useCreateEnvironment, useUpdateEnvironment } from "../../lib/hooks/use-environments"
+import {
+  useCreateEnvironment,
+  useUpdateEnvironment,
+} from "../../lib/hooks/use-environments"
 import { Alert, AlertDescription } from "../ui/alert"
 import { Button } from "../ui/button"
 import { ColorPicker } from "../ui/color-picker"
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "../ui/dialog"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "../ui/dialog"
 import { Input } from "../ui/input"
 import { Label } from "../ui/label"
 
@@ -17,7 +27,7 @@ interface EnvironmentDialogProps {
 export function EnvironmentDialog({
   environment,
   onOpenChange,
-  open
+  open,
 }: EnvironmentDialogProps) {
   const [name, setName] = useState("")
   const [slug, setSlug] = useState("")
@@ -73,9 +83,9 @@ export function EnvironmentDialog({
           environmentId: environment.id,
           input: {
             name,
-            color: color || undefined
+            color: color || undefined,
             // Note: order is not editable - use drag-and-drop for reordering
-          }
+          },
         },
         {
           onSuccess: () => {
@@ -83,7 +93,7 @@ export function EnvironmentDialog({
           },
           onError: (err: Error) => {
             setError(err.message || "Failed to update environment")
-          }
+          },
         }
       )
     } else {
@@ -92,7 +102,7 @@ export function EnvironmentDialog({
           slug,
           name,
           color: color || undefined,
-          order: parseInt(order, 10)
+          order: parseInt(order, 10),
         },
         {
           onSuccess: () => {
@@ -100,7 +110,7 @@ export function EnvironmentDialog({
           },
           onError: (err: Error) => {
             setError(err.message || "Failed to create environment")
-          }
+          },
         }
       )
     }
@@ -110,7 +120,9 @@ export function EnvironmentDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{isEditing ? "Edit Environment" : "Add Environment"}</DialogTitle>
+          <DialogTitle>
+            {isEditing ? "Edit Environment" : "Add Environment"}
+          </DialogTitle>
           <DialogDescription>
             {isEditing
               ? "Update the environment details below."
@@ -154,7 +166,8 @@ export function EnvironmentDialog({
                 disabled={isEditing}
               />
               <p className="text-xs text-muted-foreground">
-                A short identifier (e.g., production, staging) {isEditing && "- cannot be changed"}
+                A short identifier (e.g., production, staging){" "}
+                {isEditing && "- cannot be changed"}
               </p>
             </div>
 
@@ -177,14 +190,19 @@ export function EnvironmentDialog({
                   required
                 />
                 <p className="text-xs text-muted-foreground">
-                  Controls the order in which environments are displayed. Use drag-and-drop to reorder later.
+                  Controls the order in which environments are displayed. Use
+                  drag-and-drop to reorder later.
                 </p>
               </div>
             )}
           </div>
 
           <DialogFooter className="mt-6">
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => onOpenChange(false)}
+            >
               Cancel
             </Button>
             <Button

@@ -17,19 +17,19 @@ interface ProjectMatrixData {
   projectName: string
   projectDescription?: string | undefined
   project?: Project
-  environments: ReadonlyArray<Environment>
-  services: ReadonlyArray<Service>
+  environments: readonly Environment[]
+  services: readonly Service[]
   deployments: Record<string, Record<string, Deployment | null>>
 }
 
 interface AggregatedDeploymentMatrixProps {
-  projectMatrices: Array<ProjectMatrixData>
+  projectMatrices: ProjectMatrixData[]
   isLoading?: boolean
 }
 
 export function AggregatedDeploymentMatrix({
   isLoading = false,
-  projectMatrices
+  projectMatrices,
 }: AggregatedDeploymentMatrixProps) {
   if (isLoading) {
     return (
@@ -50,7 +50,9 @@ export function AggregatedDeploymentMatrix({
   // Get all unique environments across all projects and sort by order
   const allEnvironments = Array.from(
     new Map(
-      projectMatrices.flatMap((pm) => pm.environments.map((env) => [env.id, env]))
+      projectMatrices.flatMap((pm) =>
+        pm.environments.map((env) => [env.id, env])
+      )
     ).values()
   ).sort((a, b) => a.order - b.order)
 
@@ -58,7 +60,8 @@ export function AggregatedDeploymentMatrix({
     return (
       <div className="rounded-lg border border-dashed p-8 text-center">
         <p className="text-muted-foreground">
-          No environments configured. Add environments to start tracking deployments.
+          No environments configured. Add environments to start tracking
+          deployments.
         </p>
       </div>
     )
@@ -91,7 +94,9 @@ export function AggregatedDeploymentMatrix({
                 <th className="sticky left-0 z-10 min-w-[200px] border bg-background p-3 text-left font-medium">
                   Project / Service
                 </th>
-                {allEnvironments.map((env) => <EnvironmentHeaderCell key={env.id} environment={env} />)}
+                {allEnvironments.map((env) => (
+                  <EnvironmentHeaderCell key={env.id} environment={env} />
+                ))}
               </tr>
             </thead>
             <tbody>
@@ -112,15 +117,25 @@ export function AggregatedDeploymentMatrix({
 
 interface ProjectSectionProps {
   projectMatrix: ProjectMatrixData
-  allEnvironments: Array<Environment>
+  allEnvironments: Environment[]
 }
 
-function ProjectSection({ allEnvironments, projectMatrix }: ProjectSectionProps) {
-  const { deployments, environments: projectEnvironments, project, projectName, services } = projectMatrix
+function ProjectSection(
+  { allEnvironments, projectMatrix }: ProjectSectionProps
+) {
+  const {
+    deployments,
+    environments: projectEnvironments,
+    project,
+    projectName,
+    services,
+  } = projectMatrix
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false)
 
   // Get environment IDs that are enabled for this project
-  const enabledEnvironmentIds = new Set(projectEnvironments.map((env) => env.id))
+  const enabledEnvironmentIds = new Set(
+    projectEnvironments.map((env) => env.id)
+  )
 
   if (services.length === 0) {
     return (
@@ -129,7 +144,8 @@ function ProjectSection({ allEnvironments, projectMatrix }: ProjectSectionProps)
           colSpan={allEnvironments.length + 1}
           className="border bg-muted/20 p-4 text-center text-sm text-muted-foreground"
         >
-          <strong className="font-semibold">{projectName}</strong> - No services configured
+          <strong className="font-semibold">{projectName}</strong>{" "}
+          - No services configured
         </td>
       </tr>
     )
@@ -202,18 +218,33 @@ function ProjectSection({ allEnvironments, projectMatrix }: ProjectSectionProps)
             const isEnvironmentEnabled = enabledEnvironmentIds.has(env.id)
 
             return (
-              <td key={env.id} className={cn("border p-0", !isEnvironmentEnabled && "bg-muted/10")}>
+              <td
+                key={env.id}
+                className={cn(
+                  "border p-0",
+                  !isEnvironmentEnabled && "bg-muted/10"
+                )}
+              >
                 {!isEnvironmentEnabled ?
                   (
                     <div className="p-4">
-                      <span className="text-xs text-muted-foreground/50">—</span>
+                      <span className="text-xs text-muted-foreground/50">
+                        —
+                      </span>
                     </div>
                   ) :
                   deployment ?
-                  <DeploymentCell projectId={projectMatrix.projectId} deployment={deployment} /> :
+                  (
+                    <DeploymentCell
+                      projectId={projectMatrix.projectId}
+                      deployment={deployment}
+                    />
+                  ) :
                   (
                     <div className="p-4">
-                      <span className="text-xs text-muted-foreground">Not deployed</span>
+                      <span className="text-xs text-muted-foreground">
+                        Not deployed
+                      </span>
                     </div>
                   )}
               </td>

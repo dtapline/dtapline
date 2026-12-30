@@ -8,11 +8,17 @@ import {
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
-  SidebarMenuItem
+  SidebarMenuItem,
 } from "@/components/ui/sidebar"
 import { useCurrentUser } from "@/lib/hooks/use-user"
 import { Link } from "@tanstack/react-router"
-import { FolderIcon, GlobeIcon, HelpCircleIcon, LayoutDashboardIcon, SettingsIcon } from "lucide-react"
+import {
+  FolderIcon,
+  GlobeIcon,
+  HelpCircleIcon,
+  LayoutDashboardIcon,
+  SettingsIcon,
+} from "lucide-react"
 import * as React from "react"
 
 const data = {
@@ -20,31 +26,31 @@ const data = {
     {
       title: "Dashboard",
       to: "/",
-      icon: LayoutDashboardIcon
+      icon: LayoutDashboardIcon,
     },
     {
       title: "Projects",
       to: "/projects",
-      icon: FolderIcon
+      icon: FolderIcon,
     },
     {
       title: "Environments",
       to: "/environments",
-      icon: GlobeIcon
-    }
+      icon: GlobeIcon,
+    },
   ],
   navSecondary: [
     {
       title: "Settings",
       url: "/settings",
-      icon: SettingsIcon
+      icon: SettingsIcon,
     },
     {
       title: "Get Help",
       url: "https://github.com/dtapline/dtapline/issues",
-      icon: HelpCircleIcon
-    }
-  ]
+      icon: HelpCircleIcon,
+    },
+  ],
 }
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
@@ -65,7 +71,11 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton asChild size="lg" className="py-4 justify-center">
+            <SidebarMenuButton
+              asChild
+              size="lg"
+              className="py-4 justify-center"
+            >
               <Link to="/" className="flex justify-center">
                 <img src="/logo.svg" alt="Dtapline" className="h-16 w-auto" />
               </Link>
@@ -78,14 +88,16 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         <NavSecondary items={data.navSecondary} className="mt-auto" />
       </SidebarContent>
       <SidebarFooter>
-        {isLoading ? <div className="p-2 text-sm text-muted-foreground">Loading...</div> : user ?
+        {isLoading ?
+          <div className="p-2 text-sm text-muted-foreground">Loading...</div> :
+          user ?
           (
             <NavUser
               user={{
                 name: user.name,
                 email: user.email,
                 avatar: getInitials(user.name),
-                image: user.image
+                image: user.image,
               }}
             />
           ) :

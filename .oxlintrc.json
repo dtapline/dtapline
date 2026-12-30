@@ -1,0 +1,99 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": [
+    "typescript",
+    "import",
+    "oxc",
+    "eslint",
+    "unicorn",
+    "react"
+  ],
+  "categories": {
+    "correctness": "error"
+  },
+  "ignorePatterns": [
+    "**/node_modules",
+    "**/dist",
+    "**/build",
+    "**/docs",
+    "**/.tsbuildinfo",
+    "**/.direnv",
+    "**/*.md",
+    "**/*.gen.ts"
+  ],
+  "rules": {
+    "eslint/no-fallthrough": "off",
+    "unicorn/no-useless-spread": "off",
+    "eslint/no-irregular-whitespace": "off",
+    "eslint/object-shorthand": "error",
+    "eslint/prefer-destructuring": "off",
+    "eslint/prefer-rest-params": "off",
+    "eslint/prefer-spread": "off",
+    "eslint/no-unused-vars": "off",
+    "import/first": "error",
+    "import/newline-after-import": "error",
+    "import/no-duplicates": "error",
+    "typescript/array-type": [
+      "warn",
+      {
+        "default": "generic",
+        "readonly": "generic"
+      }
+    ],
+    "typescript/consistent-type-imports": "warn",
+    "typescript/no-unused-vars": [
+      "error",
+      {
+        "argsIgnorePattern": "^_",
+        "varsIgnorePattern": "^_"
+      }
+    ],
+    "typescript/no-non-null-assertion": "off",
+    "typescript/no-explicit-any": "off",
+    "typescript/no-empty-interface": "off",
+    "typescript/ban-ts-comment": "off",
+    "typescript/no-namespace": "off",
+    "react/only-export-components": [
+      "warn",
+      {
+        "allowConstantExport": true
+      }
+    ],
+    "react/set-state-in-effect": "off",
+    "react/purity": "off",
+    "react/immutability": "off"
+  },
+  "overrides": [
+    {
+      "files": [
+        "**/script/*.mjs",
+        "**/bin/*"
+      ],
+      "env": {
+        "node": true
+      }
+    },
+    {
+      "files": [
+        "packages/ui/**"
+      ],
+      "env": {
+        "browser": true
+      }
+    },
+    {
+      "files": [
+        "packages/ui/**/*.tsx"
+      ],
+      "rules": {
+        "typescript/array-type": [
+          "warn",
+          {
+            "default": "array",
+            "readonly": "array"
+          }
+        ]
+      }
+    }
+  ]
+}

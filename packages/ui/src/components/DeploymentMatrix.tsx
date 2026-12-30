@@ -8,8 +8,8 @@ import { ServiceRowHeaderCell } from "./ServiceRowHeaderCell"
 
 interface DeploymentMatrixProps {
   projectId: string
-  environments: ReadonlyArray<Environment>
-  services: ReadonlyArray<Service>
+  environments: readonly Environment[]
+  services: readonly Service[]
   deployments: Record<string, Record<string, Deployment | null>>
   isLoading?: boolean
 }
@@ -19,7 +19,7 @@ export function DeploymentMatrix({
   environments,
   isLoading = false,
   projectId,
-  services
+  services,
 }: DeploymentMatrixProps) {
   if (isLoading) {
     return (
@@ -51,7 +51,8 @@ export function DeploymentMatrix({
           // Transform deployments for this service: envId -> deployment
           const serviceDeployments: Record<string, Deployment | null> = {}
           environments.forEach((env) => {
-            serviceDeployments[env.id] = deployments[env.id]?.[service.id] ?? null
+            serviceDeployments[env.id] = deployments[env.id]?.[service.id] ??
+              null
           })
 
           return (
@@ -75,7 +76,9 @@ export function DeploymentMatrix({
                 <th className="sticky left-0 z-10 min-w-[200px] border bg-background p-3 text-left font-medium">
                   Service / Environment
                 </th>
-                {environments.map((env) => <EnvironmentHeaderCell key={env.id} environment={env} />)}
+                {environments.map((env) => (
+                  <EnvironmentHeaderCell key={env.id} environment={env} />
+                ))}
               </tr>
             </thead>
             <tbody>
@@ -87,10 +90,17 @@ export function DeploymentMatrix({
                     return (
                       <td key={env.id} className="border p-0">
                         {deployment ?
-                          <DeploymentCell projectId={projectId} deployment={deployment} /> :
+                          (
+                            <DeploymentCell
+                              projectId={projectId}
+                              deployment={deployment}
+                            />
+                          ) :
                           (
                             <div className="p-4">
-                              <span className="text-xs text-muted-foreground">Not deployed</span>
+                              <span className="text-xs text-muted-foreground">
+                                Not deployed
+                              </span>
                             </div>
                           )}
                       </td>

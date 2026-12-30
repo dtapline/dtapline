@@ -7,18 +7,18 @@ import {
   SidebarGroupContent,
   SidebarMenu,
   SidebarMenuButton,
-  SidebarMenuItem
+  SidebarMenuItem,
 } from "@/components/ui/sidebar"
 
 export function NavSecondary({
   items,
   ...props
 }: {
-  items: Array<{
+  items: {
     title: string
     url: string
     icon: LucideIcon
-  }>
+  }[]
 } & React.ComponentPropsWithoutRef<typeof SidebarGroup>) {
   return (
     <SidebarGroup {...props}>
@@ -31,7 +31,11 @@ export function NavSecondary({
                 <SidebarMenuButton asChild>
                   {isExternal ?
                     (
-                      <a href={item.url} target="_blank" rel="noopener noreferrer">
+                      <a
+                        href={item.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
                         <item.icon />
                         <span>{item.title}</span>
                       </a>

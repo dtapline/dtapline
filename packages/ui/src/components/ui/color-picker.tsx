@@ -11,7 +11,7 @@ export const PRESET_COLORS = [
   { name: "Cyan", value: "#22D3EE" }, // Development
   { name: "Green", value: "#10B981" }, // Testing
   { name: "Yellow", value: "#F59E0B" }, // Acceptance
-  { name: "Purple", value: "#8B5CF6" } // Production
+  { name: "Purple", value: "#8B5CF6" }, // Production
 ]
 
 interface ColorPickerProps {
@@ -21,7 +21,9 @@ interface ColorPickerProps {
   description?: string
 }
 
-export function ColorPicker({ description, label, onChange, value }: ColorPickerProps) {
+export function ColorPicker(
+  { description, label, onChange, value }: ColorPickerProps
+) {
   const [isOpen, setIsOpen] = useState(false)
   const [inputValue, setInputValue] = useState(value)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -60,7 +62,10 @@ export function ColorPicker({ description, label, onChange, value }: ColorPicker
               }
             }}
           >
-            <div className="h-4 w-4 rounded border flex-shrink-0" style={{ backgroundColor: value }} />
+            <div
+              className="h-4 w-4 rounded border flex-shrink-0"
+              style={{ backgroundColor: value }}
+            />
             <Input
               ref={inputRef}
               value={inputValue}
@@ -82,20 +87,25 @@ export function ColorPicker({ description, label, onChange, value }: ColorPicker
               <p className="text-sm font-medium mb-2">Preset Colors</p>
               <div className="grid grid-cols-4 gap-2">
                 {PRESET_COLORS.map((preset) => {
-                  const isSelected = value.toLowerCase() === preset.value.toLowerCase()
+                  const isSelected =
+                    value.toLowerCase() === preset.value.toLowerCase()
                   return (
                     <button
                       key={preset.value}
                       type="button"
                       className={cn(
                         "relative h-10 w-full rounded border-2 transition-all hover:scale-105",
-                        isSelected ? "border-primary ring-2 ring-primary ring-offset-2" : "border-transparent"
+                        isSelected
+                          ? "border-primary ring-2 ring-primary ring-offset-2"
+                          : "border-transparent"
                       )}
                       style={{ backgroundColor: preset.value }}
                       onClick={() => handlePresetClick(preset.value)}
                       title={preset.name}
                     >
-                      {isSelected && <Check className="absolute inset-0 m-auto h-5 w-5 text-white drop-shadow-md" />}
+                      {isSelected && (
+                        <Check className="absolute inset-0 m-auto h-5 w-5 text-white drop-shadow-md" />
+                      )}
                     </button>
                   )
                 })}
@@ -111,12 +121,18 @@ export function ColorPicker({ description, label, onChange, value }: ColorPicker
 
             <div className="border-t pt-3">
               <p className="text-sm font-medium mb-2">Custom Color</p>
-              <HexColorPicker color={value} onChange={onChange} style={{ width: "100%" }} />
+              <HexColorPicker
+                color={value}
+                onChange={onChange}
+                style={{ width: "100%" }}
+              />
             </div>
           </div>
         </PopoverContent>
       </Popover>
-      {description && <p className="text-xs text-muted-foreground">{description}</p>}
+      {description && (
+        <p className="text-xs text-muted-foreground">{description}</p>
+      )}
     </div>
   )
 }

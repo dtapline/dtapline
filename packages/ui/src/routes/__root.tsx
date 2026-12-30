@@ -3,7 +3,12 @@ import { SiteHeader } from "@/components/site-header"
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
 import { useSession } from "@/lib/auth-client"
 import { useWebSocket } from "@/lib/hooks/use-websocket"
-import { createRootRoute, Outlet, useLocation, useNavigate } from "@tanstack/react-router"
+import {
+  createRootRoute,
+  Outlet,
+  useLocation,
+  useNavigate,
+} from "@tanstack/react-router"
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools"
 import { useEffect } from "react"
 
@@ -73,5 +78,5 @@ function RootComponent() {
 }
 
 export const Route = createRootRoute({
-  component: RootComponent
+  component: RootComponent,
 })

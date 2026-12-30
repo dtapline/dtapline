@@ -3,7 +3,7 @@ import { useEffect, useState } from "react"
 import { signIn, useSession } from "../lib/auth-client"
 
 export const Route = createFileRoute("/demo")({
-  component: DemoRoute
+  component: DemoRoute,
 })
 
 /**
@@ -46,11 +46,14 @@ function DemoRoute() {
       try {
         const result = await signIn.email({
           email: "demo@dtapline.com",
-          password: "demodemo"
+          password: "demodemo",
         })
 
         if (result.error) {
-          setError(result.error.message || "Failed to sign in to demo. The demo user may not be set up yet.")
+          setError(
+            result.error.message ||
+              "Failed to sign in to demo. The demo user may not be set up yet."
+          )
           setIsSigningIn(false)
           return
         }
@@ -84,10 +87,13 @@ function DemoRoute() {
     return (
       <div className="flex min-h-screen items-center justify-center">
         <div className="max-w-md rounded-lg border bg-card p-6 text-center">
-          <h1 className="mb-2 text-xl font-bold text-destructive">Demo Unavailable</h1>
+          <h1 className="mb-2 text-xl font-bold text-destructive">
+            Demo Unavailable
+          </h1>
           <p className="mb-4 text-muted-foreground">{error}</p>
           <p className="mb-4 text-sm text-muted-foreground">
-            Make sure you've run the seed script: <code className="bg-muted px-2 py-1 rounded">pnpm seed:demo</code>
+            Make sure you've run the seed script:{" "}
+            <code className="bg-muted px-2 py-1 rounded">pnpm seed:demo</code>
           </p>
           <div className="flex gap-2 justify-center">
             <a

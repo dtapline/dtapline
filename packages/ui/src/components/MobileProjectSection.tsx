@@ -13,9 +13,9 @@ interface MobileProjectSectionProps {
   projectId: string
   projectName: string
   project: Project | undefined
-  services: ReadonlyArray<Service>
-  allEnvironments: ReadonlyArray<Environment>
-  enabledEnvironments: ReadonlyArray<Environment>
+  services: readonly Service[]
+  allEnvironments: readonly Environment[]
+  enabledEnvironments: readonly Environment[]
   deployments: Record<string, Record<string, Deployment | null>>
 }
 
@@ -26,16 +26,20 @@ export function MobileProjectSection({
   project,
   projectId,
   projectName,
-  services
+  services,
 }: MobileProjectSectionProps) {
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false)
-  const enabledEnvironmentIds = new Set(enabledEnvironments.map((env) => env.id))
+  const enabledEnvironmentIds = new Set(
+    enabledEnvironments.map((env) => env.id)
+  )
 
   if (services.length === 0) {
     return (
       <div className="rounded-lg border bg-muted/20 p-4 text-center">
         <span className="text-sm font-semibold">{projectName}</span>
-        <p className="mt-1 text-xs text-muted-foreground">No services configured</p>
+        <p className="mt-1 text-xs text-muted-foreground">
+          No services configured
+        </p>
       </div>
     )
   }
@@ -108,10 +112,18 @@ export function MobileProjectSection({
                     <span className="text-xs font-medium">{env.name}</span>
                   </div>
                   {deployment ?
-                    <DeploymentCell projectId={projectId} deployment={deployment} compact /> :
+                    (
+                      <DeploymentCell
+                        projectId={projectId}
+                        deployment={deployment}
+                        compact
+                      />
+                    ) :
                     (
                       <div className="pl-3">
-                        <span className="text-xs text-muted-foreground">Not deployed</span>
+                        <span className="text-xs text-muted-foreground">
+                          Not deployed
+                        </span>
                       </div>
                     )}
                 </div>

@@ -1,11 +1,21 @@
 import type { Project } from "@dtapline/domain/Project"
 import { useEffect, useState } from "react"
 import { useEnvironments } from "../../lib/hooks/use-environments"
-import { useCreateProject, useUpdateProject } from "../../lib/hooks/use-projects"
+import {
+  useCreateProject,
+  useUpdateProject,
+} from "../../lib/hooks/use-projects"
 import { Alert, AlertDescription } from "../ui/alert"
 import { Button } from "../ui/button"
 import { Checkbox } from "../ui/checkbox"
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "../ui/dialog"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "../ui/dialog"
 import { Input } from "../ui/input"
 import { Label } from "../ui/label"
 
@@ -20,11 +30,13 @@ export function ProjectDialog({
   onOpenChange,
   onSuccess,
   open,
-  project
+  project,
 }: ProjectDialogProps) {
   const [name, setName] = useState("")
   const [description, setDescription] = useState("")
-  const [selectedEnvironmentIds, setSelectedEnvironmentIds] = useState<ReadonlyArray<string>>([])
+  const [selectedEnvironmentIds, setSelectedEnvironmentIds] = useState<
+    readonly string[]
+  >([])
   const [error, setError] = useState<string | null>(null)
 
   const { data: environments } = useEnvironments()
@@ -72,14 +84,16 @@ export function ProjectDialog({
     const input = {
       name,
       description: description || undefined,
-      selectedEnvironmentIds: selectedEnvironmentIds.length > 0 ? selectedEnvironmentIds as any : undefined
+      selectedEnvironmentIds: selectedEnvironmentIds.length > 0
+        ? selectedEnvironmentIds as any
+        : undefined,
     }
 
     if (isEditing) {
       updateMutation.mutate(
         {
           projectId: project.id,
-          input
+          input,
         },
         {
           onSuccess: (data) => {
@@ -87,8 +101,10 @@ export function ProjectDialog({
             onSuccess?.(data.project)
           },
           onError: (err: any) => {
-            setError(err.data?.message || err.message || "Failed to update project")
-          }
+            setError(
+              err.data?.message || err.message || "Failed to update project"
+            )
+          },
         }
       )
     } else {
@@ -98,8 +114,10 @@ export function ProjectDialog({
           onSuccess?.(data.project)
         },
         onError: (err: any) => {
-          setError(err.data?.message || err.message || "Failed to create project")
-        }
+          setError(
+            err.data?.message || err.message || "Failed to create project"
+          )
+        },
       })
     }
   }
@@ -108,7 +126,9 @@ export function ProjectDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>{isEditing ? "Edit Project" : "Create Project"}</DialogTitle>
+          <DialogTitle>
+            {isEditing ? "Edit Project" : "Create Project"}
+          </DialogTitle>
           <DialogDescription>
             {isEditing
               ? "Update the project details and select which environments to track."
@@ -177,7 +197,8 @@ export function ProjectDialog({
                         <Checkbox
                           id={`env-${env.id}`}
                           checked={selectedEnvironmentIds.includes(env.id)}
-                          onCheckedChange={() => toggleEnvironment(env.id)}
+                          onCheckedChange={() =>
+                            toggleEnvironment(env.id)}
                         />
                         <label
                           htmlFor={`env-${env.id}`}
@@ -206,7 +227,11 @@ export function ProjectDialog({
           </div>
 
           <DialogFooter className="mt-6">
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => onOpenChange(false)}
+            >
               Cancel
             </Button>
             <Button

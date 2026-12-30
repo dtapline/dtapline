@@ -15,12 +15,18 @@ import { useServices } from "../lib/hooks/use-services"
 type Tab = "summary" | "history"
 
 export function DeploymentDetailPage() {
-  const { deploymentId, projectId } = useParams({ strict: false }) as { projectId: string; deploymentId: string }
+  const { deploymentId, projectId } = useParams({ strict: false }) as {
+    projectId: string
+    deploymentId: string
+  }
   const [activeTab, setActiveTab] = useState<Tab>("summary")
   const [isTimelineOpen, setIsTimelineOpen] = useState(false)
 
   // Fetch deployment data
-  const { data: deployment, isLoading: isLoadingDeployment } = useDeployment(projectId, deploymentId)
+  const { data: deployment, isLoading: isLoadingDeployment } = useDeployment(
+    projectId,
+    deploymentId
+  )
   const { data: project, isLoading: isLoadingProject } = useProject(projectId)
   const { data: services } = useServices(projectId)
   const { data: environments } = useEnvironments()
@@ -28,7 +34,9 @@ export function DeploymentDetailPage() {
   if (isLoadingDeployment || isLoadingProject) {
     return (
       <div className="flex h-full items-center justify-center">
-        <div className="text-muted-foreground">Loading deployment details...</div>
+        <div className="text-muted-foreground">
+          Loading deployment details...
+        </div>
       </div>
     )
   }
@@ -43,7 +51,9 @@ export function DeploymentDetailPage() {
 
   // Get service and environment names
   const service = services?.find((s) => s.id === deployment.serviceId)
-  const environment = environments?.find((e) => e.id === deployment.environmentId)
+  const environment = environments?.find((e) =>
+    e.id === deployment.environmentId
+  )
   const serviceName = service?.name || String(deployment.serviceId)
   const environmentName = environment?.name || String(deployment.environmentId)
 
@@ -82,7 +92,10 @@ export function DeploymentDetailPage() {
                   getStatusBg(deployment.status)
                 }`}
               >
-                <DeploymentStatusIcon status={deployment.status} className="!h-6 !w-6 !text-white" />
+                <DeploymentStatusIcon
+                  status={deployment.status}
+                  className="!h-6 !w-6 !text-white"
+                />
               </div>
               <div>
                 <h1 className="text-3xl font-bold">
@@ -95,11 +108,15 @@ export function DeploymentDetailPage() {
                       style={{ backgroundColor: environment.color }}
                     />
                   )}
-                  <p className="text-sm text-muted-foreground">{environmentName}</p>
+                  <p className="text-sm text-muted-foreground">
+                    {environmentName}
+                  </p>
                 </div>
               </div>
             </div>
-            <Button onClick={() => setIsTimelineOpen(true)}>View Timeline</Button>
+            <Button onClick={() => setIsTimelineOpen(true)}>
+              View Timeline
+            </Button>
           </div>
         </div>
 
@@ -131,8 +148,14 @@ export function DeploymentDetailPage() {
 
         {/* Content */}
         <div className="flex-1 overflow-auto p-8">
-          {activeTab === "summary" && <DeploymentSummary deployment={deployment} />}
-          {activeTab === "history" && <DeploymentStatusHistory statusHistory={[...deployment.statusHistory]} />}
+          {activeTab === "summary" && (
+            <DeploymentSummary deployment={deployment} />
+          )}
+          {activeTab === "history" && (
+            <DeploymentStatusHistory
+              statusHistory={[...deployment.statusHistory]}
+            />
+          )}
         </div>
       </div>
 
@@ -160,7 +183,9 @@ function DeploymentSummary({ deployment }: { deployment: Deployment }) {
       <Section title="Version Information">
         <InfoRow label="Version" value={deployment.version} />
         <InfoRow label="Commit SHA" value={deployment.commitSha} />
-        {deployment.gitTag && <InfoRow label="Git Tag" value={deployment.gitTag} />}
+        {deployment.gitTag && (
+          <InfoRow label="Git Tag" value={deployment.gitTag} />
+        )}
         {deployment.pullRequestUrl && (
           <InfoRow
             label="Pull Request"
@@ -180,18 +205,25 @@ function DeploymentSummary({ deployment }: { deployment: Deployment }) {
 
       {/* Deployment Information */}
       <Section title="Deployment Information">
-        {deployment.deployedBy && <InfoRow label="Deployed By" value={deployment.deployedBy} />}
+        {deployment.deployedBy && (
+          <InfoRow label="Deployed By" value={deployment.deployedBy} />
+        )}
         <InfoRow
           label="Deployed At"
           value={`${deployment.deployedAt.toLocaleString()} (${
-            formatDistance(deployment.deployedAt, new Date(), { addSuffix: true })
+            formatDistance(deployment.deployedAt, new Date(), {
+              addSuffix: true,
+            })
           })`}
         />
         <InfoRow
           label="Status"
           value={
             <span className="flex items-center gap-2">
-              <DeploymentStatusIcon status={deployment.status} className="h-4 w-4" />
+              <DeploymentStatusIcon
+                status={deployment.status}
+                className="h-4 w-4"
+              />
               <span className="capitalize">{deployment.status}</span>
             </span>
           }
@@ -199,10 +231,15 @@ function DeploymentSummary({ deployment }: { deployment: Deployment }) {
       </Section>
 
       {/* CI/CD Information */}
-      {(deployment.cicdPlatform || deployment.cicdBuildUrl || deployment.cicdBuildId) && (
+      {(deployment.cicdPlatform || deployment.cicdBuildUrl ||
+        deployment.cicdBuildId) && (
         <Section title="CI/CD Information">
-          {deployment.cicdPlatform && <InfoRow label="Platform" value={deployment.cicdPlatform} />}
-          {deployment.cicdBuildId && <InfoRow label="Build ID" value={deployment.cicdBuildId} />}
+          {deployment.cicdPlatform && (
+            <InfoRow label="Platform" value={deployment.cicdPlatform} />
+          )}
+          {deployment.cicdBuildId && (
+            <InfoRow label="Build ID" value={deployment.cicdBuildId} />
+          )}
           {deployment.cicdBuildUrl && (
             <InfoRow
               label="Build URL"
@@ -222,7 +259,8 @@ function DeploymentSummary({ deployment }: { deployment: Deployment }) {
       )}
 
       {/* Additional Information */}
-      {(deployment.buildUrl || deployment.diffUrl || deployment.releaseNotes || deployment.metadata) && (
+      {(deployment.buildUrl || deployment.diffUrl || deployment.releaseNotes ||
+        deployment.metadata) && (
         <Section title="Additional Information">
           {deployment.buildUrl && (
             <InfoRow
@@ -254,11 +292,15 @@ function DeploymentSummary({ deployment }: { deployment: Deployment }) {
               }
             />
           )}
-          {deployment.releaseNotes && <InfoRow label="Release Notes" value={deployment.releaseNotes} />}
+          {deployment.releaseNotes && (
+            <InfoRow label="Release Notes" value={deployment.releaseNotes} />
+          )}
           {deployment.metadata && (
             <InfoRow
               label="Metadata"
-              value={<pre className="text-sm">{JSON.stringify(deployment.metadata, null, 2)}</pre>}
+              value={
+                <pre className="text-sm">{JSON.stringify(deployment.metadata, null, 2)}</pre>
+              }
             />
           )}
         </Section>
@@ -270,7 +312,9 @@ function DeploymentSummary({ deployment }: { deployment: Deployment }) {
 /**
  * Section Component
  */
-function Section({ children, title }: { title: string; children: React.ReactNode }) {
+function Section(
+  { children, title }: { title: string; children: React.ReactNode }
+) {
   return (
     <div>
       <h2 className="mb-4 text-xl font-semibold">{title}</h2>
@@ -285,7 +329,9 @@ function Section({ children, title }: { title: string; children: React.ReactNode
 function InfoRow({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="flex items-start gap-4">
-      <dt className="w-40 shrink-0 text-sm font-medium text-muted-foreground">{label}:</dt>
+      <dt className="w-40 shrink-0 text-sm font-medium text-muted-foreground">
+        {label}:
+      </dt>
       <dd className="text-sm">{value}</dd>
     </div>
   )

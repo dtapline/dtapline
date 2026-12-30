@@ -4,7 +4,9 @@ interface EnvironmentHeaderCellProps {
   environment: Environment
 }
 
-export function EnvironmentHeaderCell({ environment }: EnvironmentHeaderCellProps) {
+export function EnvironmentHeaderCell(
+  { environment }: EnvironmentHeaderCellProps
+) {
   return (
     <th
       key={environment.id}

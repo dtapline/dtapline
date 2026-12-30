@@ -7,7 +7,9 @@ interface DeploymentStatusIconProps {
   className?: string
 }
 
-export function DeploymentStatusIcon({ className, status }: DeploymentStatusIconProps) {
+export function DeploymentStatusIcon(
+  { className, status }: DeploymentStatusIconProps
+) {
   switch (status) {
     case "success":
       return (

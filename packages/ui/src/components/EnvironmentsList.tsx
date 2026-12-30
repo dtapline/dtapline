@@ -5,19 +5,23 @@ import {
   KeyboardSensor,
   PointerSensor,
   useSensor,
-  useSensors
+  useSensors,
 } from "@dnd-kit/core"
 import {
   SortableContext,
   sortableKeyboardCoordinates,
   useSortable,
-  verticalListSortingStrategy
+  verticalListSortingStrategy,
 } from "@dnd-kit/sortable"
 import { CSS } from "@dnd-kit/utilities"
 import type { Environment } from "@dtapline/domain/Environment"
 import { GripVertical } from "lucide-react"
 import { useState } from "react"
-import { useArchiveEnvironment, useEnvironments, useReorderEnvironment } from "../lib/hooks/use-environments"
+import {
+  useArchiveEnvironment,
+  useEnvironments,
+  useReorderEnvironment,
+} from "../lib/hooks/use-environments"
 import { EnvironmentDialog } from "./dialogs/EnvironmentDialog"
 import { Alert, AlertDescription } from "./ui/alert"
 import {
@@ -28,14 +32,18 @@ import {
   AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
-  AlertDialogTitle
+  AlertDialogTitle,
 } from "./ui/alert-dialog"
 import { Button } from "./ui/button"
 
 export function EnvironmentsList() {
   const [isCreateOpen, setIsCreateOpen] = useState(false)
-  const [editingEnvironment, setEditingEnvironment] = useState<Environment | null>(null)
-  const [archivingEnvironment, setArchivingEnvironment] = useState<Environment | null>(null)
+  const [editingEnvironment, setEditingEnvironment] = useState<
+    Environment | null
+  >(null)
+  const [archivingEnvironment, setArchivingEnvironment] = useState<
+    Environment | null
+  >(null)
   const [archiveError, setArchiveError] = useState<string | null>(null)
 
   const { data: environments, isLoading } = useEnvironments()
@@ -43,13 +51,14 @@ export function EnvironmentsList() {
   const reorderMutation = useReorderEnvironment()
 
   // Sort environments by order
-  const sortedEnvironments = environments?.slice().sort((a, b) => a.order - b.order) || []
+  const sortedEnvironments =
+    environments?.slice().sort((a, b) => a.order - b.order) || []
 
   // Set up drag and drop sensors
   const sensors = useSensors(
     useSensor(PointerSensor),
     useSensor(KeyboardSensor, {
-      coordinateGetter: sortableKeyboardCoordinates
+      coordinateGetter: sortableKeyboardCoordinates,
     })
   )
 
@@ -66,7 +75,7 @@ export function EnvironmentsList() {
     // Single atomic API call to reorder
     reorderMutation.mutate({
       environmentId: active.id as string,
-      newOrder: newIndex
+      newOrder: newIndex,
     })
   }
 
@@ -80,7 +89,7 @@ export function EnvironmentsList() {
       },
       onError: (err: Error) => {
         setArchiveError(err.message || "Failed to archive environment")
-      }
+      },
     })
   }
 
@@ -102,13 +111,21 @@ export function EnvironmentsList() {
         (
           <div className="rounded-lg border border-dashed p-8 text-center">
             <p className="text-muted-foreground">
-              No environments yet. Add your first environment to start tracking deployments.
+              No environments yet. Add your first environment to start tracking
+              deployments.
             </p>
           </div>
         ) :
         (
-          <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-            <SortableContext items={sortedEnvironments.map((env) => env.id)} strategy={verticalListSortingStrategy}>
+          <DndContext
+            sensors={sensors}
+            collisionDetection={closestCenter}
+            onDragEnd={handleDragEnd}
+          >
+            <SortableContext
+              items={sortedEnvironments.map((env) => env.id)}
+              strategy={verticalListSortingStrategy}
+            >
               <div className="space-y-2">
                 {sortedEnvironments.map((env) => (
                   <EnvironmentItem
@@ -147,8 +164,8 @@ export function EnvironmentsList() {
           <AlertDialogHeader>
             <AlertDialogTitle>Archive Environment</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to archive "{archivingEnvironment?.name}"? Archived environments can be restored
-              later.
+              Are you sure you want to archive "{archivingEnvironment?.name}"?
+              Archived environments can be restored later.
             </AlertDialogDescription>
           </AlertDialogHeader>
           {archiveError && (
@@ -182,15 +199,24 @@ interface EnvironmentItemProps {
   canArchive: boolean
 }
 
-function EnvironmentItem({ canArchive, canEdit, environment, onArchive, onEdit }: EnvironmentItemProps) {
-  const { attributes, isDragging, listeners, setNodeRef, transform, transition } = useSortable({
-    id: environment.id
+function EnvironmentItem(
+  { canArchive, canEdit, environment, onArchive, onEdit }: EnvironmentItemProps
+) {
+  const {
+    attributes,
+    isDragging,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+  } = useSortable({
+    id: environment.id,
   })
 
   const style = {
     transform: CSS.Transform.toString(transform),
     transition,
-    opacity: isDragging ? 0.5 : 1
+    opacity: isDragging ? 0.5 : 1,
   }
 
   return (
@@ -210,7 +236,12 @@ function EnvironmentItem({ canArchive, canEdit, environment, onArchive, onEdit }
       </button>
 
       <div className="flex flex-1 items-center gap-4">
-        {environment.color && <div className="h-4 w-4 rounded-full" style={{ backgroundColor: environment.color }} />}
+        {environment.color && (
+          <div
+            className="h-4 w-4 rounded-full"
+            style={{ backgroundColor: environment.color }}
+          />
+        )}
         <div>
           <h3 className="font-medium">{environment.name}</h3>
           <p className="text-sm text-muted-foreground">{environment.slug}</p>
@@ -218,10 +249,20 @@ function EnvironmentItem({ canArchive, canEdit, environment, onArchive, onEdit }
       </div>
 
       <div className="flex gap-2">
-        <Button variant="outline" size="sm" onClick={onEdit} disabled={!canEdit}>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={onEdit}
+          disabled={!canEdit}
+        >
           Edit
         </Button>
-        <Button variant="outline" size="sm" onClick={onArchive} disabled={!canArchive}>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={onArchive}
+          disabled={!canArchive}
+        >
           Archive
         </Button>
       </div>

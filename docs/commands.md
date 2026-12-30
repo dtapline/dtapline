@@ -10,8 +10,9 @@ pnpm check-recursive    # Type check each package individually
 pnpm clean              # Clean build artifacts
 
 # Code Quality
-pnpm lint               # Lint all packages
-pnpm lint-fix           # Auto-fix linting issues
+pnpm lint               # oxlint + dprint check
+pnpm lint-fix           # oxlint --fix + dprint fmt
+pnpm format             # dprint fmt
 
 # Testing
 pnpm test               # Run all tests (vitest workspace)

@@ -16,8 +16,8 @@ export default function Dashboard() {
   const matrixQueries = useQueries({
     queries: projects?.map((project) => ({
       queryKey: projectKeys.matrix(project.id),
-      queryFn: () => projectsApi.getMatrix(project.id)
-    })) || []
+      queryFn: () => projectsApi.getMatrix(project.id),
+    })) || [],
   })
 
   const isLoadingAny = isLoading || matrixQueries.some((q) => q.isLoading)
@@ -34,7 +34,7 @@ export default function Dashboard() {
         project, // Pass full project for editing
         environments: matrixData.environments,
         services: matrixData.services,
-        deployments: matrixData.deployments
+        deployments: matrixData.deployments,
       }
     })
     .filter((item): item is NonNullable<typeof item> => item !== null)
@@ -53,7 +53,9 @@ export default function Dashboard() {
     return (
       <div className="p-8">
         <div className="flex items-center justify-center h-64">
-          <p className="text-destructive">Error loading projects: {error.message}</p>
+          <p className="text-destructive">
+            Error loading projects: {error.message}
+          </p>
         </div>
       </div>
     )

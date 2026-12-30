@@ -6,7 +6,7 @@ import {
   MoonIcon,
   MoreVerticalIcon,
   SunIcon,
-  UserCircleIcon
+  UserCircleIcon,
 } from "lucide-react"
 
 import { useTheme } from "@/components/theme-provider"
@@ -21,20 +21,27 @@ import {
   DropdownMenuSub,
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
-  DropdownMenuTrigger
+  DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from "@/components/ui/sidebar"
+import {
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  useSidebar,
+} from "@/components/ui/sidebar"
 import { signOut } from "@/lib/auth-client"
 import { useNavigate } from "@tanstack/react-router"
 
 export function NavUser({
-  user
+  user,
 }: {
   user: {
     name: string
     email: string
     avatar: string // Initials for fallback
-    image?: string | null // Optional avatar image URL from OAuth
+    image?:
+      | string
+      | null // Optional avatar image URL from OAuth
   }
 }) {
   const { isMobile } = useSidebar()
@@ -57,7 +64,9 @@ export function NavUser({
             >
               <Avatar className="h-8 w-8 rounded-lg">
                 {user.image && <AvatarImage src={user.image} alt={user.name} />}
-                <AvatarFallback className="rounded-lg">{user.avatar}</AvatarFallback>
+                <AvatarFallback className="rounded-lg">
+                  {user.avatar}
+                </AvatarFallback>
               </Avatar>
               <div className="grid flex-1 text-left text-sm leading-tight">
                 <span className="truncate font-medium">{user.name}</span>
@@ -77,8 +86,12 @@ export function NavUser({
             <DropdownMenuLabel className="p-0 font-normal">
               <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
                 <Avatar className="h-8 w-8 rounded-lg">
-                  {user.image && <AvatarImage src={user.image} alt={user.name} />}
-                  <AvatarFallback className="rounded-lg">{user.avatar}</AvatarFallback>
+                  {user.image && (
+                    <AvatarImage src={user.image} alt={user.name} />
+                  )}
+                  <AvatarFallback className="rounded-lg">
+                    {user.avatar}
+                  </AvatarFallback>
                 </Avatar>
                 <div className="grid flex-1 text-left text-sm leading-tight">
                   <span className="truncate font-medium">{user.name}</span>
@@ -109,17 +122,23 @@ export function NavUser({
                   <DropdownMenuItem onClick={() => setTheme("light")}>
                     <SunIcon className="mr-2 h-4 w-4" />
                     Light
-                    {theme === "light" && <CheckIcon className="ml-auto h-4 w-4" />}
+                    {theme === "light" && (
+                      <CheckIcon className="ml-auto h-4 w-4" />
+                    )}
                   </DropdownMenuItem>
                   <DropdownMenuItem onClick={() => setTheme("dark")}>
                     <MoonIcon className="mr-2 h-4 w-4" />
                     Dark
-                    {theme === "dark" && <CheckIcon className="ml-auto h-4 w-4" />}
+                    {theme === "dark" && (
+                      <CheckIcon className="ml-auto h-4 w-4" />
+                    )}
                   </DropdownMenuItem>
                   <DropdownMenuItem onClick={() => setTheme("system")}>
                     <MonitorIcon className="mr-2 h-4 w-4" />
                     System
-                    {theme === "system" && <CheckIcon className="ml-auto h-4 w-4" />}
+                    {theme === "system" && (
+                      <CheckIcon className="ml-auto h-4 w-4" />
+                    )}
                   </DropdownMenuItem>
                 </DropdownMenuSubContent>
               </DropdownMenuSub>

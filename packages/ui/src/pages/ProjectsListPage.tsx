@@ -1,6 +1,12 @@
 import { ProjectDialog } from "@/components/dialogs/ProjectDialog"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
 import { useProjects } from "@/lib/hooks/use-projects"
 import { Link, useNavigate } from "@tanstack/react-router"
 import { Plus } from "lucide-react"
@@ -25,7 +31,9 @@ export default function Dashboard() {
     return (
       <div className="p-8">
         <div className="flex items-center justify-center h-64">
-          <p className="text-destructive">Error loading projects: {error.message}</p>
+          <p className="text-destructive">
+            Error loading projects: {error.message}
+          </p>
         </div>
       </div>
     )
@@ -69,7 +77,9 @@ export default function Dashboard() {
                 <Card className="hover:border-primary transition-colors cursor-pointer">
                   <CardHeader>
                     <CardTitle>{project.name}</CardTitle>
-                    {project.description && <CardDescription>{project.description}</CardDescription>}
+                    {project.description && (
+                      <CardDescription>{project.description}</CardDescription>
+                    )}
                   </CardHeader>
                   <CardContent>
                     <p className="text-sm text-muted-foreground">
@@ -87,7 +97,10 @@ export default function Dashboard() {
         onOpenChange={setIsProjectDialogOpen}
         onSuccess={(project) => {
           // Navigate to the newly created project
-          navigate({ to: "/project/$projectId", params: { projectId: project.id } })
+          navigate({
+            to: "/project/$projectId",
+            params: { projectId: project.id },
+          })
         }}
       />
     </div>

@@ -11,10 +11,16 @@ import {
   AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
-  AlertDialogTitle
+  AlertDialogTitle,
 } from "./ui/alert-dialog"
 import { Button } from "./ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/card"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "./ui/card"
 
 interface ApiKeysListProps {
   projectId: string
@@ -38,7 +44,7 @@ export function ApiKeysList({ projectId }: ApiKeysListProps) {
           },
           onError: (err: Error) => {
             setRevokeError(err.message || "Failed to revoke API key")
-          }
+          },
         }
       )
     }
@@ -48,7 +54,7 @@ export function ApiKeysList({ projectId }: ApiKeysListProps) {
     const dateObj = typeof date === "string" ? new Date(date) : date
     return new Intl.DateTimeFormat("en-US", {
       dateStyle: "medium",
-      timeStyle: "short"
+      timeStyle: "short",
     }).format(dateObj)
   }
 
@@ -78,7 +84,8 @@ export function ApiKeysList({ projectId }: ApiKeysListProps) {
               <Key className="mb-4 h-12 w-12 text-muted-foreground" />
               <p className="mb-2 text-lg font-medium">No API keys yet</p>
               <p className="mb-4 text-sm text-muted-foreground">
-                Create an API key to start reporting deployments from your CI/CD pipeline
+                Create an API key to start reporting deployments from your CI/CD
+                pipeline
               </p>
               <Button onClick={() => setIsDialogOpen(true)}>
                 <Plus className="mr-2 h-4 w-4" />
@@ -110,7 +117,9 @@ export function ApiKeysList({ projectId }: ApiKeysListProps) {
                 <CardContent>
                   <div className="space-y-2 text-sm">
                     <div className="flex justify-between">
-                      <span className="text-muted-foreground">Permissions:</span>
+                      <span className="text-muted-foreground">
+                        Permissions:
+                      </span>
                       <span className="font-medium">
                         {apiKey.scopes.map((scope) => scope).join(", ")}
                       </span>
@@ -121,7 +130,9 @@ export function ApiKeysList({ projectId }: ApiKeysListProps) {
                     </div>
                     {apiKey.lastUsedAt && (
                       <div className="flex justify-between">
-                        <span className="text-muted-foreground">Last used:</span>
+                        <span className="text-muted-foreground">
+                          Last used:
+                        </span>
                         <span>{formatDate(apiKey.lastUsedAt)}</span>
                       </div>
                     )}
@@ -149,8 +160,8 @@ export function ApiKeysList({ projectId }: ApiKeysListProps) {
           <AlertDialogHeader>
             <AlertDialogTitle>Revoke API Key</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to revoke this API key? This action cannot be undone. Any integrations using this
-              key will stop working.
+              Are you sure you want to revoke this API key? This action cannot
+              be undone. Any integrations using this key will stop working.
             </AlertDialogDescription>
           </AlertDialogHeader>
           {revokeError && (

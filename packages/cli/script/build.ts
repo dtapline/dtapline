@@ -80,8 +80,7 @@ fs.mkdirSync(cacheDir, { recursive: true })
  * For cross-compilation targets, downloads the Bun release from GitHub and
  * caches it in ~/.cache/dtapline-cli/bun-<ver>/ so it's only downloaded once.
  */
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-async function fetchBunExecutable(
+async function _fetchBunExecutable(
   os: string,
   arch: string
 ): Promise<string | undefined> {
@@ -237,7 +236,7 @@ for (const target of targets) {
 
   // Pre-download the Bun executable for cross-compilation targets so we can
   // pass it via executablePath instead of relying on Bun's internal downloader.
-  // const bunExePath = await fetchBunExecutable(target.os, target.arch)
+  // const bunExePath = await _fetchBunExecutable(target.os, target.arch)
 
   try {
     await Bun.build({

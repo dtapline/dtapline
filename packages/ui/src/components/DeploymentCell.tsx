@@ -10,17 +10,21 @@ interface DeploymentCellProps {
   compact?: boolean
 }
 
-export function DeploymentCell({ compact = false, deployment, projectId }: DeploymentCellProps) {
+export function DeploymentCell(
+  { compact = false, deployment, projectId }: DeploymentCellProps
+) {
   const deployedAt = new Date(deployment.deployedAt)
   const { iconBg, iconColor } = getStatusIconStyle(deployment.status)
-  const relativeTime = formatDistance(deployedAt, new Date(), { addSuffix: true })
+  const relativeTime = formatDistance(deployedAt, new Date(), {
+    addSuffix: true,
+  })
   const exactDateTime = deployedAt.toLocaleString("en-US", {
     month: "short",
     day: "numeric",
     year: "numeric",
     hour: "numeric",
     minute: "2-digit",
-    hour12: true
+    hour12: true,
   })
 
   if (compact) {
@@ -37,10 +41,15 @@ export function DeploymentCell({ compact = false, deployment, projectId }: Deplo
             "group-hover:ring-2 group-hover:ring-primary group-hover:ring-offset-1"
           )}
         >
-          <DeploymentStatusIcon status={deployment.status} className={cn("h-4 w-4", iconColor)} />
+          <DeploymentStatusIcon
+            status={deployment.status}
+            className={cn("h-4 w-4", iconColor)}
+          />
         </div>
         <div className="flex min-w-0 flex-1 flex-col">
-          <span className="font-mono text-xs font-semibold">{deployment.version}</span>
+          <span className="font-mono text-xs font-semibold">
+            {deployment.version}
+          </span>
           <span
             className="text-xs text-muted-foreground"
             title={exactDateTime}
@@ -66,12 +75,17 @@ export function DeploymentCell({ compact = false, deployment, projectId }: Deplo
           "group-hover:ring-2 group-hover:ring-primary group-hover:ring-offset-2"
         )}
       >
-        <DeploymentStatusIcon status={deployment.status} className={cn("h-6 w-6", iconColor)} />
+        <DeploymentStatusIcon
+          status={deployment.status}
+          className={cn("h-6 w-6", iconColor)}
+        />
       </div>
 
       {/* Version and timestamp */}
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="font-mono text-base font-semibold">{deployment.version}</span>
+        <span className="font-mono text-base font-semibold">
+          {deployment.version}
+        </span>
         <span
           className="text-sm text-muted-foreground"
           title={exactDateTime}
@@ -83,32 +97,34 @@ export function DeploymentCell({ compact = false, deployment, projectId }: Deplo
   )
 }
 
-function getStatusIconStyle(status: string): { iconBg: string; iconColor: string } {
+function getStatusIconStyle(
+  status: string
+): { iconBg: string; iconColor: string } {
   switch (status) {
     case "success":
       return {
         iconBg: "bg-green-500 dark:bg-green-600",
-        iconColor: "text-white"
+        iconColor: "text-white",
       }
     case "failed":
       return {
         iconBg: "bg-red-500 dark:bg-red-600",
-        iconColor: "text-white"
+        iconColor: "text-white",
       }
     case "in_progress":
       return {
         iconBg: "bg-amber-500 dark:bg-amber-600",
-        iconColor: "text-white"
+        iconColor: "text-white",
       }
     case "rolled_back":
       return {
         iconBg: "bg-gray-500 dark:bg-gray-600",
-        iconColor: "text-white"
+        iconColor: "text-white",
       }
     default:
       return {
         iconBg: "bg-muted",
-        iconColor: "text-muted-foreground"
+        iconColor: "text-muted-foreground",
       }
   }
 }

@@ -7,10 +7,16 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogTrigger
+  AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -23,7 +29,9 @@ interface ProjectSettingsPageProps {
   projectName: string
 }
 
-export default function ProjectSettingsPage({ projectId, projectName }: ProjectSettingsPageProps) {
+export default function ProjectSettingsPage(
+  { projectId, projectName }: ProjectSettingsPageProps
+) {
   const navigate = useNavigate()
   const deleteProject = useDeleteProject()
   const [confirmText, setConfirmText] = useState("")
@@ -54,7 +62,10 @@ export default function ProjectSettingsPage({ projectId, projectName }: ProjectS
         </CardHeader>
         <CardContent className="space-y-4">
           <Input placeholder="Project name" defaultValue="dtapline" />
-          <Input placeholder="Git repository URL" defaultValue="https://github.com/dtapline/dtapline" />
+          <Input
+            placeholder="Git repository URL"
+            defaultValue="https://github.com/dtapline/dtapline"
+          />
           <Button>Save</Button>
         </CardContent>
       </Card>
@@ -72,8 +83,14 @@ export default function ProjectSettingsPage({ projectId, projectName }: ProjectS
             </CardHeader>
             <CardContent>
               <div className="space-y-2">
-                <Input placeholder="Environment name" defaultValue="development" />
-                <Input placeholder="Target URL or cluster" defaultValue="dev.dtapline.io" />
+                <Input
+                  placeholder="Environment name"
+                  defaultValue="development"
+                />
+                <Input
+                  placeholder="Target URL or cluster"
+                  defaultValue="dev.dtapline.io"
+                />
                 <Button>Add Environment</Button>
               </div>
             </CardContent>
@@ -107,7 +124,9 @@ export default function ProjectSettingsPage({ projectId, projectName }: ProjectS
       <Card className="border-destructive mt-6">
         <CardHeader>
           <CardTitle className="text-destructive">Danger Zone</CardTitle>
-          <CardDescription>Irreversible actions that affect your project</CardDescription>
+          <CardDescription>
+            Irreversible actions that affect your project
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <AlertDialog>
@@ -118,15 +137,19 @@ export default function ProjectSettingsPage({ projectId, projectName }: ProjectS
               <AlertDialogHeader>
                 <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
                 <AlertDialogDescription>
-                  This action cannot be undone. This will permanently delete the project{" "}
-                  <span className="font-semibold">{projectName}</span>{" "}
-                  and remove all associated data including environments, services, and deployment history.
+                  This action cannot be undone. This will permanently delete the
+                  project <span className="font-semibold">{projectName}</span>
+                  {" "}
+                  and remove all associated data including environments,
+                  services, and deployment history.
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <div className="space-y-4 py-4">
                 <div className="space-y-2">
                   <Label htmlFor="confirmText">
-                    Type <span className="font-semibold">{projectName}</span> to confirm
+                    Type <span className="font-semibold">{projectName}</span>
+                    {" "}
+                    to confirm
                   </Label>
                   <Input
                     id="confirmText"
@@ -137,10 +160,14 @@ export default function ProjectSettingsPage({ projectId, projectName }: ProjectS
                     disabled={isDeleting}
                   />
                 </div>
-                {deleteError && <p className="text-sm text-destructive">{deleteError}</p>}
+                {deleteError && (
+                  <p className="text-sm text-destructive">{deleteError}</p>
+                )}
               </div>
               <AlertDialogFooter>
-                <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
+                <AlertDialogCancel disabled={isDeleting}>
+                  Cancel
+                </AlertDialogCancel>
                 <AlertDialogAction
                   onClick={(e) => {
                     e.preventDefault()

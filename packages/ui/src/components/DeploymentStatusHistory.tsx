@@ -3,13 +3,22 @@ import { formatDistanceToNow } from "date-fns"
 import { ExternalLink } from "lucide-react"
 import { getStatusBadgeColor, getStatusLabel } from "./DeploymentStatusIcon"
 import { Badge } from "./ui/badge"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "./ui/table"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "./ui/table"
 
 interface DeploymentStatusHistoryProps {
-  statusHistory: Array<DeploymentStatusHistoryEntry>
+  statusHistory: DeploymentStatusHistoryEntry[]
 }
 
-export function DeploymentStatusHistory({ statusHistory }: DeploymentStatusHistoryProps) {
+export function DeploymentStatusHistory(
+  { statusHistory }: DeploymentStatusHistoryProps
+) {
   if (statusHistory.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center rounded-lg border border-dashed p-8 text-center">
@@ -17,7 +26,8 @@ export function DeploymentStatusHistory({ statusHistory }: DeploymentStatusHisto
           No status history available for this deployment.
         </p>
         <p className="mt-2 text-xs text-muted-foreground">
-          This may be an older deployment created before status history tracking was implemented.
+          This may be an older deployment created before status history tracking
+          was implemented.
         </p>
       </div>
     )
@@ -34,15 +44,22 @@ export function DeploymentStatusHistory({ statusHistory }: DeploymentStatusHisto
       <div className="block sm:hidden space-y-3">
         {sortedHistory.map((entry, index) => {
           const timestamp = new Date(entry.timestamp)
-          const relativeTime = formatDistanceToNow(timestamp, { addSuffix: true })
+          const relativeTime = formatDistanceToNow(timestamp, {
+            addSuffix: true,
+          })
           const absoluteTime = timestamp.toLocaleString()
 
           return (
-            <div key={`${entry.timestamp}-${index}`} className="rounded-lg border p-3">
+            <div
+              key={`${entry.timestamp}-${index}`}
+              className="rounded-lg border p-3"
+            >
               <div className="mb-2 flex items-start justify-between gap-2">
                 <div className="flex flex-col">
                   <span className="text-sm font-medium">{relativeTime}</span>
-                  <span className="text-xs text-muted-foreground">{absoluteTime}</span>
+                  <span className="text-xs text-muted-foreground">
+                    {absoluteTime}
+                  </span>
                 </div>
                 <Badge className={getStatusBadgeColor(entry.status)}>
                   {getStatusLabel(entry.status)}
@@ -61,7 +78,11 @@ export function DeploymentStatusHistory({ statusHistory }: DeploymentStatusHisto
                   </a>
                 ) :
                 entry.cicdBuildId ?
-                <span className="text-sm text-muted-foreground">{entry.cicdBuildId}</span> :
+                (
+                  <span className="text-sm text-muted-foreground">
+                    {entry.cicdBuildId}
+                  </span>
+                ) :
                 <span className="text-sm text-muted-foreground">N/A</span>}
             </div>
           )
@@ -82,15 +103,21 @@ export function DeploymentStatusHistory({ statusHistory }: DeploymentStatusHisto
             <TableBody>
               {sortedHistory.map((entry, index) => {
                 const timestamp = new Date(entry.timestamp)
-                const relativeTime = formatDistanceToNow(timestamp, { addSuffix: true })
+                const relativeTime = formatDistanceToNow(timestamp, {
+                  addSuffix: true,
+                })
                 const absoluteTime = timestamp.toLocaleString()
 
                 return (
                   <TableRow key={`${entry.timestamp}-${index}`}>
                     <TableCell>
                       <div className="flex flex-col">
-                        <span className="text-sm font-medium">{relativeTime}</span>
-                        <span className="text-xs text-muted-foreground">{absoluteTime}</span>
+                        <span className="text-sm font-medium">
+                          {relativeTime}
+                        </span>
+                        <span className="text-xs text-muted-foreground">
+                          {absoluteTime}
+                        </span>
                       </div>
                     </TableCell>
                     <TableCell>
@@ -112,8 +139,16 @@ export function DeploymentStatusHistory({ statusHistory }: DeploymentStatusHisto
                           </a>
                         ) :
                         entry.cicdBuildId ?
-                        <span className="text-sm text-muted-foreground">{entry.cicdBuildId}</span> :
-                        <span className="text-sm text-muted-foreground">N/A</span>}
+                        (
+                          <span className="text-sm text-muted-foreground">
+                            {entry.cicdBuildId}
+                          </span>
+                        ) :
+                        (
+                          <span className="text-sm text-muted-foreground">
+                            N/A
+                          </span>
+                        )}
                     </TableCell>
                   </TableRow>
                 )

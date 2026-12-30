@@ -6,7 +6,13 @@ import { useEffect, useRef } from "react"
 import { useDeploymentHistory } from "../lib/hooks/use-deployments"
 import { cn } from "../lib/utils"
 import { DeploymentStatusIcon, getStatusLabel } from "./DeploymentStatusIcon"
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "./ui/sheet"
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "./ui/sheet"
 
 interface DeploymentTimelineProps {
   projectId: string
@@ -25,17 +31,17 @@ export function DeploymentTimeline({
   onClose,
   projectId,
   serviceId,
-  serviceName
+  serviceName,
 }: DeploymentTimelineProps) {
   const {
     data,
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
-    isLoading
+    isLoading,
   } = useDeploymentHistory(projectId, {
     serviceId,
-    environmentId
+    environmentId,
   })
 
   const scrollContainerRef = useRef<HTMLDivElement>(null)
@@ -112,7 +118,9 @@ export function DeploymentTimeline({
                 {isFetchingNextPage && (
                   <div className="flex items-center justify-center py-4">
                     <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
-                    <span className="ml-2 text-sm text-muted-foreground">Loading more...</span>
+                    <span className="ml-2 text-sm text-muted-foreground">
+                      Loading more...
+                    </span>
                   </div>
                 )}
 
@@ -158,7 +166,10 @@ function TimelineItem({ deployment, onClose, projectId }: TimelineItemProps) {
           "group-hover:ring-2 group-hover:ring-primary group-hover:ring-offset-2"
         )}
       >
-        <DeploymentStatusIcon status={deployment.status} className="!h-5 !w-5 !text-white" />
+        <DeploymentStatusIcon
+          status={deployment.status}
+          className="!h-5 !w-5 !text-white"
+        />
       </div>
 
       {/* Content */}

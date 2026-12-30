@@ -9,12 +9,18 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogTrigger
+  AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Separator } from "@/components/ui/separator"
@@ -25,7 +31,7 @@ import {
   listAccounts,
   unlinkAccount,
   updateUser,
-  useSession
+  useSession,
 } from "@/lib/auth-client"
 import { useCurrentUser } from "@/lib/hooks/use-user"
 import { useNavigate } from "@tanstack/react-router"
@@ -33,7 +39,8 @@ import { useEffect, useState } from "react"
 
 export default function AccountPage() {
   const { data: session, refetch: refetchSession } = useSession()
-  const { data: user, isLoading: isLoadingUser, refetch: refetchUser } = useCurrentUser()
+  const { data: user, isLoading: isLoadingUser, refetch: refetchUser } =
+    useCurrentUser()
   const navigate = useNavigate()
 
   const [imageUrl, setImageUrl] = useState("")
@@ -49,7 +56,7 @@ export default function AccountPage() {
   const [passwordError, setPasswordError] = useState<string | null>(null)
   const [passwordSuccess, setPasswordSuccess] = useState<string | null>(null)
 
-  const [linkedAccounts, setLinkedAccounts] = useState<Array<any>>([])
+  const [linkedAccounts, setLinkedAccounts] = useState<any[]>([])
   const [isLoadingAccounts, setIsLoadingAccounts] = useState(true)
   const [accountsError, setAccountsError] = useState<string | null>(null)
 
@@ -108,7 +115,7 @@ export default function AccountPage() {
     try {
       const result = await updateUser({
         name,
-        image: imageUrl || null
+        image: imageUrl || null,
       })
 
       if (result.error) {
@@ -150,7 +157,7 @@ export default function AccountPage() {
       const result = await changePassword({
         currentPassword,
         newPassword,
-        revokeOtherSessions: false
+        revokeOtherSessions: false,
       })
 
       if (result.error) {
@@ -174,7 +181,7 @@ export default function AccountPage() {
       const frontendUrl = window.location.origin
       await linkSocial({
         provider: "github",
-        callbackURL: `${frontendUrl}/account`
+        callbackURL: `${frontendUrl}/account`,
       })
     } catch (err) {
       console.error("Link GitHub error:", err)
@@ -206,7 +213,7 @@ export default function AccountPage() {
 
     try {
       const result = await deleteUser({
-        password: deletePassword
+        password: deletePassword,
       })
 
       if (result.error) {
@@ -236,7 +243,7 @@ export default function AccountPage() {
     return new Intl.DateTimeFormat("en-US", {
       year: "numeric",
       month: "long",
-      day: "numeric"
+      day: "numeric",
     }).format(new Date(date))
   }
 
@@ -272,7 +279,9 @@ export default function AccountPage() {
     <div className="p-8 space-y-6">
       <div className="max-w-4xl mx-auto">
         <h1 className="text-3xl font-bold">Account Settings</h1>
-        <p className="text-muted-foreground">Manage your account settings and preferences</p>
+        <p className="text-muted-foreground">
+          Manage your account settings and preferences
+        </p>
       </div>
 
       {/* Profile Section */}
@@ -285,7 +294,9 @@ export default function AccountPage() {
           <div className="flex items-center gap-4">
             <Avatar className="h-20 w-20">
               {imageUrl && <AvatarImage src={imageUrl} alt={name} />}
-              <AvatarFallback className="text-lg">{getInitials(name)}</AvatarFallback>
+              <AvatarFallback className="text-lg">
+                {getInitials(name)}
+              </AvatarFallback>
             </Avatar>
             <div>
               <p className="font-medium">{user.email}</p>
@@ -293,7 +304,9 @@ export default function AccountPage() {
                 Member since {formatDate(user.createdAt)}
               </p>
               <div className="mt-2">
-                <Badge variant={getRoleBadgeVariant(user.role)}>{getRoleLabel(user.role)}</Badge>
+                <Badge variant={getRoleBadgeVariant(user.role)}>
+                  {getRoleLabel(user.role)}
+                </Badge>
               </div>
             </div>
           </div>
@@ -333,7 +346,9 @@ export default function AccountPage() {
                 <AlertDescription>{profileError}</AlertDescription>
               </Alert>
             )}
-            {profileSuccess && <p className="text-sm text-green-600">{profileSuccess}</p>}
+            {profileSuccess && (
+              <p className="text-sm text-green-600">{profileSuccess}</p>
+            )}
 
             <Button type="submit" disabled={isUpdatingProfile}>
               {isUpdatingProfile ? "Saving..." : "Save Changes"}
@@ -346,7 +361,9 @@ export default function AccountPage() {
       <Card className="max-w-4xl mx-auto">
         <CardHeader>
           <CardTitle>Linked Accounts</CardTitle>
-          <CardDescription>Manage your connected social accounts</CardDescription>
+          <CardDescription>
+            Manage your connected social accounts
+          </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           {accountsError && (
@@ -356,35 +373,51 @@ export default function AccountPage() {
           )}
 
           {isLoadingAccounts ?
-            <p className="text-sm text-muted-foreground">Loading linked accounts...</p> :
+            (
+              <p className="text-sm text-muted-foreground">
+                Loading linked accounts...
+              </p>
+            ) :
             (
               <>
                 <div className="space-y-3">
-                  {linkedAccounts.length === 0 ? <p className="text-sm text-muted-foreground">No linked accounts</p> : (
-                    linkedAccounts.map((account) => (
-                      <div
-                        key={account.id}
-                        className="flex items-center justify-between p-3 border rounded-lg"
-                      >
-                        <div className="flex items-center gap-3">
-                          {account.providerId === "github" && <GithubIcon className="h-5 w-5" />}
-                          <div>
-                            <p className="font-medium capitalize">{account.providerId}</p>
-                            <p className="text-sm text-muted-foreground">
-                              Connected {formatDate(new Date(account.createdAt))}
-                            </p>
-                          </div>
-                        </div>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => handleUnlinkAccount(account.providerId)}
+                  {linkedAccounts.length === 0 ?
+                    (
+                      <p className="text-sm text-muted-foreground">
+                        No linked accounts
+                      </p>
+                    ) :
+                    (
+                      linkedAccounts.map((account) => (
+                        <div
+                          key={account.id}
+                          className="flex items-center justify-between p-3 border rounded-lg"
                         >
-                          Unlink
-                        </Button>
-                      </div>
-                    ))
-                  )}
+                          <div className="flex items-center gap-3">
+                            {account.providerId === "github" && (
+                              <GithubIcon className="h-5 w-5" />
+                            )}
+                            <div>
+                              <p className="font-medium capitalize">
+                                {account.providerId}
+                              </p>
+                              <p className="text-sm text-muted-foreground">
+                                Connected{" "}
+                                {formatDate(new Date(account.createdAt))}
+                              </p>
+                            </div>
+                          </div>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() =>
+                              handleUnlinkAccount(account.providerId)}
+                          >
+                            Unlink
+                          </Button>
+                        </div>
+                      ))
+                    )}
                 </div>
 
                 {!linkedAccounts.some((acc) => acc.providerId === "github") && (
@@ -407,7 +440,9 @@ export default function AccountPage() {
       <Card className="max-w-4xl mx-auto">
         <CardHeader>
           <CardTitle>Change Password</CardTitle>
-          <CardDescription>Update your password to keep your account secure</CardDescription>
+          <CardDescription>
+            Update your password to keep your account secure
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleChangePassword} className="space-y-4">
@@ -457,7 +492,9 @@ export default function AccountPage() {
                 <AlertDescription>{passwordError}</AlertDescription>
               </Alert>
             )}
-            {passwordSuccess && <p className="text-sm text-green-600">{passwordSuccess}</p>}
+            {passwordSuccess && (
+              <p className="text-sm text-green-600">{passwordSuccess}</p>
+            )}
 
             <Button type="submit" disabled={isChangingPassword}>
               {isChangingPassword ? "Changing Password..." : "Change Password"}
@@ -470,7 +507,9 @@ export default function AccountPage() {
       <Card className="border-destructive max-w-4xl mx-auto">
         <CardHeader>
           <CardTitle className="text-destructive">Danger Zone</CardTitle>
-          <CardDescription>Irreversible actions that affect your account</CardDescription>
+          <CardDescription>
+            Irreversible actions that affect your account
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <AlertDialog>
@@ -481,13 +520,16 @@ export default function AccountPage() {
               <AlertDialogHeader>
                 <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
                 <AlertDialogDescription>
-                  This action cannot be undone. This will permanently delete your account and remove all your data from
-                  our servers, including all projects, deployments, and configurations.
+                  This action cannot be undone. This will permanently delete
+                  your account and remove all your data from our servers,
+                  including all projects, deployments, and configurations.
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <div className="space-y-4 py-4">
                 <div className="space-y-2">
-                  <Label htmlFor="deletePassword">Confirm with your password</Label>
+                  <Label htmlFor="deletePassword">
+                    Confirm with your password
+                  </Label>
                   <Input
                     id="deletePassword"
                     type="password"
@@ -504,7 +546,9 @@ export default function AccountPage() {
                 )}
               </div>
               <AlertDialogFooter>
-                <AlertDialogCancel disabled={isDeletingAccount}>Cancel</AlertDialogCancel>
+                <AlertDialogCancel disabled={isDeletingAccount}>
+                  Cancel
+                </AlertDialogCancel>
                 <AlertDialogAction
                   onClick={(e) => {
                     e.preventDefault()

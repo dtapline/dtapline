@@ -6,7 +6,7 @@ import { DeploymentCell } from "./DeploymentCell"
 interface MobileServiceCardProps {
   projectId: string
   service: Service
-  environments: ReadonlyArray<Environment>
+  environments: readonly Environment[]
   deployments: Record<string, Deployment | null>
 }
 
@@ -14,7 +14,7 @@ export function MobileServiceCard({
   deployments,
   environments,
   projectId,
-  service
+  service,
 }: MobileServiceCardProps) {
   return (
     <div className="rounded-lg border bg-card">
@@ -62,10 +62,18 @@ export function MobileServiceCard({
                 <span className="text-sm font-medium">{env.name}</span>
               </div>
               {deployment ?
-                <DeploymentCell projectId={projectId} deployment={deployment} compact /> :
+                (
+                  <DeploymentCell
+                    projectId={projectId}
+                    deployment={deployment}
+                    compact
+                  />
+                ) :
                 (
                   <div className="pl-4">
-                    <span className="text-xs text-muted-foreground">Not deployed</span>
+                    <span className="text-xs text-muted-foreground">
+                      Not deployed
+                    </span>
                   </div>
                 )}
             </div>

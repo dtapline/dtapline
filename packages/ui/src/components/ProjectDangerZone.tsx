@@ -8,10 +8,16 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogTrigger
+  AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { useDeleteProject } from "@/lib/hooks/use-projects"
@@ -23,7 +29,9 @@ interface ProjectDangerZoneProps {
   projectName: string
 }
 
-export function ProjectDangerZone({ projectId, projectName }: ProjectDangerZoneProps) {
+export function ProjectDangerZone(
+  { projectId, projectName }: ProjectDangerZoneProps
+) {
   const navigate = useNavigate()
   const deleteProject = useDeleteProject()
   const [confirmText, setConfirmText] = useState("")
@@ -40,7 +48,9 @@ export function ProjectDangerZone({ projectId, projectName }: ProjectDangerZoneP
       navigate({ to: "/projects" })
     } catch (err) {
       console.error("Delete project error:", err)
-      setDeleteError((err as Error).message || "Failed to delete project. Please try again.")
+      setDeleteError(
+        (err as Error).message || "Failed to delete project. Please try again."
+      )
       setIsDeleting(false)
     }
   }
@@ -49,7 +59,9 @@ export function ProjectDangerZone({ projectId, projectName }: ProjectDangerZoneP
     <Card className="border-destructive">
       <CardHeader>
         <CardTitle className="text-destructive">Danger Zone</CardTitle>
-        <CardDescription>Irreversible actions that affect your project</CardDescription>
+        <CardDescription>
+          Irreversible actions that affect your project
+        </CardDescription>
       </CardHeader>
       <CardContent>
         <AlertDialog>
@@ -60,15 +72,18 @@ export function ProjectDangerZone({ projectId, projectName }: ProjectDangerZoneP
             <AlertDialogHeader>
               <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
               <AlertDialogDescription>
-                This action cannot be undone. This will permanently delete the project{" "}
-                <span className="font-semibold">{projectName}</span>{" "}
-                and remove all associated data including environments, services, and deployment history.
+                This action cannot be undone. This will permanently delete the
+                project <span className="font-semibold">{projectName}</span>
+                {" "}
+                and remove all associated data including environments, services,
+                and deployment history.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <div className="space-y-4 py-4">
               <div className="space-y-2">
                 <Label htmlFor="confirmText">
-                  Type <span className="font-semibold">{projectName}</span> to confirm
+                  Type <span className="font-semibold">{projectName}</span>{" "}
+                  to confirm
                 </Label>
                 <Input
                   id="confirmText"
@@ -86,7 +101,9 @@ export function ProjectDangerZone({ projectId, projectName }: ProjectDangerZoneP
               )}
             </div>
             <AlertDialogFooter>
-              <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
+              <AlertDialogCancel disabled={isDeleting}>
+                Cancel
+              </AlertDialogCancel>
               <AlertDialogAction
                 onClick={(e) => {
                   e.preventDefault()

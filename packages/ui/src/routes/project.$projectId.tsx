@@ -2,7 +2,7 @@ import { createFileRoute, Outlet, useRouter } from "@tanstack/react-router"
 import { ProjectDetailPage } from "../pages/ProjectDetailPage"
 
 export const Route = createFileRoute("/project/$projectId")({
-  component: ProjectDetail
+  component: ProjectDetail,
 })
 
 function ProjectDetail() {

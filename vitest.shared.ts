@@ -1,4 +1,5 @@
 import * as path from "node:path"
+import aliases from "vite-tsconfig-paths"
 import type { ViteUserConfig } from "vitest/config"
 
 const alias = (name: string) => ({
@@ -6,7 +7,6 @@ const alias = (name: string) => ({
   [`@dtapline/${name}`]: path.join(__dirname, "packages", name, "src")
 })
 
-// This is a workaround, see https://github.com/vitest-dev/vitest/issues/4744
 const config: ViteUserConfig = {
   esbuild: {
     target: "es2020"
@@ -14,23 +14,44 @@ const config: ViteUserConfig = {
   optimizeDeps: {
     exclude: ["bun:sqlite"]
   },
+  plugins: [aliases()],
+  server: {
+    watch: {
+      ignored: ["**/.direnv/**"]
+    }
+  },
   test: {
-    setupFiles: [path.join(__dirname, "setupTests.ts")],
+    setupFiles: [path.join(__dirname, "vitest.setup.ts")],
     fakeTimers: {
       toFake: undefined
     },
     sequence: {
       concurrent: true
     },
-    include: ["test/**/*.test.ts"],
+    alias: {
+      ...alias("domain")
+    },
+    include: ["test/**/*.test.{ts,tsx}"],
     exclude: [
       "**/node_modules/**",
       "**/dist/**",
       "**/build/**",
       "**/.direnv/**"
     ],
-    alias: {
-      ...alias("domain")
+    coverage: {
+      provider: "v8",
+      reporter: ["html"],
+      reportsDirectory: "coverage",
+      exclude: [
+        "node_modules/",
+        "dist/",
+        "build/",
+        "coverage/",
+        "**/*.d.ts",
+        "**/*.config.*",
+        "**/vitest.setup.*",
+        "**/vitest.shared.*"
+      ]
     }
   }
 }

@@ -1,0 +1,35 @@
+{
+  "$schema": "https://dprint.dev/schemas/v0.json",
+  "incremental": false,
+  "includes": [
+    "**/*.tsx"
+  ],
+  "indentWidth": 2,
+  "lineWidth": 80,
+  "newLineKind": "lf",
+  "typescript": {
+    "semiColons": "asi",
+    "quoteStyle": "alwaysDouble",
+    "trailingCommas": "onlyMultiLine",
+    "arrowFunction.useParentheses": "force",
+    "module.sortImportDeclarations": "maintain",
+    "module.sortExportDeclarations": "maintain",
+    "importDeclaration.sortNamedImports": "maintain",
+    "exportDeclaration.sortNamedExports": "maintain",
+    "arguments.trailingCommas": "never",
+    "parameters.trailingCommas": "never",
+    "typeParameters.trailingCommas": "never",
+    "bracePosition": "sameLine",
+    "functionDeclaration.bracePosition": "sameLine",
+    "operatorPosition": "maintain",
+    "unionAndIntersectionType.preferSingleLine": true
+  },
+  "excludes": [
+    "**/node_modules",
+    "**/dist",
+    "**/*.gen.ts"
+  ],
+  "plugins": [
+    "https://plugins.dprint.dev/typescript-0.93.4.wasm"
+  ]
+}

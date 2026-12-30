@@ -12,8 +12,8 @@
     "build": "tsc -b tsconfig.build.json && pnpm --recursive --parallel run build",
     "check": "tsc -b tsconfig.json",
     "check-recursive": "pnpm --recursive exec tsc -b tsconfig.json",
-    "lint": "eslint \"**/{src,test,examples,scripts,dtslint}/**/*.{ts,mjs}\"",
-    "lint-fix": "pnpm lint --fix",
+    "lint": "oxlint -f unix && dprint check && dprint check --config packages/ui/dprint.json",
+    "lint-fix": "oxlint --fix && dprint fmt && dprint fmt --config packages/ui/dprint.json",
     "lint-staged": "lint-staged",
     "dedupe": "pnpm dedupe",
     "test": "vitest",
@@ -21,11 +21,13 @@
     "gitleaks": "gitleaks detect --source . --verbose --config .gitleaks.toml",
     "gitleaks:staged": "gitleaks protect --staged --verbose --config .gitleaks.toml",
     "gitleaks:report": "gitleaks detect --source . --report-path gitleaks-report.json --config .gitleaks.toml",
-    "prepare": "husky"
+    "prepare": "husky",
+    "format": "dprint fmt && dprint fmt --config packages/ui/dprint.json"
   },
   "lint-staged": {
     "**/*.{ts,tsx,mjs}": [
-      "eslint --fix"
+      "oxlint --fix",
+      "dprint fmt"
     ]
   },
   "devDependencies": {
@@ -37,29 +39,20 @@
     "@changesets/cli": "^2.27.8",
     "@changesets/get-release-plan": "^4.0.14",
     "@effect/build-utils": "^0.8.9",
-    "@effect/eslint-plugin": "^0.3.2",
     "@effect/language-service": "^0.87.2",
     "@effect/vitest": "catalog:",
-    "@eslint/compat": "1.2.2",
-    "@eslint/eslintrc": "3.1.0",
-    "@eslint/js": "9.13.0",
     "@types/node": "^22.8.5",
-    "@typescript-eslint/eslint-plugin": "^8.12.2",
-    "@typescript-eslint/parser": "^8.12.2",
     "babel-plugin-annotate-pure-calls": "^0.4.0",
+    "dprint": "^0.67.2",
     "effect": "catalog:",
-    "eslint": "^9.13.0",
-    "eslint-import-resolver-typescript": "^3.6.3",
-    "eslint-plugin-codegen": "^0.29.0",
-    "eslint-plugin-import": "^2.31.0",
-    "eslint-plugin-simple-import-sort": "^12.1.1",
-    "eslint-plugin-sort-destructure-keys": "^2.0.0",
     "gitleaks": "^1.0.0",
     "glob": "^11.0.0",
     "husky": "^9.1.7",
     "lint-staged": "^16.2.7",
+    "oxlint": "^1.99.0",
     "tsx": "^4.21.0",
     "typescript": "^5.6.3",
+    "vite-tsconfig-paths": "^6.1.1",
     "vitest": "^4.1.11",
     "vitest-mongodb": "^1.0.3"
   },

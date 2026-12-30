@@ -61,9 +61,16 @@ export function ProjectDetailPage({ projectId }: ProjectDetailPageProps) {
         <div className="flex items-start justify-between">
           <div>
             <h1 className="text-3xl font-bold">{project.name}</h1>
-            {project.description && <p className="mt-1 text-sm text-muted-foreground">{project.description}</p>}
+            {project.description && (
+              <p className="mt-1 text-sm text-muted-foreground">
+                {project.description}
+              </p>
+            )}
           </div>
-          <Button variant="outline" onClick={() => setIsProjectDialogOpen(true)}>
+          <Button
+            variant="outline"
+            onClick={() => setIsProjectDialogOpen(true)}
+          >
             <Edit className="mr-2 h-4 w-4" />
             Edit Project
           </Button>
@@ -72,7 +79,9 @@ export function ProjectDetailPage({ projectId }: ProjectDetailPageProps) {
         {/* Environment tags */}
         {allEnvironments && project.selectedEnvironmentIds && (
           <div className="mt-4 flex flex-wrap gap-2">
-            <span className="text-sm text-muted-foreground">Tracking environments:</span>
+            <span className="text-sm text-muted-foreground">
+              Tracking environments:
+            </span>
             {allEnvironments
               .filter((env) => project.selectedEnvironmentIds?.includes(env.id))
               .map((env) => (
@@ -199,7 +208,10 @@ export function ProjectDetailPage({ projectId }: ProjectDetailPageProps) {
             <Separator />
 
             {/* Danger Zone */}
-            <ProjectDangerZone projectId={projectId} projectName={project.name} />
+            <ProjectDangerZone
+              projectId={projectId}
+              projectName={project.name}
+            />
           </div>
         )}
       </div>
