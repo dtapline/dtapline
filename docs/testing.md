@@ -88,7 +88,7 @@ pnpm --filter @dtapline/e2e exec playwright install chromium
 Everything is torn down at the end: each spawned server is its own process group and the whole group is killed,
 also when the runner is interrupted (Ctrl-C / SIGINT, SIGTERM, SIGHUP) or exits abnormally; only a runner killed with
 SIGKILL can leave servers behind.
-The harness starts `server.ts` on a free port by passing it the `PORT` environment variable.
+The harness starts `server.ts` on a free port by passing it a valid `PORT` environment variable (an integer between 1 and 65535).
 
 Useful switches: `DTAPLINE_E2E_VERBOSE=1` echoes the output of the spawned servers; `pnpm --filter @dtapline/e2e test:cli`
 and `pnpm --filter @dtapline/e2e test:ui` run one half. `packages/e2e` is excluded from the root Vitest workspace

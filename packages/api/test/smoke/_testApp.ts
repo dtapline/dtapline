@@ -31,9 +31,8 @@ export type TestApp = InstanceType<typeof supertest.agent>
  * Sets up a full test application instance backed by in-memory MongoDB.
  * Each call creates a unique database to ensure test isolation.
  *
- * Uses NodeHttpServer.makeHandler to produce a Node.js request handler, serves it
- * on a loopback-only ephemeral port and wraps it in a supertest agent (with a
- * cookie jar for session management).
+ * Serves the API with NodeHttpServer on a loopback-only ephemeral port and wraps it
+ * in a supertest agent (with a cookie jar for session management).
  *
  * Returns a scoped Effect — use with `it.scoped` in each test. The MongoDB
  * connection is automatically released when the scope closes.
@@ -108,7 +107,7 @@ export const setupTestApp = Effect.gen(function*() {
     Layer.provide(configLayer)
   )
 
-  // Build the raw HttpApp and convert to a Node.js (req, res) => void handler.
+  // Build the raw HttpApp and serve it.
   //
   // IMPORTANT: Router.Live and Middleware.layer must be merged into the *same*
   // Layer.provide call as appLayer (DtaplineApiLive + its groups). Each group
@@ -129,34 +128,22 @@ export const setupTestApp = Effect.gen(function*() {
     HttpApiBuilder.Middleware.layer
   )
 
-  const nodeHandler = yield* HttpApiBuilder.httpApp.pipe(
-    Effect.flatMap((app) => NodeHttpServer.makeHandler(app)),
+  // Bind 127.0.0.1 explicitly. When supertest is handed a bare handler it calls `listen(0)`,
+  // which binds the wildcard address; on macOS that can pick an ephemeral port that another
+  // process already holds on 127.0.0.1 (dev servers, mongod, ...), and since the client connects
+  // to 127.0.0.1 the request lands on that foreign process (404, foreign 401, "socket hang up").
+  const server = yield* NodeHttpServer.make(() => http.createServer(), { port: 0, host: "127.0.0.1" })
+
+  yield* HttpApiBuilder.httpApp.pipe(
+    Effect.flatMap((app) => server.serve(app)),
     Effect.provide(fullLayer)
   )
 
-  // Listen explicitly on 127.0.0.1. When supertest is handed a bare handler it calls
-  // `listen(0)`, which binds the wildcard address; on macOS that can pick an ephemeral
-  // port that another process already holds on 127.0.0.1 (dev servers, mongod, ...), and
-  // since the client connects to 127.0.0.1 the request lands on that foreign process
-  // (404, 401 with a foreign body, "socket hang up").
-  const server = yield* Effect.acquireRelease(
-    Effect.async<http.Server>((resume) => {
-      const instance = http.createServer(nodeHandler)
-      const onError = (error: Error) => resume(Effect.die(error))
-      instance.once("error", onError)
-      instance.listen(0, "127.0.0.1", () => {
-        instance.off("error", onError)
-        resume(Effect.succeed(instance))
-      })
-    }),
-    (instance) =>
-      Effect.async<void>((resume) => {
-        instance.close(() => resume(Effect.void))
-        instance.closeAllConnections()
-      })
-  )
+  if (server.address._tag !== "TcpAddress") {
+    return yield* Effect.die(new Error(`Expected a TCP address, got ${server.address._tag}`))
+  }
 
-  return supertest.agent(server)
+  return supertest.agent(`http://127.0.0.1:${server.address.port}`)
 })
 
 /**

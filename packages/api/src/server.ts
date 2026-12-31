@@ -1,7 +1,7 @@
 import { HttpApiBuilder, HttpMiddleware } from "@effect/platform"
 import { NodeHttpServer, NodeRuntime } from "@effect/platform-node"
 import { config } from "dotenv"
-import { Config, ConfigError, Effect, Either, Layer, Option } from "effect"
+import { Config, Effect, Layer } from "effect"
 import { createServer } from "node:http"
 import { AppLive } from "./Layers.js"
 
@@ -44,22 +44,7 @@ const allowedOrigins = process.env.CORS_ORIGINS?.split(",").map((s) => s.trim())
 ]
 console.log(`🌐 CORS enabled for: ${allowedOrigins.join(", ")}`)
 
-const DEFAULT_PORT = 3000
-
-// PORT unset, empty or blank (e.g. a bare `PORT=` line in .env) means the default
-const portConfig = Config.string("PORT").pipe(
-  Config.option,
-  Config.mapOrFail((raw) => {
-    const value = Option.getOrElse(raw, () => "").trim()
-    if (value === "") return Either.right(DEFAULT_PORT)
-    const port = /^\d+$/.test(value) ? Number(value) : Number.NaN
-    return port >= 1 && port <= 65535
-      ? Either.right(port)
-      : Either.left(
-        ConfigError.InvalidData(["PORT"], `Expected PORT to be an integer between 1 and 65535, got "${value}"`)
-      )
-  })
-)
+const portConfig = Config.port("PORT").pipe(Config.withDefault(3000))
 
 const HttpLive = Layer.unwrapEffect(
   Effect.gen(function*() {
