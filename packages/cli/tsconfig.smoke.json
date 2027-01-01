@@ -1,6 +1,6 @@
 {
   "extends": "../../tsconfig.base.json",
-  "include": ["test/smoke", "vitest.smoke.config.ts"],
+  "include": ["test/smoke", "vitest.smoke.config.ts", "vitest.globalSetup.ts"],
   "references": [
     { "path": "../test-utils" }
   ],

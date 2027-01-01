@@ -15,7 +15,7 @@ pnpm lint-fix           # Auto-fix linting issues
 
 # Testing
 pnpm test               # Run all tests (vitest workspace)
-pnpm test:smoke         # Run the api, cli and ui smoke tests, one after the other (cli and ui spawn servers; see docs/testing.md)
+pnpm test:smoke         # Run the api, cli and ui smoke tests (`pnpm -r --workspace-concurrency=1 test:smoke`; cli and ui spawn servers and are not run in CI; see docs/testing.md)
 pnpm coverage           # Run tests with coverage
 ```
 

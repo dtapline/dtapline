@@ -17,7 +17,7 @@
     "lint-staged": "lint-staged",
     "dedupe": "pnpm dedupe",
     "test": "vitest",
-    "test:smoke": "pnpm --filter @dtapline/api test:smoke && pnpm --filter @dtapline/cli test:smoke && pnpm --filter @dtapline/ui test:smoke",
+    "test:smoke": "pnpm -r --workspace-concurrency=1 test:smoke",
     "coverage": "vitest --coverage",
     "gitleaks": "gitleaks detect --source . --verbose --config .gitleaks.toml",
     "gitleaks:staged": "gitleaks protect --staged --verbose --config .gitleaks.toml",

@@ -6,7 +6,7 @@
     { "path": "packages/domain" },
     { "path": "packages/api" },
     { "path": "packages/test-utils" },
-    { "path": "packages/cli/tsconfig.smoke.json" },
+    { "path": "packages/cli" },
     { "path": "tsconfig.root.json" }
   ]
 }

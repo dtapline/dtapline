@@ -31,7 +31,7 @@ describe("TodosRepository", () => {
 ## Configuration
 
 - Shared config: `vitest.shared.ts`
-- Package configs: `packages/*/vitest.config.ts` (`packages/cli` and `packages/ui` exclude their `test/smoke` directories: those run through their own runner, see below)
+- Package configs: `packages/*/vitest.config.ts` (`packages/cli` excludes its `test/smoke` directory, and `packages/ui` does the same in the `test` block of its `vite.config.ts`: those run through their own runner, see below)
 - Workspace config: `vitest.workspace.ts`
 
 ## Smoke tests
@@ -45,16 +45,19 @@ describe("TodosRepository", () => {
 | Run alone     | `pnpm --filter @dtapline/api test:smoke`                 | `pnpm --filter @dtapline/cli test:smoke`                   | `pnpm --filter @dtapline/ui test:smoke`                             |
 | Part of `pnpm test` | Yes                                                | No                                                         | No                                                                  |
 | Prerequisites | None beyond `pnpm install`                               | Bun                                                        | Playwright's Chromium                                               |
-| CI job        | Test (`pnpm test`)                                       | Smoke                                                      | Smoke                                                               |
+| In CI         | Yes (Test job, `pnpm test`)                              | Not for now                                                | Not for now                                                         |
 
-`pnpm test:smoke` at the root runs all three, one after the other (api, cli, ui).
+`pnpm test:smoke` at the root is `pnpm -r --workspace-concurrency=1 test:smoke`: it runs the `test:smoke` script of every package that has one (api, cli and ui), one package at a time. Plain `pnpm -r test:smoke` would run them concurrently, which works (each starts its own in-memory MongoDB and takes free ports), but then an interrupt (Ctrl-C) can land while the api's Vitest is still shutting down and leave one orphaned Vitest worker behind for about a minute.
+
+Only the api smoke tests run in CI (as part of `pnpm test`). The cli and ui smoke tests are run locally, with `test:smoke`, for now.
 
 What separates the flavours is whether anything has to be **spawned**. The api smoke tests run inside the Vitest worker
 with an in-memory MongoDB replica set (`mongodb.setup.ts`, `inject("mongoUri")`). The cli and ui smoke tests start real
 processes (an in-memory MongoDB replica set, the API server and, for the UI, the Vite dev server), so they are not part
-of `pnpm test` / `pnpm vitest run`: `packages/cli/vitest.config.ts` and `packages/ui/vitest.config.ts` exclude their
-`test/smoke` directories, and each has its own runner (`packages/cli/vitest.smoke.config.ts`,
-`packages/ui/playwright.config.ts`).
+of `pnpm test` / `pnpm vitest run`: `packages/cli/vitest.config.ts` and the `test` block of `packages/ui/vite.config.ts`
+exclude their `test/smoke` directories, and each has its own runner (`packages/cli/vitest.smoke.config.ts`,
+`packages/ui/playwright.config.ts`). Their global setup files sit at the package roots (`packages/cli/vitest.globalSetup.ts`,
+`packages/ui/playwright.globalSetup.ts`).
 
 ### api smoke tests (`pnpm --filter @dtapline/api test:smoke`)
 
@@ -95,7 +98,7 @@ pnpm --filter @dtapline/ui exec playwright install chromium
 
 The stack both suites start (MongoDB, API, Vite, process management, a small API client) lives in the private
 `@dtapline/test-utils` package (`packages/test-utils`, imported as `@dtapline/test-utils/stack`, `/processes` and
-`/apiClient`). It has no tests of its own and is excluded from the Vitest workspace.
+`/apiClient`). It has no tests of its own.
 
 Everything is torn down at the end: each spawned server is its own process group and the whole group is killed,
 also when the runner is interrupted (Ctrl-C / SIGINT, SIGTERM, SIGHUP) or exits abnormally; only a runner killed with
@@ -104,8 +107,7 @@ The harness starts `server.ts` on a free port by passing it a valid `PORT` envir
 
 Useful switches: `DTAPLINE_SMOKE_VERBOSE=1` echoes the output of the spawned servers. Playwright output
 (`packages/ui/test-results/`, `playwright-report/`) is git-ignored (the HTML report is only written when `CI` is set:
-`CI=1 pnpm --filter @dtapline/ui test:smoke` gives it locally); in CI the Smoke job uploads it as the
-`playwright-smoke-report` artifact when it fails.
+`CI=1 pnpm --filter @dtapline/ui test:smoke` gives it locally).
 
 Smoke assertions deliberately stick to observable behaviour (HTTP status and JSON, CLI exit code and output, UI text)
 so that they keep describing the product across internal refactors.

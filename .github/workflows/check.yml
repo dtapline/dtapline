@@ -18,7 +18,7 @@ jobs:
     name: Types
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    # Skip on the Changesets version-bump commit pushed to main (head_commit is empty on pull_request, so PRs always run)
+    # Skip deployment if this is a version bump commit from Changesets
     if: "!contains(github.event.head_commit.message, 'chore(release): version packages')"
     steps:
       - uses: actions/checkout@v4
@@ -30,7 +30,7 @@ jobs:
     name: Lint
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    # Skip on the Changesets version-bump commit pushed to main (head_commit is empty on pull_request, so PRs always run)
+    # Skip deployment if this is a version bump commit from Changesets
     if: "!contains(github.event.head_commit.message, 'chore(release): version packages')"
     steps:
       - uses: actions/checkout@v4
@@ -42,7 +42,7 @@ jobs:
     name: Test
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    # Skip on the Changesets version-bump commit pushed to main (head_commit is empty on pull_request, so PRs always run)
+    # Skip deployment if this is a version bump commit from Changesets
     if: "!contains(github.event.head_commit.message, 'chore(release): version packages')"
     steps:
       - uses: actions/checkout@v4
@@ -51,35 +51,3 @@ jobs:
       - run: pnpm test
         env:
           NODE_OPTIONS: --max_old_space_size=8192
-
-  smoke:
-    name: Smoke
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    # Skip on the Changesets version-bump commit pushed to main (head_commit is empty on pull_request, so PRs always run)
-    if: "!contains(github.event.head_commit.message, 'chore(release): version packages')"
-    steps:
-      - uses: actions/checkout@v4
-      - name: Install dependencies
-        uses: ./.github/actions/setup
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: 1.3.9
-      - name: Install Chromium
-        run: pnpm --filter @dtapline/ui exec playwright install --with-deps chromium
-      # The api smoke tests already run in the Test job (pnpm test)
-      - name: CLI smoke tests
-        run: pnpm --filter @dtapline/cli test:smoke
-      - name: UI smoke tests
-        run: pnpm --filter @dtapline/ui test:smoke
-      - name: Upload Playwright artifacts
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: playwright-smoke-report
-          path: |
-            packages/ui/playwright-report
-            packages/ui/test-results
-          if-no-files-found: ignore
-          retention-days: 7

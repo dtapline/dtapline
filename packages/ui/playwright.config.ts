@@ -4,7 +4,7 @@ export default defineConfig({
   testDir: "./test/smoke",
   testMatch: "**/*.spec.ts",
   // Starts MongoDB + the real API + the UI dev server, and exports SMOKE_API_URL / SMOKE_UI_URL
-  globalSetup: "./test/smoke/playwright.globalSetup.ts",
+  globalSetup: "./playwright.globalSetup.ts",
   outputDir: "./test-results",
   reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : [["list"]],
   forbidOnly: !!process.env.CI,
