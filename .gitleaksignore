@@ -1,3 +1,0 @@
-# Test-only values in the e2e harness, replaced by generated values afterwards (they remain in this commit's history)
-f448110dcf87b74566533edbc9b57020793ced1d:packages/e2e/src/apiClient.ts:generic-secret:78
-f448110dcf87b74566533edbc9b57020793ced1d:packages/e2e/src/stack.ts:generic-secret:12

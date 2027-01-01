@@ -103,7 +103,8 @@ SIGKILL can leave servers behind.
 The harness starts `server.ts` on a free port by passing it a valid `PORT` environment variable (an integer between 1 and 65535).
 
 Useful switches: `DTAPLINE_SMOKE_VERBOSE=1` echoes the output of the spawned servers. Playwright output
-(`packages/ui/test-results/`, `playwright-report/`) is git-ignored; in CI the Smoke job uploads it as the
+(`packages/ui/test-results/`, `playwright-report/`) is git-ignored (the HTML report is only written when `CI` is set:
+`CI=1 pnpm --filter @dtapline/ui test:smoke` gives it locally); in CI the Smoke job uploads it as the
 `playwright-smoke-report` artifact when it fails.
 
 Smoke assertions deliberately stick to observable behaviour (HTTP status and JSON, CLI exit code and output, UI text)

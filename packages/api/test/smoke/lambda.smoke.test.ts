@@ -1,14 +1,7 @@
 import type { Project } from "@dtapline/domain/Project"
 import type { User } from "@dtapline/domain/User"
 import { describe, expect, it } from "vitest"
-import {
-  COLD_START_TIMEOUT_MS,
-  configureLambdaEnv,
-  cookiePairs,
-  invoke,
-  type LambdaHandler,
-  TEST_ORIGIN
-} from "./_lambdaTestKit.js"
+import { configureLambdaEnv, cookiePairs, invoke, type LambdaHandler, TEST_ORIGIN } from "./_lambdaTestKit.js"
 
 /**
  * Smoke tests for the REAL Lambda entry point (`src/lambda.ts`), exercised with
@@ -16,7 +9,7 @@ import {
  * (config from environment, no broadcast backend configured => no-op broadcasts)
  * on top of the in-memory MongoDB replica set. No sockets, no spawned processes.
  */
-describe.sequential("Lambda handler smoke tests", { timeout: COLD_START_TIMEOUT_MS }, () => {
+describe.sequential("Lambda handler smoke tests", () => {
   let handler: LambdaHandler
   let sessionCookies: Array<string> = []
   const email = `lambda-smoke-${Date.now()}@example.com`

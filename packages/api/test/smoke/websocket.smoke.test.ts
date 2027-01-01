@@ -3,13 +3,7 @@ import { LambdaHandler } from "@effect-aws/lambda"
 import type { Context } from "aws-lambda"
 import { Effect, Layer } from "effect"
 import { describe, expect, it } from "vitest"
-import {
-  COLD_START_TIMEOUT_MS,
-  configureLambdaEnv,
-  invoke,
-  lambdaContext,
-  type LambdaHandler as ApiLambdaHandler
-} from "./_lambdaTestKit.js"
+import { configureLambdaEnv, invoke, lambdaContext, type LambdaHandler as ApiLambdaHandler } from "./_lambdaTestKit.js"
 
 type ConnectionItem = { connectionId: string; userId: string; ttl: number }
 
@@ -67,7 +61,7 @@ const websocketEvent = (
  * an in-memory connections store instead of DynamoDB. Session validation runs against
  * the in-memory MongoDB replica set, using a real Better Auth session.
  */
-describe.sequential("WebSocket Lambda handler smoke tests", { timeout: COLD_START_TIMEOUT_MS }, () => {
+describe.sequential("WebSocket Lambda handler smoke tests", () => {
   const connections = makeInMemoryConnectionsStore()
   let handler: (event: unknown, context: Context) => Promise<unknown>
   let sessionToken: string

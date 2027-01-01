@@ -12,5 +12,9 @@
   },
   "scripts": {
     "check": "tsc -b tsconfig.json"
+  },
+  "devDependencies": {
+    "@types/node": "^22.8.5",
+    "vitest-mongodb": "^1.0.3"
   }
 }

@@ -7,6 +7,7 @@ export default defineConfig({
   globalSetup: "./test/smoke/playwright.globalSetup.ts",
   outputDir: "./test-results",
   reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : [["list"]],
+  forbidOnly: !!process.env.CI,
   fullyParallel: false,
   workers: 1,
   retries: 0,

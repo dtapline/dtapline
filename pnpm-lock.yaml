@@ -255,7 +255,14 @@ importers:
         version: 3.19.19
     publishDirectory: dist
 
-  packages/test-utils: {}
+  packages/test-utils:
+    devDependencies:
+      '@types/node':
+        specifier: ^22.8.5
+        version: 22.14.0
+      vitest-mongodb:
+        specifier: ^1.0.3
+        version: 1.0.3(socks@2.8.7)
 
   packages/ui:
     dependencies:
