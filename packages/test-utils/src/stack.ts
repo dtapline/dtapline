@@ -7,8 +7,8 @@ import { setup as setupMongo, teardown as teardownMongo } from "vitest-mongodb"
 import type { ManagedProcess } from "./processes.js"
 import { spawnManaged } from "./processes.js"
 
-export const e2eRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
-export const repoRoot = path.resolve(e2eRoot, "..", "..")
+export const testUtilsRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
+export const repoRoot = path.resolve(testUtilsRoot, "..", "..")
 
 /** Signing key for the spawned API: random per run, so no secret-looking constant lives in the repo */
 const AUTH_SECRET = randomBytes(32).toString("hex")
@@ -133,7 +133,7 @@ export const startApi = async (options: ApiOptions): Promise<RunningApi> => {
   const url = `http://localhost:${port}`
 
   const dbUri = new URL(options.mongoUri)
-  dbUri.pathname = `/e2e-${Date.now()}-${Math.floor(Math.random() * 1000000)}`
+  dbUri.pathname = `/smoke-${Date.now()}-${Math.floor(Math.random() * 1000000)}`
 
   const api = spawnManaged(
     "api",
@@ -141,7 +141,7 @@ export const startApi = async (options: ApiOptions): Promise<RunningApi> => {
     [path.join(repoRoot, "packages", "api", "src", "server.ts")],
     {
       // Not packages/api, so a developer's local packages/api/.env can't leak into the run (server.ts loads ./.env)
-      cwd: e2eRoot,
+      cwd: testUtilsRoot,
       env: {
         ...baseEnv(),
         PORT: String(port),

@@ -2,8 +2,8 @@ import { defineConfig } from "vitest/config"
 
 export default defineConfig({
   test: {
-    include: ["test/cli/**/*.test.ts"],
-    globalSetup: ["./src/vitest.globalSetup.ts"],
+    include: ["test/smoke/**/*.test.ts"],
+    globalSetup: ["./test/smoke/vitest.globalSetup.ts"],
     testTimeout: 60_000,
     hookTimeout: 180_000,
     // Spawns real processes against one shared server: keep it deterministic

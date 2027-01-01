@@ -1,5 +1,5 @@
 /**
- * Minimal fetch-based client for the Dtapline HTTP API, used by the e2e tests to
+ * Minimal fetch-based client for the Dtapline HTTP API, used by the smoke tests to
  * arrange state (users, projects, API keys) and to observe results. It speaks plain
  * HTTP + JSON on purpose, so it stays valid whatever the server is built with.
  */
@@ -77,7 +77,7 @@ export const makeApiClient = (baseUrl: string, origin: string): ApiClient => {
   }
 
   return {
-    signUp: async (email, password = `e2e-${randomUUID()}`, name = "E2E User") => {
+    signUp: async (email, password = `smoke-${randomUUID()}`, name = "Smoke User") => {
       const response = await sendJson(baseUrl, "POST", "/api/auth/sign-up/email", {
         origin,
         body: { email, password, name }

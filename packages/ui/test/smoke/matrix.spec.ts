@@ -7,9 +7,9 @@ const requireEnv = (name: string) => {
 }
 
 test("sign up, set up a project, report a deployment and see it in the matrix", async ({ page, request }) => {
-  const apiUrl = requireEnv("E2E_API_URL")
-  const uiUrl = requireEnv("E2E_UI_URL")
-  const email = `ui-e2e-${Date.now()}@example.com`
+  const apiUrl = requireEnv("SMOKE_API_URL")
+  const uiUrl = requireEnv("SMOKE_UI_URL")
+  const email = `ui-smoke-${Date.now()}@example.com`
   const password = "testpass123"
 
   const consoleErrors: Array<string> = []
@@ -27,7 +27,7 @@ test("sign up, set up a project, report a deployment and see it in the matrix", 
 
   // 1. Sign up with email and password
   await page.goto(`${uiUrl}/signup`)
-  await page.getByLabel("Name", { exact: true }).fill("UI E2E User")
+  await page.getByLabel("Name", { exact: true }).fill("UI Smoke User")
   await page.getByLabel("Email").fill(email)
   await page.getByLabel("Password", { exact: true }).fill(password)
   await page.getByLabel("Confirm Password").fill(password)
@@ -36,9 +36,9 @@ test("sign up, set up a project, report a deployment and see it in the matrix", 
 
   // 2. Create a project
   await page.getByRole("button", { name: "Create your first project" }).click()
-  await page.getByRole("dialog").getByLabel("Name", { exact: true }).fill("E2E Project")
+  await page.getByRole("dialog").getByLabel("Name", { exact: true }).fill("Smoke Project")
   await page.getByRole("dialog").getByRole("button", { name: "Create", exact: true }).click()
-  await expect(page.getByRole("heading", { name: "E2E Project", level: 1 })).toBeVisible()
+  await expect(page.getByRole("heading", { name: "Smoke Project", level: 1 })).toBeVisible()
   const projectUrl = page.url()
 
   // 3. Add an environment (environments are global to the user)
@@ -59,7 +59,7 @@ test("sign up, set up a project, report a deployment and see it in the matrix", 
   // 5. Create an API key
   await page.getByRole("button", { name: "Settings", exact: true }).click()
   await page.getByRole("button", { name: "Create API Key" }).click()
-  await page.getByRole("dialog").getByLabel("Key Name").fill("e2e-ci")
+  await page.getByRole("dialog").getByLabel("Key Name").fill("smoke-ci")
   await page.getByRole("dialog").getByRole("button", { name: "Create API Key" }).click()
   const keyInput = page.getByRole("dialog").locator("input[readonly]")
   await expect(keyInput).toBeVisible()

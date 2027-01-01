@@ -13,6 +13,6 @@ export default defineWorkspace([
   // project({ name: "my-package|browser", environment: "happy-dom" }),
   // Add the default configuration for all packages.
   "packages/*",
-  // End-to-end tests spawn servers/browsers and only run via `pnpm test:e2e`
-  "!packages/e2e"
+  // No tests of its own (shared helpers for the cli and ui smoke tests)
+  "!packages/test-utils"
 ])

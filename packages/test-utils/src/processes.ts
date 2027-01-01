@@ -77,7 +77,7 @@ export const spawnManaged = (name: string, command: string, args: ReadonlyArray<
   let capturedStderr = ""
   const append = (current: string, chunk: Buffer) => (current + chunk.toString("utf8")).slice(-MAX_CAPTURED_OUTPUT)
   const echo = (chunk: Buffer) => {
-    if (process.env.DTAPLINE_E2E_VERBOSE) process.stderr.write(`[${name}] ${chunk.toString("utf8")}`)
+    if (process.env.DTAPLINE_SMOKE_VERBOSE) process.stderr.write(`[${name}] ${chunk.toString("utf8")}`)
   }
   child.stdout?.on("data", (chunk: Buffer) => {
     captured = append(captured, chunk)

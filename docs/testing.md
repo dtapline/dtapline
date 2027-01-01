@@ -31,22 +31,32 @@ describe("TodosRepository", () => {
 ## Configuration
 
 - Shared config: `vitest.shared.ts`
-- Package configs: `packages/*/vitest.config.ts`
+- Package configs: `packages/*/vitest.config.ts` (`packages/cli` and `packages/ui` exclude their `test/smoke` directories: those run through their own runner, see below)
 - Workspace config: `vitest.workspace.ts`
 
-## Smoke vs. e2e
+## Smoke tests
 
-Dtapline has two kinds of higher-level tests. What separates them is whether anything has to be **spawned**.
+"Smoke" is the one name for the higher-level tests that exercise the real product, in three flavours, one per package:
 
-|                | Smoke                                                         | E2E                                                                |
-| -------------- | ------------------------------------------------------------- | ------------------------------------------------------------------ |
-| Runs           | In-process inside the Vitest worker                           | Real processes: API server, UI dev server, CLI, Chromium           |
-| MongoDB        | In-memory replica set via `mongodb.setup.ts` (`inject("mongoUri")`) | In-memory replica set started by the e2e global setup        |
-| Location       | `packages/api/test/smoke/*.smoke.test.ts`                     | `packages/e2e` (`@dtapline/e2e`)                                   |
-| Command        | `pnpm test` (also in CI), or `pnpm test:smoke` for only these | `pnpm test:e2e` only (not part of `pnpm test`, not run in CI)      |
-| Prerequisites  | None beyond `pnpm install`                                    | Bun, Playwright's Chromium (see below)                             |
+|               | api                                                      | cli                                                        | ui                                                                  |
+| ------------- | -------------------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------- |
+| What          | Calls the real app (HTTP, Lambda handlers) in-process    | Spawns the real CLI against a spawned real API             | Playwright (Chromium) against the Vite UI and a spawned real API    |
+| Location      | `packages/api/test/smoke/*.smoke.test.ts`                | `packages/cli/test/smoke/*.test.ts`                        | `packages/ui/test/smoke/*.spec.ts`                                  |
+| Run alone     | `pnpm --filter @dtapline/api test:smoke`                 | `pnpm --filter @dtapline/cli test:smoke`                   | `pnpm --filter @dtapline/ui test:smoke`                             |
+| Part of `pnpm test` | Yes                                                | No                                                         | No                                                                  |
+| Prerequisites | None beyond `pnpm install`                               | Bun                                                        | Playwright's Chromium                                               |
+| CI job        | Test (`pnpm test`)                                       | Smoke                                                      | Smoke                                                               |
 
-### Smoke tests (`pnpm test:smoke`)
+`pnpm test:smoke` at the root runs all three, one after the other (api, cli, ui).
+
+What separates the flavours is whether anything has to be **spawned**. The api smoke tests run inside the Vitest worker
+with an in-memory MongoDB replica set (`mongodb.setup.ts`, `inject("mongoUri")`). The cli and ui smoke tests start real
+processes (an in-memory MongoDB replica set, the API server and, for the UI, the Vite dev server), so they are not part
+of `pnpm test` / `pnpm vitest run`: `packages/cli/vitest.config.ts` and `packages/ui/vitest.config.ts` exclude their
+`test/smoke` directories, and each has its own runner (`packages/cli/vitest.smoke.config.ts`,
+`packages/ui/playwright.config.ts`).
+
+### api smoke tests (`pnpm --filter @dtapline/api test:smoke`)
 
 Besides the REST smoke tests built on `_testApp.ts` (supertest, in-process HTTP):
 
@@ -61,7 +71,7 @@ Besides the REST smoke tests built on `_testApp.ts` (supertest, in-process HTTP)
 Both set their environment (unique database name, auth secret, ...) before importing the Lambda module, because
 `lambda.ts` reads `CORS_ORIGINS` at import time. Shared helpers live in `_lambdaTestKit.ts`.
 
-### E2E tests (`pnpm test:e2e`)
+### cli and ui smoke tests
 
 Prerequisites (one-time):
 
@@ -70,30 +80,31 @@ Prerequisites (one-time):
 bun --version
 
 # Playwright's Chromium (downloaded to ~/Library/Caches/ms-playwright, or the platform equivalent)
-pnpm --filter @dtapline/e2e exec playwright install chromium
+pnpm --filter @dtapline/ui exec playwright install chromium
 ```
 
-`pnpm test:e2e` runs both suites in `packages/e2e` one after the other:
+- **cli** (`pnpm --filter @dtapline/cli test:smoke`, Vitest, `packages/cli/test/smoke`). A global setup starts an
+  in-memory MongoDB replica set and spawns the real API (`packages/api/src/server.ts`, through `tsx`, like `pnpm dev`)
+  on a free port. The tests run the CLI (`pnpm --filter @dtapline/cli start -- ...`) against it: `--help`, `deploy`
+  (then checking the deployment through the API) and `deploy` with a bad API key.
+- **ui** (`pnpm --filter @dtapline/ui test:smoke`, Playwright, Chromium only, `packages/ui/test/smoke`). The global
+  setup starts MongoDB, the API and the UI's Vite dev server (`VITE_API_BASE_URL` points at that API), then one flow
+  signs up, creates a project, an environment, a service and an API key, posts a deployment to the webhook and checks it
+  appears in the matrix, failing on any console error. The UI's realtime WebSocket (served by a separate API Gateway
+  Lambda in production, not by `server.ts`) is answered inside the browser with `page.routeWebSocket`.
 
-- `test:cli` – Vitest (`packages/e2e/test/cli`). A global setup starts an in-memory MongoDB replica set and spawns the
-  real API (`packages/api/src/server.ts`, through `tsx`, like `pnpm dev`) on a free port. The tests run the CLI
-  (`pnpm --filter @dtapline/cli start -- ...`) against it: `--help`, `deploy` (then checking the deployment through the
-  API) and `deploy` with a bad API key.
-- `test:ui` – Playwright, Chromium only (`packages/e2e/test/ui`). The global setup starts MongoDB, the API and the UI's
-  Vite dev server (`VITE_API_BASE_URL` points at that API), then one flow signs up, creates a project, an environment, a
-  service and an API key, posts a deployment to the webhook and checks it appears in the matrix, failing on any console
-  error. The UI's realtime WebSocket (served by a separate API Gateway Lambda in production, not by `server.ts`) is
-  answered inside the browser with `page.routeWebSocket`.
+The stack both suites start (MongoDB, API, Vite, process management, a small API client) lives in the private
+`@dtapline/test-utils` package (`packages/test-utils`, imported as `@dtapline/test-utils/stack`, `/processes` and
+`/apiClient`). It has no tests of its own and is excluded from the Vitest workspace.
 
 Everything is torn down at the end: each spawned server is its own process group and the whole group is killed,
 also when the runner is interrupted (Ctrl-C / SIGINT, SIGTERM, SIGHUP) or exits abnormally; only a runner killed with
 SIGKILL can leave servers behind.
 The harness starts `server.ts` on a free port by passing it a valid `PORT` environment variable (an integer between 1 and 65535).
 
-Useful switches: `DTAPLINE_E2E_VERBOSE=1` echoes the output of the spawned servers; `pnpm --filter @dtapline/e2e test:cli`
-and `pnpm --filter @dtapline/e2e test:ui` run one half. `packages/e2e` is excluded from the root Vitest workspace
-(`vitest.workspace.ts`), so `pnpm test` / `pnpm vitest run` never start it. Playwright output (`test-results/`,
-`playwright-report/`) is git-ignored.
+Useful switches: `DTAPLINE_SMOKE_VERBOSE=1` echoes the output of the spawned servers. Playwright output
+(`packages/ui/test-results/`, `playwright-report/`) is git-ignored; in CI the Smoke job uploads it as the
+`playwright-smoke-report` artifact when it fails.
 
-E2E assertions deliberately stick to observable behaviour (HTTP status and JSON, CLI exit code and output, UI text)
+Smoke assertions deliberately stick to observable behaviour (HTTP status and JSON, CLI exit code and output, UI text)
 so that they keep describing the product across internal refactors.

@@ -1,4 +1,4 @@
-import { reservePort, startApi, startMongo, startUi } from "./stack.js"
+import { reservePort, startApi, startMongo, startUi } from "@dtapline/test-utils/stack"
 
 /**
  * Starts MongoDB (in-memory replica set), the real API server and the UI's Vite dev server
@@ -23,8 +23,8 @@ export default async function globalSetup() {
     const ui = await startUi({ port: uiPort, apiUrl: api.url })
     stops.push(ui.stop)
 
-    process.env.E2E_API_URL = api.url
-    process.env.E2E_UI_URL = ui.url
+    process.env.SMOKE_API_URL = api.url
+    process.env.SMOKE_UI_URL = ui.url
   } catch (error) {
     await stopAll()
     throw error

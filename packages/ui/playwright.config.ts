@@ -1,12 +1,12 @@
 import { defineConfig, devices } from "@playwright/test"
 
 export default defineConfig({
-  testDir: "./test/ui",
+  testDir: "./test/smoke",
   testMatch: "**/*.spec.ts",
-  // Starts MongoDB + the real API + the UI dev server, and exports E2E_API_URL / E2E_UI_URL
-  globalSetup: "./src/playwright.globalSetup.ts",
+  // Starts MongoDB + the real API + the UI dev server, and exports SMOKE_API_URL / SMOKE_UI_URL
+  globalSetup: "./test/smoke/playwright.globalSetup.ts",
   outputDir: "./test-results",
-  reporter: [["list"]],
+  reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : [["list"]],
   fullyParallel: false,
   workers: 1,
   retries: 0,

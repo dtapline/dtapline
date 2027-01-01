@@ -19,7 +19,7 @@ scratchpad/*
 gitleaks-report.json
 .husky/_
 
-# Playwright (packages/e2e)
+# Playwright (packages/ui)
 test-results/
 playwright-report/
 blob-report/

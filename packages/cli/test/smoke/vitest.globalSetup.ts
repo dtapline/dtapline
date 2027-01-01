@@ -1,13 +1,13 @@
+import type { RunningApi, RunningMongo } from "@dtapline/test-utils/stack"
+import { startApi, startMongo } from "@dtapline/test-utils/stack"
 import type { GlobalSetupContext } from "vitest/node"
-import type { RunningApi, RunningMongo } from "./stack.js"
-import { startApi, startMongo } from "./stack.js"
 
 let mongo: RunningMongo | undefined
 let api: RunningApi | undefined
 
 /**
- * Starts an in-memory MongoDB replica set and the real API server for the CLI e2e tests,
- * and provides the API URL to tests via inject("e2eApiUrl").
+ * Starts an in-memory MongoDB replica set and the real API server for the CLI smoke tests,
+ * and provides the API URL to tests via inject("smokeApiUrl").
  */
 export async function setup({ provide }: GlobalSetupContext) {
   mongo = await startMongo()
@@ -18,7 +18,7 @@ export async function setup({ provide }: GlobalSetupContext) {
     mongo = undefined
     throw error
   }
-  provide("e2eApiUrl", api.url)
+  provide("smokeApiUrl", api.url)
 }
 
 export async function teardown() {

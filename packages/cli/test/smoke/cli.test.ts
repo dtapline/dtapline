@@ -1,10 +1,10 @@
+import { makeApiClient } from "@dtapline/test-utils/apiClient"
+import { runToCompletion } from "@dtapline/test-utils/processes"
+import { DEFAULT_ORIGIN, repoRoot } from "@dtapline/test-utils/stack"
 import * as fs from "node:fs/promises"
 import * as os from "node:os"
 import * as path from "node:path"
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest"
-import { makeApiClient } from "../../src/apiClient.js"
-import { runToCompletion } from "../../src/processes.js"
-import { DEFAULT_ORIGIN, repoRoot } from "../../src/stack.js"
 
 // The CLI keeps its session under ~/.config/dtapline: point it at a throwaway home so the tests
 // can never read or write the developer's real one. Corepack (which provides `pnpm`) caches its
@@ -13,7 +13,7 @@ const corepackHome = process.env.COREPACK_HOME ?? path.join(os.homedir(), ".cach
 let homeDir: string
 
 beforeAll(async () => {
-  homeDir = await fs.mkdtemp(path.join(os.tmpdir(), "dtapline-e2e-home-"))
+  homeDir = await fs.mkdtemp(path.join(os.tmpdir(), "dtapline-smoke-home-"))
 })
 
 afterAll(async () => {
@@ -41,11 +41,11 @@ describe("dtapline CLI against a real API server", () => {
   })
 
   it("deploy reports a deployment that is then visible through the API", async () => {
-    const apiUrl = inject("e2eApiUrl")
+    const apiUrl = inject("smokeApiUrl")
     const api = makeApiClient(apiUrl, DEFAULT_ORIGIN)
-    await api.signUp(`cli-e2e-${Date.now()}@example.com`)
-    const project = await api.createProject("CLI E2E Project")
-    const apiKey = await api.createApiKey(project.id, "cli-e2e")
+    await api.signUp(`cli-smoke-${Date.now()}@example.com`)
+    const project = await api.createProject("CLI Smoke Project")
+    const apiKey = await api.createApiKey(project.id, "cli-smoke")
     const commitSha = "0123456789abcdef0123456789abcdef01234567"
 
     const result = await runCli([
@@ -73,7 +73,7 @@ describe("dtapline CLI against a real API server", () => {
   })
 
   it("deploy with a bad API key exits non-zero with a readable error", async () => {
-    const apiUrl = inject("e2eApiUrl")
+    const apiUrl = inject("smokeApiUrl")
 
     const result = await runCli([
       "deploy",
