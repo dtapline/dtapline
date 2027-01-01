@@ -1,0 +1,11 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "include": ["src"],
+  "compilerOptions": {
+    "types": ["node", "../../vitest.d.ts"],
+    "tsBuildInfoFile": ".tsbuildinfo/test-utils.tsbuildinfo",
+    "rootDir": "src",
+    "outDir": "build",
+    "emitDeclarationOnly": true
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "include": ["test/smoke", "vitest.smoke.config.ts", "vitest.globalSetup.ts"],
+  "references": [
+    { "path": "../test-utils" }
+  ],
+  "compilerOptions": {
+    "types": ["node", "../../vitest.d.ts"],
+    "tsBuildInfoFile": ".tsbuildinfo/smoke.tsbuildinfo",
+    "rootDir": ".",
+    "noEmit": true
+  }
+}

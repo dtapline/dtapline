@@ -1,0 +1,20 @@
+{
+  "name": "@dtapline/test-utils",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "description": "Shared helpers for the cli and ui smoke tests: MongoDB, the real API, the UI dev server and process management",
+  "exports": {
+    "./stack": "./src/stack.ts",
+    "./processes": "./src/processes.ts",
+    "./apiClient": "./src/apiClient.ts"
+  },
+  "scripts": {
+    "check": "tsc -b tsconfig.json"
+  },
+  "devDependencies": {
+    "@types/node": "^22.8.5",
+    "vitest-mongodb": "^1.0.3"
+  }
+}

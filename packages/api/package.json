@@ -16,6 +16,7 @@
     "build": "tsup",
     "check": "tsc -b tsconfig.json",
     "test": "vitest",
+    "test:smoke": "vitest run test/smoke",
     "coverage": "vitest --coverage"
   },
   "dependencies": {

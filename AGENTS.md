@@ -26,6 +26,7 @@ cd packages/cli && node bin/dtapline.js --help
 pnpm build         # Build all packages
 pnpm check         # Type check
 pnpm test          # Run all tests
+pnpm test:smoke    # Smoke tests of api, cli and ui (see docs/testing.md)
 pnpm dedupe        # Deduplicate dependencies (run after adding/updating deps)
 ```
 

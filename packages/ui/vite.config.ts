@@ -4,9 +4,10 @@ import react from "@vitejs/plugin-react"
 import path from "path"
 import { defineConfig } from "vite"
 import { VitePWA } from "vite-plugin-pwa"
+import { configDefaults, defineConfig as defineVitestConfig, mergeConfig } from "vitest/config"
 
 // https://vite.dev/config/
-export default defineConfig({
+const viteConfig = defineConfig({
   plugins: [
     TanStackRouterVite({ target: "react", autoCodeSplitting: true }),
     react(),
@@ -67,3 +68,14 @@ export default defineConfig({
     }
   }
 })
+
+// Vitest 2 ships Vite 5 types while the UI uses Vite 6, so the `test` block is merged rather than put in defineConfig
+export default mergeConfig(
+  viteConfig,
+  defineVitestConfig({
+    test: {
+      // Playwright specs: run through `pnpm test:smoke` (playwright.config.ts), not Vitest
+      exclude: [...configDefaults.exclude, "test/smoke/**"]
+    }
+  })
+)

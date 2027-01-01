@@ -56,7 +56,7 @@ You should see: `✅ MongoDB is accessible!`
 pnpm dev
 ```
 
-The server will start on http://localhost:3000
+The server will start on http://localhost:3000 (set `PORT` to an integer between 1 and 65535 to listen on another port)
 
 ## Environment Variables
 
@@ -71,6 +71,7 @@ See `.env.example` for all available configuration options:
 
 ### Optional
 
+- `PORT` - Port the server listens on (default: `3000` when unset; an empty or invalid value is an error). If you change it, update `AUTH_URL` and `CORS_ORIGINS` to match
 - `GITHUB_CLIENT_ID` - GitHub OAuth client ID (optional, enables GitHub login)
 - `GITHUB_CLIENT_SECRET` - GitHub OAuth client secret (optional)
 
