@@ -1,5 +1,6 @@
 import { DtaplineApi } from "@dtapline/domain/Api"
 import { InvalidApiKey, UnauthorizedApiKey } from "@dtapline/domain/Errors"
+import { OwnerId } from "@dtapline/domain/Middlewares"
 import { HttpApiBuilder } from "@effect/platform"
 import { Effect } from "effect"
 import { ApiKeysRepository } from "../Repositories/ApiKeysRepository.js"
@@ -53,10 +54,8 @@ export const DeploymentsWebhookGroupLive = HttpApiBuilder.group(
 
           // 5. Process the deployment webhook
           // The project is looked up as a project of the key's user, so a key only works for a project its user owns
-          const deployment = yield* deploymentService.processWebhook(
-            String(apiKey.userId),
-            String(apiKey.projectId),
-            payload
+          const deployment = yield* deploymentService.processWebhook(String(apiKey.projectId), payload).pipe(
+            Effect.provideService(OwnerId, apiKey.userId)
           )
 
           // 6. Broadcast deployment update to the connected WebSocket clients of the project owner

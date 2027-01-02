@@ -4,7 +4,7 @@ import { ApiKeyResponse, CreateApiKeyInput } from "./ApiKey.js"
 import { CreateDeploymentInput, Deployment, DeploymentFilters, DeploymentId } from "./Deployment.js"
 import { CreateEnvironmentInput, Environment, EnvironmentId, UpdateEnvironmentInput } from "./Environment.js"
 import * as Errors from "./Errors.js"
-import { Authentication, DemoUserMiddleware } from "./Middlewares.js"
+import { Authentication, DemoUserMiddleware, OwnerScope } from "./Middlewares.js"
 import { CreateProjectInput, Project, ProjectId, UpdateProjectInput } from "./Project.js"
 import { CreateServiceInput, Service, ServiceId, UpdateServiceInput } from "./Service.js"
 import { User } from "./User.js"
@@ -219,6 +219,8 @@ export class ProjectsGroup extends HttpApiGroup.make("projects")
       .addError(Errors.EnvironmentNotFound, { status: 404 })
       .addError(Errors.DatabaseError, { status: 500 })
   )
+  // The middleware declared last runs first: the owner is derived from the authenticated user
+  .middleware(OwnerScope)
   .middleware(Authentication)
 {}
 
@@ -307,6 +309,7 @@ export class EnvironmentsGroup extends HttpApiGroup.make("environments")
       .addError(Errors.EnvironmentHasDeployments, { status: 409 })
       .addError(Errors.DatabaseError, { status: 500 })
   )
+  .middleware(OwnerScope)
   .middleware(Authentication)
 {}
 
@@ -390,6 +393,7 @@ export class ServicesGroup extends HttpApiGroup.make("services")
       .addError(Errors.ServiceHasDeployments, { status: 409 })
       .addError(Errors.DatabaseError, { status: 500 })
   )
+  .middleware(OwnerScope)
   .middleware(Authentication)
 {}
 
@@ -434,6 +438,7 @@ export class ApiKeysGroup extends HttpApiGroup.make("apiKeys")
       .addError(Errors.ApiKeyNotFound, { status: 404 })
       .addError(Errors.DatabaseError, { status: 500 })
   )
+  .middleware(OwnerScope)
   .middleware(Authentication)
 {}
 
@@ -471,6 +476,7 @@ export class VersionPatternsGroup extends HttpApiGroup.make("versionPatterns")
       .addError(Errors.ValidationError, { status: 400 })
       .addError(Errors.DatabaseError, { status: 500 })
   )
+  .middleware(OwnerScope)
   .middleware(Authentication)
 {}
 

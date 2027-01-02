@@ -6,6 +6,7 @@ import { BetterAuthInstance, BetterAuthLive } from "../src/Auth.js"
 import { ServerConfigService } from "../src/Config.js"
 import { MongoClientTag, MongoDatabase } from "../src/MongoDB.js"
 import { ProjectsRepository, ProjectsRepositoryLive } from "../src/Repositories/ProjectsRepository.js"
+import { asOwner } from "./_owner.js"
 
 /**
  * Integration tests for project limit enforcement
@@ -97,12 +98,12 @@ describe("Project Limits", () => {
       const userId = yield* Effect.provide(createUser(`free-${Date.now()}@example.com`, "freeUser"), testLayer)
 
       // Create 1 project - should succeed
-      const project1 = yield* projectsRepo.create(userId, { name: "Project 1", description: undefined })
+      const project1 = yield* projectsRepo.create({ name: "Project 1", description: undefined }).pipe(asOwner(userId))
 
       expect(project1.name).toBe("Project 1")
 
       // Verify the project exists
-      const projects = yield* projectsRepo.findByUserId(userId)
+      const projects = yield* projectsRepo.list().pipe(asOwner(userId))
       expect(projects).toHaveLength(1)
     }))
 
@@ -115,14 +116,14 @@ describe("Project Limits", () => {
       const userId = yield* Effect.provide(createUser(`free-limit-${Date.now()}@example.com`, "freeUser"), testLayer)
 
       // Create 1 project
-      yield* projectsRepo.create(userId, { name: "Project 1", description: undefined })
+      yield* projectsRepo.create({ name: "Project 1", description: undefined }).pipe(asOwner(userId))
 
       // Note: This test verifies repository behavior only.
       // The actual limit enforcement happens in the API layer (ProjectsGroup)
       // which checks the count before calling repository.create()
 
       // Here we verify that the repository correctly stores and retrieves projects
-      const projects = yield* projectsRepo.findByUserId(userId)
+      const projects = yield* projectsRepo.list().pipe(asOwner(userId))
       expect(projects).toHaveLength(1)
 
       // The API endpoint will prevent the 2nd project from being created
@@ -139,11 +140,11 @@ describe("Project Limits", () => {
 
       // Create 5 projects - all should succeed
       for (let i = 1; i <= 5; i++) {
-        yield* projectsRepo.create(userId, { name: `Project ${i}`, description: undefined })
+        yield* projectsRepo.create({ name: `Project ${i}`, description: undefined }).pipe(asOwner(userId))
       }
 
       // Verify all 5 projects exist
-      const projects = yield* projectsRepo.findByUserId(userId)
+      const projects = yield* projectsRepo.list().pipe(asOwner(userId))
       expect(projects).toHaveLength(5)
     }))
 
@@ -157,11 +158,11 @@ describe("Project Limits", () => {
 
       // Create 5 projects - all should succeed
       for (let i = 1; i <= 5; i++) {
-        yield* projectsRepo.create(userId, { name: `Admin Project ${i}`, description: undefined })
+        yield* projectsRepo.create({ name: `Admin Project ${i}`, description: undefined }).pipe(asOwner(userId))
       }
 
       // Verify all 5 projects exist
-      const projects = yield* projectsRepo.findByUserId(userId)
+      const projects = yield* projectsRepo.list().pipe(asOwner(userId))
       expect(projects).toHaveLength(5)
     }))
 
@@ -178,11 +179,11 @@ describe("Project Limits", () => {
 
       // Create 5 projects - all should succeed
       for (let i = 1; i <= 5; i++) {
-        yield* projectsRepo.create(userId, { name: `SelfHosted Project ${i}`, description: undefined })
+        yield* projectsRepo.create({ name: `SelfHosted Project ${i}`, description: undefined }).pipe(asOwner(userId))
       }
 
       // Verify all 5 projects exist
-      const projects = yield* projectsRepo.findByUserId(userId)
+      const projects = yield* projectsRepo.list().pipe(asOwner(userId))
       expect(projects).toHaveLength(5)
     }))
 })

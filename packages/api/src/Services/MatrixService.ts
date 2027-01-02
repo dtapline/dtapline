@@ -1,6 +1,7 @@
 import type { Deployment } from "@dtapline/domain/Deployment"
 import type { Environment } from "@dtapline/domain/Environment"
 import type { DatabaseError } from "@dtapline/domain/Errors"
+import type { OwnerId } from "@dtapline/domain/Middlewares"
 import type { Project } from "@dtapline/domain/Project"
 import type { Service } from "@dtapline/domain/Service"
 import { Context, Effect, Layer } from "effect"
@@ -45,11 +46,11 @@ export class MatrixService extends Context.Tag("MatrixService")<
      * Get the deployment matrix for a project
      * Returns a 2D grid of current deployment state
      *
-     * Takes the project itself: callers get it from `ProjectAccess.requireOwned`
+     * Takes the project itself: callers get it from `ProjectsRepository.findById`
      */
     readonly getMatrix: (
       project: Project
-    ) => Effect.Effect<DeploymentMatrix, DatabaseError>
+    ) => Effect.Effect<DeploymentMatrix, DatabaseError, OwnerId>
 
     /**
      * Get the current deployment state as a flat list
@@ -77,7 +78,7 @@ export const MatrixServiceLive = Layer.effect(
           const projectId = project.id
 
           // 1. Get all user's global environments (excluding archived)
-          const allEnvironments = yield* environmentsRepo.findByUserId(project.userId, false)
+          const allEnvironments = yield* environmentsRepo.list(false)
 
           // 2. Filter environments based on project's selectedEnvironmentIds
           const environments = project.selectedEnvironmentIds

@@ -11,7 +11,6 @@ import { ServicesRepository } from "../Repositories/ServicesRepository.js"
 import { ComparisonService } from "../Services/ComparisonService.js"
 import { DeploymentService } from "../Services/DeploymentService.js"
 import { MatrixService } from "../Services/MatrixService.js"
-import { ProjectAccess } from "../Services/ProjectAccess.js"
 
 /**
  * Projects API Group implementation
@@ -22,7 +21,6 @@ export const ProjectsGroupLive = HttpApiBuilder.group(
   "projects",
   (handlers) =>
     Effect.gen(function*() {
-      const projectAccess = yield* ProjectAccess
       const projectsRepo = yield* ProjectsRepository
       const environmentsRepo = yield* EnvironmentsRepository
       const servicesRepo = yield* ServicesRepository
@@ -35,8 +33,7 @@ export const ProjectsGroupLive = HttpApiBuilder.group(
         // GET /api/v1/projects
         .handle("listProjects", () =>
           Effect.gen(function*() {
-            const user = yield* CurrentUser
-            const projects = yield* projectsRepo.findByUserId(user.id)
+            const projects = yield* projectsRepo.list()
             return { projects }
           }))
         // POST /api/v1/projects
@@ -47,7 +44,7 @@ export const ProjectsGroupLive = HttpApiBuilder.group(
             // Check project limit for the user's role
             const limit = RoleLimits[user.role].maxProjects
             if (limit !== Infinity) {
-              const existingProjects = yield* projectsRepo.findByUserId(user.id)
+              const existingProjects = yield* projectsRepo.list()
               if (existingProjects.length >= limit) {
                 return yield* Effect.fail(
                   new PlanLimitExceeded({
@@ -61,35 +58,29 @@ export const ProjectsGroupLive = HttpApiBuilder.group(
               }
             }
 
-            const project = yield* projectsRepo.create(user.id, payload)
+            const project = yield* projectsRepo.create(payload)
             return { project }
           }))
         // GET /api/v1/projects/:projectId
         .handle("getProject", ({ path: { projectId } }) =>
           Effect.gen(function*() {
-            const user = yield* CurrentUser
-            return yield* projectAccess.requireOwned(user.id, projectId)
+            return yield* projectsRepo.findById(projectId)
           }))
         // PUT /api/v1/projects/:projectId
         .handle("updateProject", ({ path: { projectId }, payload }) =>
           Effect.gen(function*() {
-            const user = yield* CurrentUser
-            yield* projectAccess.requireOwned(user.id, projectId)
-            const project = yield* projectsRepo.update(user.id, projectId, payload)
+            const project = yield* projectsRepo.update(projectId, payload)
             return { project }
           }))
         // DELETE /api/v1/projects/:projectId
         .handle("deleteProject", ({ path: { projectId } }) =>
           Effect.gen(function*() {
-            const user = yield* CurrentUser
-            yield* projectAccess.requireOwned(user.id, projectId)
-            yield* projectsRepo.delete(user.id, projectId)
+            yield* projectsRepo.delete(projectId)
           }))
         // GET /api/v1/projects/:projectId/matrix
         .handle("getMatrix", ({ path: { projectId } }) =>
           Effect.gen(function*() {
-            const user = yield* CurrentUser
-            const project = yield* projectAccess.requireOwned(user.id, projectId)
+            const project = yield* projectsRepo.findById(projectId)
             const matrix = yield* matrixService.getMatrix(project)
 
             // Transform the matrix into the API response format
@@ -116,12 +107,11 @@ export const ProjectsGroupLive = HttpApiBuilder.group(
         // GET /api/v1/projects/:projectId/deployments
         .handle("getDeployments", ({ path: { projectId }, urlParams }) =>
           Effect.gen(function*() {
-            const user = yield* CurrentUser
-            const project = yield* projectAccess.requireOwned(user.id, projectId)
+            yield* projectsRepo.findById(projectId)
 
             // Filters on an environment or service must refer to one of this project
             if (urlParams.environmentId) {
-              yield* environmentsRepo.findById(project.userId, urlParams.environmentId)
+              yield* environmentsRepo.findById(urlParams.environmentId)
             }
             if (urlParams.serviceId) {
               yield* servicesRepo.findById(projectId, urlParams.serviceId)
@@ -135,7 +125,7 @@ export const ProjectsGroupLive = HttpApiBuilder.group(
             const enrichedDeployments = yield* Effect.all(
               deployments.map((deployment) =>
                 Effect.gen(function*() {
-                  const environment = yield* environmentsRepo.findById(project.userId, String(deployment.environmentId))
+                  const environment = yield* environmentsRepo.findById(String(deployment.environmentId))
                   const service = yield* servicesRepo.findById(projectId, String(deployment.serviceId))
                   return {
                     ...deployment,
@@ -156,8 +146,7 @@ export const ProjectsGroupLive = HttpApiBuilder.group(
         // GET /api/v1/projects/:projectId/deployments/:deploymentId
         .handle("getDeployment", ({ path: { deploymentId, projectId } }) =>
           Effect.gen(function*() {
-            const user = yield* CurrentUser
-            const project = yield* projectAccess.requireOwned(user.id, projectId)
+            const project = yield* projectsRepo.findById(projectId)
 
             // Find deployment by ID within this project
             const deployment = yield* deploymentsRepo.findById(projectId, String(deploymentId))
@@ -176,8 +165,7 @@ export const ProjectsGroupLive = HttpApiBuilder.group(
         // GET /api/v1/projects/:projectId/compare
         .handle("compareEnvironments", ({ path: { projectId }, urlParams: { env1, env2 } }) =>
           Effect.gen(function*() {
-            const user = yield* CurrentUser
-            const project = yield* projectAccess.requireOwned(user.id, projectId)
+            const project = yield* projectsRepo.findById(projectId)
             const comparison = yield* comparisonService.compareEnvironments(project, env1, env2)
 
             // Transform the comparison result to match the API schema

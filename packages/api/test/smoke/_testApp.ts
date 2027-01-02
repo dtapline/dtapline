@@ -24,9 +24,9 @@ import { BroadcastServiceNoop } from "../../src/Services/BroadcastService.js"
 import { ComparisonServiceLive } from "../../src/Services/ComparisonService.js"
 import { DeploymentServiceLive } from "../../src/Services/DeploymentService.js"
 import { MatrixServiceLive } from "../../src/Services/MatrixService.js"
-import { ProjectAccessLive } from "../../src/Services/ProjectAccess.js"
 import { AuthenticationMiddlewareLive } from "../../src/Utils/AuthenticationMiddleware.js"
 import { DemoUserMiddlewareLive } from "../../src/Utils/DemoUserMiddleware.js"
+import { OwnerScopeMiddlewareLive } from "../../src/Utils/OwnerScopeMiddleware.js"
 
 /** A supertest agent with a cookie jar for session-based auth. */
 export type TestApp = InstanceType<typeof supertest.agent>
@@ -92,8 +92,7 @@ export const setupTestServer = (options: TestServerOptions = {}) =>
     const servicesLayer = Layer.mergeAll(
       DeploymentServiceLive,
       MatrixServiceLive,
-      ComparisonServiceLive,
-      ProjectAccessLive
+      ComparisonServiceLive
     ).pipe(Layer.provide(repositoriesLayer))
 
     const betterAuthLayer = BetterAuthLive.pipe(
@@ -117,6 +116,7 @@ export const setupTestServer = (options: TestServerOptions = {}) =>
     const appLayer = DtaplineApiLive.pipe(
       Layer.provide(options.broadcast ?? BroadcastServiceNoop),
       Layer.provide(authenticationMiddlewareLayer),
+      Layer.provide(OwnerScopeMiddlewareLive),
       Layer.provide(demoUserMiddlewareLayer),
       Layer.provide(authServiceLayer),
       Layer.provide(betterAuthLayer),

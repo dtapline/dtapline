@@ -8,6 +8,7 @@ import { DeploymentsRepository, DeploymentsRepositoryLive } from "../src/Reposit
 import { EnvironmentsRepository, EnvironmentsRepositoryLive } from "../src/Repositories/EnvironmentsRepository.js"
 import { ProjectsRepository, ProjectsRepositoryLive } from "../src/Repositories/ProjectsRepository.js"
 import { ServicesRepository, ServicesRepositoryLive } from "../src/Repositories/ServicesRepository.js"
+import { asOwner } from "./_owner.js"
 
 /**
  * Repository-level ownership: by-identifier operations are scoped to the owning user
@@ -54,19 +55,19 @@ describe("Repository ownership", () => {
   it.scoped("projects: update, delete and find by another user's id fail with ProjectNotFound", () =>
     Effect.gen(function*() {
       const { db, projects, services } = yield* setup
-      const project = yield* projects.create(owner, { name: "Owned" })
+      const project = yield* projects.create({ name: "Owned" }).pipe(asOwner(owner))
       const service = yield* services.create(project.id, { slug: "api", name: "API" })
 
-      const found = yield* Effect.either(projects.findById(other, project.id))
-      const updated = yield* Effect.either(projects.update(other, project.id, { name: "Taken over" }))
-      const deleted = yield* Effect.either(projects.delete(other, project.id))
+      const found = yield* Effect.either(projects.findById(project.id).pipe(asOwner(other)))
+      const updated = yield* Effect.either(projects.update(project.id, { name: "Taken over" }).pipe(asOwner(other)))
+      const deleted = yield* Effect.either(projects.delete(project.id).pipe(asOwner(other)))
 
       for (const result of [found, updated, deleted]) {
         expect(result._tag).toBe("Left")
         if (result._tag === "Left") expect(result.left._tag).toBe("ProjectNotFound")
       }
 
-      const stillThere = yield* projects.findById(owner, project.id)
+      const stillThere = yield* projects.findById(project.id).pipe(asOwner(owner))
       expect(stillThere.name).toBe("Owned")
       expect(stillThere.updatedAt).toEqual(project.updatedAt)
       expect(yield* Effect.promise(() => db.collection("services").countDocuments({ projectId: project.id }))).toBe(1)
@@ -76,36 +77,36 @@ describe("Repository ownership", () => {
   it.scoped("projects: the owner can still update and delete", () =>
     Effect.gen(function*() {
       const { projects } = yield* setup
-      const project = yield* projects.create(owner, { name: "Owned" })
+      const project = yield* projects.create({ name: "Owned" }).pipe(asOwner(owner))
 
-      const updated = yield* projects.update(owner, project.id, { name: "Renamed" })
+      const updated = yield* projects.update(project.id, { name: "Renamed" }).pipe(asOwner(owner))
       expect(updated.name).toBe("Renamed")
 
-      yield* projects.delete(owner, project.id)
-      const found = yield* Effect.either(projects.findById(owner, project.id))
+      yield* projects.delete(project.id).pipe(asOwner(owner))
+      const found = yield* Effect.either(projects.findById(project.id).pipe(asOwner(owner)))
       expect(found._tag).toBe("Left")
     }))
 
   it.scoped("environments: update, archive, reorder, delete and find by another user's id fail with EnvironmentNotFound", () =>
     Effect.gen(function*() {
       const { environments } = yield* setup
-      const first = yield* environments.create(owner, { slug: "dev", name: "Development" })
-      const second = yield* environments.create(owner, { slug: "prod", name: "Production" })
+      const first = yield* environments.create({ slug: "dev", name: "Development" }).pipe(asOwner(owner))
+      const second = yield* environments.create({ slug: "prod", name: "Production" }).pipe(asOwner(owner))
 
       const results = yield* Effect.all([
-        Effect.either(environments.findById(other, first.id)),
-        Effect.either(environments.update(other, first.id, { name: "Taken over" })),
-        Effect.either(environments.archive(other, first.id)),
-        Effect.either(environments.reorder(other, first.id, 1)),
-        Effect.either(environments.hardDelete(other, first.id))
-      ])
+        Effect.either(environments.findById(first.id)),
+        Effect.either(environments.update(first.id, { name: "Taken over" })),
+        Effect.either(environments.archive(first.id)),
+        Effect.either(environments.reorder(first.id, 1)),
+        Effect.either(environments.hardDelete(first.id))
+      ]).pipe(asOwner(other))
 
       for (const result of results) {
         expect(result._tag).toBe("Left")
         if (result._tag === "Left") expect(result.left._tag).toBe("EnvironmentNotFound")
       }
 
-      const after = yield* environments.findByUserId(owner, true)
+      const after = yield* environments.list(true).pipe(asOwner(owner))
       expect(after.map((e) => [e.slug, e.name, e.order, e.archived])).toEqual([
         ["dev", "Development", 0, false],
         ["prod", "Production", 1, false]
@@ -116,16 +117,16 @@ describe("Repository ownership", () => {
   it.scoped("environments: reordering only moves the environments of the owner", () =>
     Effect.gen(function*() {
       const { environments } = yield* setup
-      const ownerFirst = yield* environments.create(owner, { slug: "dev", name: "Development" })
-      yield* environments.create(owner, { slug: "prod", name: "Production" })
-      const otherFirst = yield* environments.create(other, { slug: "dev", name: "Development" })
-      yield* environments.create(other, { slug: "prod", name: "Production" })
+      const ownerFirst = yield* environments.create({ slug: "dev", name: "Development" }).pipe(asOwner(owner))
+      yield* environments.create({ slug: "prod", name: "Production" }).pipe(asOwner(owner))
+      const otherFirst = yield* environments.create({ slug: "dev", name: "Development" }).pipe(asOwner(other))
+      yield* environments.create({ slug: "prod", name: "Production" }).pipe(asOwner(other))
 
-      yield* environments.reorder(owner, ownerFirst.id, 1)
+      yield* environments.reorder(ownerFirst.id, 1).pipe(asOwner(owner))
 
-      const ownerAfter = yield* environments.findByUserId(owner, true)
+      const ownerAfter = yield* environments.list(true).pipe(asOwner(owner))
       expect(ownerAfter.map((e) => [e.slug, e.order])).toEqual([["prod", 0], ["dev", 1]])
-      const otherAfter = yield* environments.findByUserId(other, true)
+      const otherAfter = yield* environments.list(true).pipe(asOwner(other))
       expect(otherAfter.map((e) => [e.slug, e.order])).toEqual([["dev", 0], ["prod", 1]])
       expect(otherAfter[0]!.id).toBe(otherFirst.id)
     }))
@@ -133,8 +134,8 @@ describe("Repository ownership", () => {
   it.scoped("services: update, archive, delete and find through another project fail with ServiceNotFound", () =>
     Effect.gen(function*() {
       const { deployments, projects, services } = yield* setup
-      const project = yield* projects.create(owner, { name: "Owned" })
-      const otherProject = yield* projects.create(other, { name: "Other" })
+      const project = yield* projects.create({ name: "Owned" }).pipe(asOwner(owner))
+      const otherProject = yield* projects.create({ name: "Other" }).pipe(asOwner(other))
       const service = yield* services.create(project.id, { slug: "api", name: "API" })
       yield* deployments.create(project.id, "env-1", service.id, "1.0.0", { commitSha: "abc123" } as any)
 
@@ -159,9 +160,9 @@ describe("Repository ownership", () => {
   it.scoped("services: creating through another user's project is refused", () =>
     Effect.gen(function*() {
       const { db, projects, services } = yield* setup
-      const project = yield* projects.create(owner, { name: "Owned" })
+      const project = yield* projects.create({ name: "Owned" }).pipe(asOwner(owner))
 
-      const result = yield* Effect.either(services.getOrCreate(other, project.id, "extra"))
+      const result = yield* Effect.either(services.getOrCreate(project.id, "extra").pipe(asOwner(other)))
 
       expect(result._tag).toBe("Left")
       if (result._tag === "Left") expect(result.left._tag).toBe("ProjectNotFound")
@@ -171,8 +172,8 @@ describe("Repository ownership", () => {
   it.scoped("API keys: revoke and find through another project fail with ApiKeyNotFound", () =>
     Effect.gen(function*() {
       const { apiKeys, projects } = yield* setup
-      const project = yield* projects.create(owner, { name: "Owned" })
-      const otherProject = yield* projects.create(other, { name: "Other" })
+      const project = yield* projects.create({ name: "Owned" }).pipe(asOwner(owner))
+      const otherProject = yield* projects.create({ name: "Other" }).pipe(asOwner(other))
       const key = yield* apiKeys.generate(project.id, owner, { name: "CI", scopes: ["deployments:write"] })
 
       const found = yield* Effect.either(apiKeys.findById(otherProject.id, key.id))
@@ -188,8 +189,8 @@ describe("Repository ownership", () => {
   it.scoped("deployments: find through another project fails with DeploymentNotFound", () =>
     Effect.gen(function*() {
       const { deployments, projects } = yield* setup
-      const project = yield* projects.create(owner, { name: "Owned" })
-      const otherProject = yield* projects.create(other, { name: "Other" })
+      const project = yield* projects.create({ name: "Owned" }).pipe(asOwner(owner))
+      const otherProject = yield* projects.create({ name: "Other" }).pipe(asOwner(other))
       const deployment = yield* deployments.create(project.id, "env-1", "service-1", "1.0.0", {
         commitSha: "abc123"
       } as any)

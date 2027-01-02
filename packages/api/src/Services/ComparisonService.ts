@@ -1,6 +1,7 @@
 import type { Environment } from "@dtapline/domain/Environment"
 import type { DatabaseError } from "@dtapline/domain/Errors"
 import { EnvironmentNotFound } from "@dtapline/domain/Errors"
+import type { OwnerId } from "@dtapline/domain/Middlewares"
 import type { Project } from "@dtapline/domain/Project"
 import type { Service } from "@dtapline/domain/Service"
 import { Context, Effect, Layer } from "effect"
@@ -45,14 +46,14 @@ export class ComparisonService extends Context.Tag("ComparisonService")<
      * Compare two environments and show version differences
      * Generates GitHub compare URLs when repository URLs are available
      *
-     * Takes the project itself (callers get it from `ProjectAccess.requireOwned`). Both environments must belong
-     * to the project's owner and, when the project selects environments, be among the selected ones.
+     * Takes the project itself (callers get it from `ProjectsRepository.findById`). Both environments must belong
+     * to the owner (`OwnerId` in the context) and, when the project selects environments, be among the selected ones.
      */
     readonly compareEnvironments: (
       project: Project,
       environment1Id: string,
       environment2Id: string
-    ) => Effect.Effect<EnvironmentComparison, EnvironmentNotFound | DatabaseError>
+    ) => Effect.Effect<EnvironmentComparison, EnvironmentNotFound | DatabaseError, OwnerId>
   }
 >() {}
 
@@ -94,10 +95,10 @@ export const ComparisonServiceLive = Layer.effect(
         Effect.gen(function*() {
           const projectId = project.id
 
-          // 1. Get both environments: they must belong to the project's owner and to the project
+          // 1. Get both environments: they must belong to the owner and to the project
           const findEnvironment = (environmentId: string) =>
             Effect.gen(function*() {
-              const environment = yield* environmentsRepo.findById(project.userId, environmentId)
+              const environment = yield* environmentsRepo.findById(environmentId)
               if (project.selectedEnvironmentIds && !project.selectedEnvironmentIds.includes(environment.id)) {
                 return yield* Effect.fail(
                   new EnvironmentNotFound({

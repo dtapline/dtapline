@@ -15,9 +15,9 @@ import { BroadcastLive, BroadcastServiceNoop } from "./Services/BroadcastService
 import { ComparisonServiceLive } from "./Services/ComparisonService.js"
 import { DeploymentServiceLive } from "./Services/DeploymentService.js"
 import { MatrixServiceLive } from "./Services/MatrixService.js"
-import { ProjectAccessLive } from "./Services/ProjectAccess.js"
 import { AuthenticationMiddlewareLive } from "./Utils/AuthenticationMiddleware.js"
 import { DemoUserMiddlewareLive } from "./Utils/DemoUserMiddleware.js"
+import { OwnerScopeMiddlewareLive } from "./Utils/OwnerScopeMiddleware.js"
 
 /**
  * Application Layer Composition
@@ -54,14 +54,13 @@ export const RepositoriesLive = Layer.mergeAll(
 
 /**
  * All business logic services combined
- * Provides: DeploymentService, MatrixService, ComparisonService, ProjectAccess
+ * Provides: DeploymentService, MatrixService, ComparisonService
  * Requires: All repositories
  */
 export const ServicesLive = Layer.mergeAll(
   DeploymentServiceLive,
   MatrixServiceLive,
-  ComparisonServiceLive,
-  ProjectAccessLive
+  ComparisonServiceLive
 ).pipe(Layer.provide(RepositoriesLive))
 
 /**
@@ -91,6 +90,7 @@ const BroadcastLayerLive = Layer.unwrapEffect(
 export const AppLive = DtaplineApiLive.pipe(
   Layer.provide(BroadcastLayerLive), // Provide BroadcastService (real or noop)
   Layer.provide(AuthenticationMiddlewareLive), // Require a session on every group but Better Auth and the webhook
+  Layer.provide(OwnerScopeMiddlewareLive), // Provide the owner of the data to the groups behind Authentication
   Layer.provide(DemoUserMiddlewareLive),
   Layer.provide(AuthorizationServiceLive), // Provide AuthorizationService for authorization
   Layer.provide(AuthServiceLive), // Provide AuthService for authenticated endpoints

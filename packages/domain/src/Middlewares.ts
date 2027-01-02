@@ -24,6 +24,25 @@ export class Authentication extends HttpApiMiddleware.Tag<Authentication>()("Aut
 }) {}
 
 /**
+ * The user whose data an operation works on.
+ *
+ * Repository methods that read or write data of a user require it from the Effect context and only
+ * see that user's data, so a call without an owner does not compile. The handlers of the groups behind
+ * `OwnerScope` get it from `CurrentUser`; the webhook provides it from the user of the API key.
+ */
+export class OwnerId extends Context.Tag("OwnerId")<OwnerId, User["id"]>() {}
+
+/**
+ * Middleware that provides the id of the current user as `OwnerId`, without another lookup.
+ *
+ * Has to run after `Authentication`: declare it before `Authentication` on a group, as the middleware
+ * declared last runs first.
+ */
+export class OwnerScope extends HttpApiMiddleware.Tag<OwnerScope>()("OwnerScope", {
+  provides: OwnerId
+}) {}
+
+/**
  * Middleware that blocks non-GET requests for demo users
  *
  * Demo users can view all data (GET requests) but cannot create, update, or delete

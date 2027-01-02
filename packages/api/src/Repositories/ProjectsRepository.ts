@@ -1,5 +1,6 @@
 import { EnvironmentId } from "@dtapline/domain/Environment"
 import { DatabaseError, ProjectAlreadyExists, ProjectNotFound } from "@dtapline/domain/Errors"
+import { OwnerId } from "@dtapline/domain/Middlewares"
 import type { CreateProjectInput, Project, UpdateProjectInput } from "@dtapline/domain/Project"
 import { ProjectId } from "@dtapline/domain/Project"
 import type { UserId } from "@dtapline/domain/User"
@@ -26,41 +27,34 @@ interface ProjectDocument {
 /**
  * Projects Repository interface
  *
- * Operations on an existing project take the id of its owner: a project that belongs to
+ * Every operation works on the projects of the owner (`OwnerId` in the context): a project that belongs to
  * someone else fails with ProjectNotFound, exactly like one that does not exist.
  */
 export class ProjectsRepository extends Context.Tag("ProjectsRepository")<
   ProjectsRepository,
   {
     readonly create: (
-      userId: string,
       input: typeof CreateProjectInput.Type
-    ) => Effect.Effect<Project, ProjectAlreadyExists | DatabaseError>
+    ) => Effect.Effect<Project, ProjectAlreadyExists | DatabaseError, OwnerId>
 
     readonly findById: (
-      userId: string,
       projectId: string
-    ) => Effect.Effect<Project, ProjectNotFound | DatabaseError>
+    ) => Effect.Effect<Project, ProjectNotFound | DatabaseError, OwnerId>
 
-    readonly findByUserId: (
-      userId: string
-    ) => Effect.Effect<ReadonlyArray<Project>, DatabaseError>
+    readonly list: () => Effect.Effect<ReadonlyArray<Project>, DatabaseError, OwnerId>
 
     readonly update: (
-      userId: string,
       projectId: string,
       input: typeof UpdateProjectInput.Type
-    ) => Effect.Effect<Project, ProjectNotFound | DatabaseError>
+    ) => Effect.Effect<Project, ProjectNotFound | DatabaseError, OwnerId>
 
     readonly delete: (
-      userId: string,
       projectId: string
-    ) => Effect.Effect<void, ProjectNotFound | DatabaseError>
+    ) => Effect.Effect<void, ProjectNotFound | DatabaseError, OwnerId>
 
     readonly exists: (
-      userId: string,
       name: string
-    ) => Effect.Effect<boolean, DatabaseError>
+    ) => Effect.Effect<boolean, DatabaseError, OwnerId>
   }
 >() {}
 
@@ -92,8 +86,10 @@ export const ProjectsRepositoryLive = Layer.effect(
     const collection = db.collection<ProjectDocument>("projects")
 
     return {
-      create: (userId, input) =>
+      create: (input) =>
         Effect.gen(function*() {
+          const userId = yield* OwnerId
+
           // Check if project with same name already exists for this user
           const existsResult = yield* Effect.tryPromise({
             try: () => collection.findOne({ userId, name: input.name }),
@@ -139,8 +135,9 @@ export const ProjectsRepositoryLive = Layer.effect(
           return docToProject({ _id: result.insertedId, ...projectDoc })
         }),
 
-      findById: (userId, projectId) =>
+      findById: (projectId) =>
         Effect.gen(function*() {
+          const userId = yield* OwnerId
           const result = yield* Effect.tryPromise({
             try: () => collection.findOne({ _id: toObjectId(projectId), userId }),
             catch: (error) =>
@@ -163,8 +160,9 @@ export const ProjectsRepositoryLive = Layer.effect(
           return docToProject(result)
         }),
 
-      findByUserId: (userId) =>
+      list: () =>
         Effect.gen(function*() {
+          const userId = yield* OwnerId
           const results = yield* Effect.tryPromise({
             try: () =>
               collection
@@ -182,8 +180,9 @@ export const ProjectsRepositoryLive = Layer.effect(
           return results.map(docToProject)
         }),
 
-      update: (userId, projectId, input) =>
+      update: (projectId, input) =>
         Effect.gen(function*() {
+          const userId = yield* OwnerId
           const updateFields: Record<string, any> = {
             updatedAt: new Date()
           }
@@ -224,8 +223,10 @@ export const ProjectsRepositoryLive = Layer.effect(
           return docToProject(result)
         }),
 
-      delete: (userId, projectId) =>
+      delete: (projectId) =>
         Effect.gen(function*() {
+          const userId = yield* OwnerId
+
           // Acquire MongoDB session with automatic cleanup
           yield* Effect.acquireUseRelease(
             // Acquire: Start a new session
@@ -284,8 +285,10 @@ export const ProjectsRepositoryLive = Layer.effect(
           )
         }),
 
-      exists: (userId, name) =>
+      exists: (name) =>
         Effect.gen(function*() {
+          const userId = yield* OwnerId
+
           const result = yield* Effect.tryPromise({
             try: () => collection.findOne({ userId, name }),
             catch: (error) =>

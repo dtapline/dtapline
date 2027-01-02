@@ -6,6 +6,7 @@ import {
   ServiceHasDeployments,
   ServiceNotFound
 } from "@dtapline/domain/Errors"
+import type { OwnerId } from "@dtapline/domain/Middlewares"
 import type { ProjectId } from "@dtapline/domain/Project"
 import type { CreateServiceInput, Service, UpdateServiceInput } from "@dtapline/domain/Service"
 import { ServiceId } from "@dtapline/domain/Service"
@@ -59,12 +60,11 @@ export class ServicesRepository extends Context.Tag("ServicesRepository")<
     ) => Effect.Effect<Service | null, DatabaseError>
 
     readonly getOrCreate: (
-      userId: string,
       projectId: string,
       slug: string,
       name?: string,
       repositoryUrl?: string
-    ) => Effect.Effect<Service, DatabaseError | PlanLimitExceeded | ProjectNotFound>
+    ) => Effect.Effect<Service, DatabaseError | PlanLimitExceeded | ProjectNotFound, OwnerId>
 
     readonly update: (
       projectId: string,
@@ -228,10 +228,10 @@ export const ServicesRepositoryLive = Layer.effect(
           return result ? docToService(result) : null
         }),
 
-      getOrCreate: (userId, projectId, slug, name, repositoryUrl) =>
+      getOrCreate: (projectId, slug, name, repositoryUrl) =>
         Effect.gen(function*() {
-          // The project must belong to the user
-          const project = yield* projectsRepo.findById(userId, projectId)
+          // The project must belong to the owner
+          const project = yield* projectsRepo.findById(projectId)
 
           // Try to find existing service
           const existing = yield* Effect.tryPromise({

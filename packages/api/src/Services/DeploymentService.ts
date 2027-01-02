@@ -7,6 +7,7 @@ import type {
   ProjectNotFound,
   ServiceNotFound
 } from "@dtapline/domain/Errors"
+import type { OwnerId } from "@dtapline/domain/Middlewares"
 import type { Project } from "@dtapline/domain/Project"
 import type { Service } from "@dtapline/domain/Service"
 import { extractVersion } from "@dtapline/domain/Utils/VersionExtractor"
@@ -33,36 +34,34 @@ export class DeploymentService extends Context.Tag("DeploymentService")<
      * - Extracts version from git tag using configured patterns
      * - Records deployment
      *
-     * The project is looked up as a project of `userId`: the owner the API key was issued for.
+     * The project is looked up as a project of the owner (`OwnerId` in the context).
      */
     readonly processWebhook: (
-      userId: string,
       projectId: string,
       input: typeof CreateDeploymentInput.Type
-    ) => Effect.Effect<Deployment, ProjectNotFound | DatabaseError | PlanLimitExceeded>
+    ) => Effect.Effect<Deployment, ProjectNotFound | DatabaseError | PlanLimitExceeded, OwnerId>
 
     /**
      * Record a deployment manually (from API, not webhook)
      * Assumes environment and service already exist
      */
     readonly recordDeployment: (
-      userId: string,
       projectId: string,
       environmentId: string,
       serviceId: string,
       input: typeof CreateDeploymentInput.Type
-    ) => Effect.Effect<Deployment, ProjectNotFound | EnvironmentNotFound | ServiceNotFound | DatabaseError>
+    ) => Effect.Effect<Deployment, ProjectNotFound | EnvironmentNotFound | ServiceNotFound | DatabaseError, OwnerId>
 
     /**
      * Calculate diff URL for a deployment on-the-fly
      * Useful when deployment doesn't have a stored diffUrl
      *
-     * Takes the project the deployment belongs to (callers get it from `ProjectAccess.requireOwned`)
+     * Takes the project the deployment belongs to (callers get it from `ProjectsRepository.findById`)
      */
     readonly calculateDiffUrl: (
       project: Project,
       deployment: Deployment
-    ) => Effect.Effect<string | undefined, EnvironmentNotFound | ServiceNotFound | DatabaseError>
+    ) => Effect.Effect<string | undefined, EnvironmentNotFound | ServiceNotFound | DatabaseError, OwnerId>
   }
 >() {}
 
@@ -105,7 +104,7 @@ export const DeploymentServiceLive = Layer.effect(
       environment: Environment,
       service: Service,
       commitSha: string
-    ): Effect.Effect<string | undefined, DatabaseError> =>
+    ): Effect.Effect<string | undefined, DatabaseError, OwnerId> =>
       Effect.gen(function*() {
         // Try service.repositoryUrl first, fall back to project.gitRepoUrl (for monorepos)
         const repositoryUrl = service.repositoryUrl ?? project.gitRepoUrl
@@ -114,7 +113,7 @@ export const DeploymentServiceLive = Layer.effect(
         }
 
         // Get all environments sorted by order to find the next one
-        const allEnvironments = yield* environmentsRepo.findByUserId(project.userId)
+        const allEnvironments = yield* environmentsRepo.list()
 
         // Filter by selected environments if project has specific ones enabled
         const projectEnvironments = project.selectedEnvironmentIds
@@ -164,7 +163,7 @@ export const DeploymentServiceLive = Layer.effect(
       environment: Environment,
       service: Service,
       input: typeof CreateDeploymentInput.Type
-    ): Effect.Effect<Deployment, DatabaseError> =>
+    ): Effect.Effect<Deployment, DatabaseError, OwnerId> =>
       Effect.gen(function*() {
         // Extract version
         const version = yield* extractVersionFromInput(projectId, service.name, input)
@@ -180,14 +179,13 @@ export const DeploymentServiceLive = Layer.effect(
       })
 
     return {
-      processWebhook: (userId, projectId, input) =>
+      processWebhook: (projectId, input) =>
         Effect.gen(function*() {
-          // 1. Verify project exists and belongs to the user
-          const project = yield* projectsRepo.findById(userId, projectId)
+          // 1. Verify project exists and belongs to the owner
+          const project = yield* projectsRepo.findById(projectId)
 
           // 2. Get or create environment (auto-creation)
           const environment = yield* environmentsRepo.getOrCreate(
-            project.userId,
             input.environment,
             // Generate display name: "production" -> "Production"
             input.environment.charAt(0).toUpperCase() + input.environment.slice(1)
@@ -195,7 +193,6 @@ export const DeploymentServiceLive = Layer.effect(
 
           // 3. Get or create service (auto-creation)
           const service = yield* servicesRepo.getOrCreate(
-            userId,
             projectId,
             input.service,
             // Generate display name: "api-server" -> "Api Server"
@@ -218,13 +215,13 @@ export const DeploymentServiceLive = Layer.effect(
           return yield* createDeploymentWithMetadata(projectId, project, environment, service, input)
         }),
 
-      recordDeployment: (userId, projectId, environmentId, serviceId, input) =>
+      recordDeployment: (projectId, environmentId, serviceId, input) =>
         Effect.gen(function*() {
-          // 1. Verify project exists and belongs to the user
-          const project = yield* projectsRepo.findById(userId, projectId)
+          // 1. Verify project exists and belongs to the owner
+          const project = yield* projectsRepo.findById(projectId)
 
-          // 2. Verify environment exists and belongs to the user
-          const environment = yield* environmentsRepo.findById(userId, environmentId)
+          // 2. Verify environment exists and belongs to the owner
+          const environment = yield* environmentsRepo.findById(environmentId)
 
           // 3. Verify service exists in the project
           const service = yield* servicesRepo.findById(projectId, serviceId)
@@ -241,7 +238,7 @@ export const DeploymentServiceLive = Layer.effect(
           }
 
           // Fetch environment to get order information
-          const environment = yield* environmentsRepo.findById(project.userId, String(deployment.environmentId))
+          const environment = yield* environmentsRepo.findById(String(deployment.environmentId))
 
           // Fetch service to get repositoryUrl
           const service = yield* servicesRepo.findById(String(project.id), String(deployment.serviceId))
