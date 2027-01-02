@@ -1,5 +1,6 @@
-import { CurrentUser, OwnerId } from "@dtapline/domain/Middlewares"
+import { CurrentUser } from "@dtapline/domain/Middlewares"
 import { Effect } from "effect"
+import { OwnerId } from "../Repositories/OwnerId.js"
 
 /**
  * Runs an operation on the data of the current user: provides `CurrentUser`'s id as `OwnerId`.

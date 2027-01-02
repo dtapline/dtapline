@@ -7,13 +7,13 @@ import type {
   ProjectNotFound,
   ServiceNotFound
 } from "@dtapline/domain/Errors"
-import type { OwnerId } from "@dtapline/domain/Middlewares"
 import type { Project } from "@dtapline/domain/Project"
 import type { Service } from "@dtapline/domain/Service"
 import { extractVersion } from "@dtapline/domain/Utils/VersionExtractor"
 import { Context, Effect, Layer } from "effect"
 import { DeploymentsRepository } from "../Repositories/DeploymentsRepository.js"
 import { EnvironmentsRepository } from "../Repositories/EnvironmentsRepository.js"
+import type { OwnerId } from "../Repositories/OwnerId.js"
 import { ProjectsRepository } from "../Repositories/ProjectsRepository.js"
 import { ServicesRepository } from "../Repositories/ServicesRepository.js"
 import { VersionPatternsRepository } from "../Repositories/VersionPatternsRepository.js"

@@ -6,12 +6,12 @@ import {
   EnvironmentHasDeployments,
   EnvironmentNotFound
 } from "@dtapline/domain/Errors"
-import { OwnerId } from "@dtapline/domain/Middlewares"
 import type { UserId } from "@dtapline/domain/User"
 import { Context, Effect, Layer, Schema } from "effect"
 import type { ObjectId } from "mongodb"
 import { MongoDatabase } from "../MongoDB.js"
 import { toObjectId } from "../ObjectIdSchema.js"
+import { OwnerId } from "./OwnerId.js"
 
 /**
  * MongoDB document type for Environment

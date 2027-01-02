@@ -1,13 +1,13 @@
 import type { Deployment } from "@dtapline/domain/Deployment"
 import type { Environment } from "@dtapline/domain/Environment"
 import type { DatabaseError } from "@dtapline/domain/Errors"
-import type { OwnerId } from "@dtapline/domain/Middlewares"
 import type { Project } from "@dtapline/domain/Project"
 import type { Service } from "@dtapline/domain/Service"
 import { Context, Effect, Layer } from "effect"
 import { DeploymentsRepository } from "../Repositories/DeploymentsRepository.js"
 import type { CurrentDeployment } from "../Repositories/DeploymentsRepository.js"
 import { EnvironmentsRepository } from "../Repositories/EnvironmentsRepository.js"
+import type { OwnerId } from "../Repositories/OwnerId.js"
 import { ServicesRepository } from "../Repositories/ServicesRepository.js"
 
 /**

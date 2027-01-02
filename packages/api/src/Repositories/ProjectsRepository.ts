@@ -1,6 +1,5 @@
 import { EnvironmentId } from "@dtapline/domain/Environment"
 import { DatabaseError, ProjectAlreadyExists, ProjectNotFound } from "@dtapline/domain/Errors"
-import { OwnerId } from "@dtapline/domain/Middlewares"
 import type { CreateProjectInput, Project, UpdateProjectInput } from "@dtapline/domain/Project"
 import { ProjectId } from "@dtapline/domain/Project"
 import type { UserId } from "@dtapline/domain/User"
@@ -8,6 +7,7 @@ import { Context, Effect, Layer, Schema } from "effect"
 import type { ObjectId } from "mongodb"
 import { MongoClientTag, MongoDatabase } from "../MongoDB.js"
 import { toObjectId } from "../ObjectIdSchema.js"
+import { OwnerId } from "./OwnerId.js"
 
 /**
  * MongoDB document type for Project (uses native _id)

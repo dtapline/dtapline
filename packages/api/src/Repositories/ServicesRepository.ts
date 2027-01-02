@@ -6,7 +6,6 @@ import {
   ServiceHasDeployments,
   ServiceNotFound
 } from "@dtapline/domain/Errors"
-import type { OwnerId } from "@dtapline/domain/Middlewares"
 import type { ProjectId } from "@dtapline/domain/Project"
 import type { CreateServiceInput, Service, UpdateServiceInput } from "@dtapline/domain/Service"
 import { ServiceId } from "@dtapline/domain/Service"
@@ -14,6 +13,7 @@ import { RoleLimits } from "@dtapline/domain/User"
 import { Context, Effect, Layer, Schema } from "effect"
 import { ObjectId } from "mongodb"
 import { MongoDatabase } from "../MongoDB.js"
+import type { OwnerId } from "./OwnerId.js"
 import { ProjectsRepository } from "./ProjectsRepository.js"
 
 /**
