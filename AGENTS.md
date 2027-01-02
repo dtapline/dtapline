@@ -67,6 +67,8 @@ pnpm dedupe        # Deduplicate dependencies (run after adding/updating deps)
    
    This pattern is applied in all 6 MongoDB repositories (ProjectsRepository, EnvironmentsRepository, ServicesRepository, DeploymentsRepository, ApiKeysRepository, VersionPatternsRepository). See any repository for examples.
 
+6. **Current user and owner:** Handlers behind `Authentication` read the user with `yield* CurrentUser`. Projects and environments are accessed through repository methods that require `OwnerId` from the Effect context (provided by the `OwnerScope` middleware from `CurrentUser`), so the methods only see the data of that user, and forgetting the owner is a compile error. The handler of an endpoint with a `:projectId` starts with `projectsRepo.findById(projectId)`. See [Effect Patterns](docs/effect-patterns.md#current-user-and-owner).
+
 ## Security
 
 - **Gitleaks** runs on pre-push hook automatically to prevent secrets from being committed

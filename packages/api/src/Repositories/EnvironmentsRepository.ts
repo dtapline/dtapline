@@ -365,7 +365,7 @@ export const EnvironmentsRepositoryLive = Layer.effect(
       hardDelete: (environmentId) =>
         Effect.gen(function*() {
           const userId = yield* OwnerId
-          // The environment must belong to the user before anything about it is revealed
+          // An environment of someone else fails like a missing one, before its deployments are counted
           const owned = yield* Effect.tryPromise({
             try: () => collection.findOne({ _id: toObjectId(environmentId), userId }),
             catch: (error) =>

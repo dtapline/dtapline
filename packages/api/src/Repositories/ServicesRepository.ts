@@ -414,7 +414,7 @@ export const ServicesRepositoryLive = Layer.effect(
             )
           }
 
-          // The service must belong to the project before anything about it is revealed
+          // A service of another project fails like a missing one, before its deployments are counted
           const owned = yield* Effect.tryPromise({
             try: () => collection.findOne({ _id: new ObjectId(serviceId), projectId }),
             catch: (error) =>

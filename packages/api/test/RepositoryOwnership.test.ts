@@ -143,7 +143,7 @@ describe("Repository ownership", () => {
         Effect.either(services.findById(otherProject.id, service.id)),
         Effect.either(services.update(otherProject.id, service.id, { name: "Taken over" })),
         Effect.either(services.archive(otherProject.id, service.id)),
-        // the service has deployments: a foreign caller must not learn that
+        // the service has deployments: the failure is the same as for a service that does not exist
         Effect.either(services.hardDelete(otherProject.id, service.id))
       ])
 

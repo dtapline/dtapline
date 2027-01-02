@@ -56,9 +56,9 @@ src/
 
 ## Adding New Endpoints
 
-1. Define endpoint in `packages/domain/src/Api.ts`
-2. Implement handler in appropriate group file
-3. See [../../docs/effect-patterns.md](../../docs/effect-patterns.md#api-endpoints)
+1. Define endpoint in `packages/domain/src/Api.ts` (new groups declare `.middleware(OwnerScope)` and `.middleware(Authentication)`, see `packages/domain/src/Middlewares.ts`)
+2. Implement handler in appropriate group file; for a `:projectId` path start with `projectsRepo.findById(projectId)`
+3. See [../../docs/effect-patterns.md](../../docs/effect-patterns.md#current-user-and-owner) for `CurrentUser` and `OwnerId`
 
 Example:
 
