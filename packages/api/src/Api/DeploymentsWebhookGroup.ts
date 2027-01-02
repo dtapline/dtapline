@@ -49,17 +49,16 @@ export const DeploymentsWebhookGroupLive = HttpApiBuilder.group(
 
           // 4. Process the deployment webhook on the data of the key's user.
           // The key only works for a project that user owns.
-          const deployment = yield* deploymentService.processWebhook(String(apiKey.projectId), payload).pipe(
+          const deployment = yield* deploymentService.processWebhook(
+            String(apiKey.projectId),
+            payload,
+            String(apiKey.id)
+          ).pipe(
             Effect.provideService(OwnerId, apiKey.userId),
             Effect.catchTag("ProjectNotFound", () => Effect.fail(new InvalidApiKey({ message: "Invalid API key" })))
           )
 
-          // 5. Update last used timestamp (ignore failures)
-          yield* apiKeysRepo.updateLastUsed(String(apiKey.id)).pipe(
-            Effect.catchAll(() => Effect.void)
-          )
-
-          // 6. Broadcast deployment update to the connected WebSocket clients of the project owner
+          // 5. Broadcast deployment update to the connected WebSocket clients of the project owner
           yield* broadcastService.sendToUser(String(apiKey.userId), {
             action: "deployment-created",
             message: {

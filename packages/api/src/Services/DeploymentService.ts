@@ -11,6 +11,7 @@ import type { Project } from "@dtapline/domain/Project"
 import type { Service } from "@dtapline/domain/Service"
 import { extractVersion } from "@dtapline/domain/Utils/VersionExtractor"
 import { Context, Effect, Layer } from "effect"
+import { ApiKeysRepository } from "../Repositories/ApiKeysRepository.js"
 import { DeploymentsRepository } from "../Repositories/DeploymentsRepository.js"
 import { EnvironmentsRepository } from "../Repositories/EnvironmentsRepository.js"
 import type { OwnerId } from "../Repositories/OwnerId.js"
@@ -34,11 +35,13 @@ export class DeploymentService extends Context.Tag("DeploymentService")<
      * - Extracts version from git tag using configured patterns
      * - Records deployment
      *
-     * The project, environments and services are those of the owner (`OwnerId` in the context)
+     * The project, environments and services are those of the owner (`OwnerId` in the context).
+     * Once the project is found for the owner, the API key is marked as used, before the processing.
      */
     readonly processWebhook: (
       projectId: string,
-      input: typeof CreateDeploymentInput.Type
+      input: typeof CreateDeploymentInput.Type,
+      apiKeyId: string
     ) => Effect.Effect<Deployment, ProjectNotFound | DatabaseError | PlanLimitExceeded, OwnerId>
 
     /**
@@ -72,6 +75,7 @@ export class DeploymentService extends Context.Tag("DeploymentService")<
 export const DeploymentServiceLive = Layer.effect(
   DeploymentService,
   Effect.gen(function*() {
+    const apiKeysRepo = yield* ApiKeysRepository
     const projectsRepo = yield* ProjectsRepository
     const environmentsRepo = yield* EnvironmentsRepository
     const servicesRepo = yield* ServicesRepository
@@ -180,19 +184,22 @@ export const DeploymentServiceLive = Layer.effect(
       })
 
     return {
-      processWebhook: (projectId, input) =>
+      processWebhook: (projectId, input, apiKeyId) =>
         Effect.gen(function*() {
           // 1. Verify project exists and belongs to the owner
           const project = yield* projectsRepo.findById(projectId)
 
-          // 2. Get or create environment (auto-creation)
+          // 2. Mark the API key as used, before processing (best-effort: ignore failures)
+          yield* apiKeysRepo.updateLastUsed(apiKeyId).pipe(Effect.catchAll(() => Effect.void))
+
+          // 3. Get or create environment (auto-creation)
           const environment = yield* environmentsRepo.getOrCreate(
             input.environment,
             // Generate display name: "production" -> "Production"
             input.environment.charAt(0).toUpperCase() + input.environment.slice(1)
           )
 
-          // 3. Get or create service (auto-creation)
+          // 4. Get or create service (auto-creation)
           const service = yield* servicesRepo.getOrCreate(
             projectId,
             input.service,
@@ -203,7 +210,7 @@ export const DeploymentServiceLive = Layer.effect(
               .join(" ")
           )
 
-          // 4. Auto-set service icon from CI/CD platform if not already set
+          // 5. Auto-set service icon from CI/CD platform if not already set
           if (!service.iconUrl && input.cicdPlatform) {
             const iconUrl = getCICDIcon(input.cicdPlatform)
             if (iconUrl) {
@@ -212,7 +219,7 @@ export const DeploymentServiceLive = Layer.effect(
             }
           }
 
-          // 5. Create deployment with version extraction and diff URL generation
+          // 6. Create deployment with version extraction and diff URL generation
           return yield* createDeploymentWithMetadata(projectId, project, environment, service, input)
         }),
 
