@@ -169,7 +169,7 @@ export const setupTestServer = (options: TestServerOptions = {}) =>
   })
 
 /**
- * Starts one test server for a whole `describe` block (instead of one per test) and stops it afterwards.
+ * Starts one test server for an entire `describe` block (instead of one per test) and stops it afterwards.
  * Use inside `describe.sequential`.
  */
 export const useTestServer = (options: TestServerOptions = {}): () => TestServer => {
