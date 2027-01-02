@@ -11,6 +11,7 @@ import { ServicesRepository } from "../Repositories/ServicesRepository.js"
 import { ComparisonService } from "../Services/ComparisonService.js"
 import { DeploymentService } from "../Services/DeploymentService.js"
 import { MatrixService } from "../Services/MatrixService.js"
+import { asOwner } from "../Utils/AsOwner.js"
 
 /**
  * Projects API Group implementation
@@ -32,13 +33,13 @@ export const ProjectsGroupLive = HttpApiBuilder.group(
       return handlers
         // GET /api/v1/projects
         .handle("listProjects", () =>
-          Effect.gen(function*() {
+          asOwner(Effect.gen(function*() {
             const projects = yield* projectsRepo.list()
             return { projects }
-          }))
+          })))
         // POST /api/v1/projects
         .handle("createProject", ({ payload }) =>
-          Effect.gen(function*() {
+          asOwner(Effect.gen(function*() {
             const user = yield* CurrentUser
 
             // Check project limit for the user's role
@@ -60,15 +61,15 @@ export const ProjectsGroupLive = HttpApiBuilder.group(
 
             const project = yield* projectsRepo.create(payload)
             return { project }
-          }))
+          })))
         // GET /api/v1/projects/:projectId
         .handle("getProject", ({ path: { projectId } }) =>
-          Effect.gen(function*() {
+          asOwner(Effect.gen(function*() {
             return yield* projectsRepo.findById(projectId)
-          }))
+          })))
         // PUT /api/v1/projects/:projectId
         .handle("updateProject", ({ path: { projectId }, payload }) =>
-          Effect.gen(function*() {
+          asOwner(Effect.gen(function*() {
             yield* projectsRepo.findById(projectId)
 
             // The selected environments have to be environments of the owner
@@ -88,15 +89,15 @@ export const ProjectsGroupLive = HttpApiBuilder.group(
 
             const project = yield* projectsRepo.update(projectId, payload)
             return { project }
-          }))
+          })))
         // DELETE /api/v1/projects/:projectId
         .handle("deleteProject", ({ path: { projectId } }) =>
-          Effect.gen(function*() {
+          asOwner(Effect.gen(function*() {
             yield* projectsRepo.delete(projectId)
-          }))
+          })))
         // GET /api/v1/projects/:projectId/matrix
         .handle("getMatrix", ({ path: { projectId } }) =>
-          Effect.gen(function*() {
+          asOwner(Effect.gen(function*() {
             const project = yield* projectsRepo.findById(projectId)
             const matrix = yield* matrixService.getMatrix(project)
 
@@ -120,10 +121,10 @@ export const ProjectsGroupLive = HttpApiBuilder.group(
               services: matrix.services,
               deployments
             }
-          }))
+          })))
         // GET /api/v1/projects/:projectId/deployments
         .handle("getDeployments", ({ path: { projectId }, urlParams }) =>
-          Effect.gen(function*() {
+          asOwner(Effect.gen(function*() {
             yield* projectsRepo.findById(projectId)
 
             // Filters on an environment or service must refer to one of this project
@@ -159,10 +160,10 @@ export const ProjectsGroupLive = HttpApiBuilder.group(
               limit: urlParams.limit ?? 50,
               offset: urlParams.offset ?? 0
             }
-          }))
+          })))
         // GET /api/v1/projects/:projectId/deployments/:deploymentId
         .handle("getDeployment", ({ path: { deploymentId, projectId } }) =>
-          Effect.gen(function*() {
+          asOwner(Effect.gen(function*() {
             const project = yield* projectsRepo.findById(projectId)
 
             // Find deployment by ID within this project
@@ -178,10 +179,10 @@ export const ProjectsGroupLive = HttpApiBuilder.group(
               ...deployment,
               diffUrl: diffUrl ?? deployment.diffUrl
             }
-          }))
+          })))
         // GET /api/v1/projects/:projectId/compare
         .handle("compareEnvironments", ({ path: { projectId }, urlParams: { env1, env2 } }) =>
-          Effect.gen(function*() {
+          asOwner(Effect.gen(function*() {
             const project = yield* projectsRepo.findById(projectId)
             const comparison = yield* comparisonService.compareEnvironments(project, env1, env2)
 
@@ -227,6 +228,6 @@ export const ProjectsGroupLive = HttpApiBuilder.group(
               env2: comparison.environment2,
               differences
             }
-          }))
+          })))
     })
 )

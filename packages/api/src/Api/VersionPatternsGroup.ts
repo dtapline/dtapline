@@ -4,6 +4,7 @@ import { HttpApiBuilder } from "@effect/platform"
 import { Effect } from "effect"
 import { ProjectsRepository } from "../Repositories/ProjectsRepository.js"
 import { VersionPatternsRepository } from "../Repositories/VersionPatternsRepository.js"
+import { asOwner } from "../Utils/AsOwner.js"
 
 /**
  * Version Patterns API Group implementation
@@ -20,21 +21,21 @@ export const VersionPatternsGroupLive = HttpApiBuilder.group(
       return handlers
         // GET /api/v1/projects/:projectId/version-patterns
         .handle("getVersionPattern", ({ path: { projectId } }) =>
-          Effect.gen(function*() {
+          asOwner(Effect.gen(function*() {
             yield* projectsRepo.findById(projectId)
             return yield* patternsRepo.getOrCreate(projectId)
-          }))
+          })))
         // PUT /api/v1/projects/:projectId/version-patterns
         .handle("updateVersionPattern", ({ path: { projectId }, payload }) =>
-          Effect.gen(function*() {
+          asOwner(Effect.gen(function*() {
             yield* projectsRepo.findById(projectId)
             return yield* patternsRepo.update(projectId, payload)
-          }))
+          })))
         // POST /api/v1/projects/:projectId/version-patterns/test
         .handle("testPattern", ({ path: { projectId }, payload }) =>
-          Effect.gen(function*() {
+          asOwner(Effect.gen(function*() {
             yield* projectsRepo.findById(projectId)
             return testPattern(payload.pattern, payload.testTag)
-          }))
+          })))
     })
 )

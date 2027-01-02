@@ -17,7 +17,6 @@ import { DeploymentServiceLive } from "./Services/DeploymentService.js"
 import { MatrixServiceLive } from "./Services/MatrixService.js"
 import { AuthenticationMiddlewareLive } from "./Utils/AuthenticationMiddleware.js"
 import { DemoUserMiddlewareLive } from "./Utils/DemoUserMiddleware.js"
-import { OwnerScopeMiddlewareLive } from "./Utils/OwnerScopeMiddleware.js"
 
 /**
  * Application Layer Composition
@@ -90,7 +89,6 @@ const BroadcastLayerLive = Layer.unwrapEffect(
 export const AppLive = DtaplineApiLive.pipe(
   Layer.provide(BroadcastLayerLive), // Provide BroadcastService (real or noop)
   Layer.provide(AuthenticationMiddlewareLive), // Require a session on every group but Better Auth and the webhook
-  Layer.provide(OwnerScopeMiddlewareLive), // Provide the owner of the data to the groups behind Authentication
   Layer.provide(DemoUserMiddlewareLive),
   Layer.provide(AuthorizationServiceLive), // Provide AuthorizationService for authorization
   Layer.provide(AuthServiceLive), // Provide AuthService for authenticated endpoints

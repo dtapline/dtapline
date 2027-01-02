@@ -3,6 +3,7 @@ import { HttpApiBuilder } from "@effect/platform"
 import { Effect } from "effect"
 import { ApiKeysRepository } from "../Repositories/ApiKeysRepository.js"
 import { ProjectsRepository } from "../Repositories/ProjectsRepository.js"
+import { asOwner } from "../Utils/AsOwner.js"
 
 /**
  * API Keys API Group implementation
@@ -19,14 +20,14 @@ export const ApiKeysGroupLive = HttpApiBuilder.group(
       return handlers
         // GET /api/v1/projects/:projectId/api-keys
         .handle("listApiKeys", ({ path: { projectId } }) =>
-          Effect.gen(function*() {
+          asOwner(Effect.gen(function*() {
             yield* projectsRepo.findById(projectId)
             const apiKeys = yield* apiKeysRepo.findByProjectId(projectId)
             return { apiKeys }
-          }))
+          })))
         // POST /api/v1/projects/:projectId/api-keys
         .handle("createApiKey", ({ path: { projectId }, payload }) =>
-          Effect.gen(function*() {
+          asOwner(Effect.gen(function*() {
             // The key is issued for the owner of the project
             const project = yield* projectsRepo.findById(projectId)
             const apiKeyWithSecret = yield* apiKeysRepo.generate(projectId, project.userId, payload)
@@ -35,12 +36,12 @@ export const ApiKeysGroupLive = HttpApiBuilder.group(
               ...apiKeyResponse,
               key: plainKey
             }
-          }))
+          })))
         // DELETE /api/v1/projects/:projectId/api-keys/:apiKeyId
         .handle("revokeApiKey", ({ path: { apiKeyId, projectId } }) =>
-          Effect.gen(function*() {
+          asOwner(Effect.gen(function*() {
             yield* projectsRepo.findById(projectId)
             yield* apiKeysRepo.revoke(projectId, apiKeyId)
-          }))
+          })))
     })
 )
