@@ -182,4 +182,34 @@ describe("Deployments Webhook Smoke Tests", () => {
       const key = yield* Effect.promise(() => keys.findOne({ _id: new ObjectId(account.main.apiKey.id) }))
       expect(key?.lastUsedAt).toBeInstanceOf(Date)
     }))
+
+  it.scoped("records the service and the deployment under the id of the project", () =>
+    Effect.gen(function*() {
+      const server = yield* setupTestServer()
+      const account = yield* seedAccount(server, "webhook-project-id")
+      const projectId = account.main.project.id
+      const storedId = projectId.toUpperCase()
+      yield* Effect.promise(() =>
+        server.db.collection("api_keys").updateOne(
+          { _id: new ObjectId(account.main.apiKey.id) },
+          { $set: { projectId: storedId } }
+        )
+      )
+
+      const response = yield* bearerRequest(server.newAgent(), "POST", "/api/v1/deployments", account.main.apiKey.key, {
+        environment: "production",
+        service: "id-case-service",
+        commitSha: "0123456789ab",
+        version: "2.0.0"
+      })
+
+      expect(response.status).toBe(200)
+      const { id } = response.body as { id: string }
+      const service = yield* Effect.promise(() => server.db.collection("services").findOne({ slug: "id-case-service" }))
+      const deployment = yield* Effect.promise(() =>
+        server.db.collection("deployments").findOne({ _id: new ObjectId(id) })
+      )
+      expect(service?.projectId).toBe(projectId)
+      expect(deployment?.projectId).toBe(projectId)
+    }))
 })

@@ -163,7 +163,6 @@ export const DeploymentServiceLive = Layer.effect(
      * Helper: Create the deployment with version and diff URL
      */
     const createDeploymentWithMetadata = (
-      projectId: string,
       project: Project,
       environment: Environment,
       service: Service,
@@ -171,13 +170,13 @@ export const DeploymentServiceLive = Layer.effect(
     ): Effect.Effect<Deployment, DatabaseError, OwnerId> =>
       Effect.gen(function*() {
         // Extract version
-        const version = yield* extractVersionFromInput(projectId, service.name, input)
+        const version = yield* extractVersionFromInput(project.id, service.name, input)
 
         // Generate diff URL
         const diffUrl = yield* generateDiffUrlForDeployment(project, environment, service, input.commitSha)
 
         // Record the deployment
-        return yield* deploymentsRepo.create(projectId, environment.id, service.id, version, {
+        return yield* deploymentsRepo.create(project.id, environment.id, service.id, version, {
           ...input,
           diffUrl
         })
@@ -201,7 +200,7 @@ export const DeploymentServiceLive = Layer.effect(
 
           // 4. Get or create service (auto-creation)
           const service = yield* servicesRepo.getOrCreate(
-            projectId,
+            project.id,
             input.service,
             // Generate display name: "api-server" -> "Api Server"
             input.service
@@ -215,12 +214,12 @@ export const DeploymentServiceLive = Layer.effect(
             const iconUrl = getCICDIcon(input.cicdPlatform)
             if (iconUrl) {
               // Best-effort: ignore errors if icon update fails
-              yield* servicesRepo.update(projectId, service.id, { iconUrl }).pipe(Effect.catchAll(() => Effect.void))
+              yield* servicesRepo.update(project.id, service.id, { iconUrl }).pipe(Effect.catchAll(() => Effect.void))
             }
           }
 
           // 6. Create deployment with version extraction and diff URL generation
-          return yield* createDeploymentWithMetadata(projectId, project, environment, service, input)
+          return yield* createDeploymentWithMetadata(project, environment, service, input)
         }),
 
       recordDeployment: (projectId, environmentId, serviceId, input) =>
@@ -232,10 +231,10 @@ export const DeploymentServiceLive = Layer.effect(
           const environment = yield* environmentsRepo.findById(environmentId)
 
           // 3. Verify service exists in the project
-          const service = yield* servicesRepo.findById(projectId, serviceId)
+          const service = yield* servicesRepo.findById(project.id, serviceId)
 
           // 4. Create deployment with version extraction and diff URL generation
-          return yield* createDeploymentWithMetadata(projectId, project, environment, service, input)
+          return yield* createDeploymentWithMetadata(project, environment, service, input)
         }),
 
       calculateDiffUrl: (deployment) =>

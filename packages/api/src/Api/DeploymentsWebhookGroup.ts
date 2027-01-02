@@ -55,6 +55,7 @@ export const DeploymentsWebhookGroupLive = HttpApiBuilder.group(
             String(apiKey.id)
           ).pipe(
             Effect.provideService(OwnerId, apiKey.userId),
+            // A key only works for a project its user owns; the response is the same as for an invalid key
             Effect.catchTag("ProjectNotFound", () => Effect.fail(new InvalidApiKey({ message: "Invalid API key" })))
           )
 
@@ -62,7 +63,7 @@ export const DeploymentsWebhookGroupLive = HttpApiBuilder.group(
           yield* broadcastService.sendToUser(String(apiKey.userId), {
             action: "deployment-created",
             message: {
-              projectId: String(apiKey.projectId),
+              projectId: String(deployment.projectId),
               deployment: {
                 id: deployment.id,
                 environmentId: deployment.environmentId,
