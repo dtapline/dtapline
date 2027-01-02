@@ -1,5 +1,13 @@
 # @dtapline/api
 
+## 0.4.2
+
+### Patch Changes
+
+- [#31](https://github.com/dtapline/dtapline/pull/31) [`2a82e67`](https://github.com/dtapline/dtapline/commit/2a82e676c6b8e5acc3339bb74d237faa42d83ab7) Thanks @floydspace! - Make the API server port configurable via the `PORT` environment variable (default 3000 when unset). The startup banner now prints the actual port, and an empty or invalid `PORT` fails with a readable configuration error.
+
+- [#33](https://github.com/dtapline/dtapline/pull/33) [`e1d73f0`](https://github.com/dtapline/dtapline/commit/e1d73f084c88a8a05c40b4b9169ce7b88c5d41bc) Thanks @floydspace! - Require authentication on API routes and scope project, environment, service, API key and version pattern access to the owning user. The deployment webhook only accepts an API key for a project owned by the key's user.
+
 ## 0.4.1
 
 ### Patch Changes
