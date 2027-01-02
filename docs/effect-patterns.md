@@ -109,7 +109,7 @@ The handlers provide it from `CurrentUser` with `asOwner` (`packages/api/src/Uti
 
 The webhook has no `CurrentUser`: it uses `Effect.provideService(OwnerId, apiKey.userId)`. The tests use `asOwner(userId)` from `packages/api/test/_owner.ts`.
 
-Services, deployments, API keys and version patterns store only the id of their project, so their methods take `(projectId, id)`. For an endpoint with a `:projectId` in its path, the project is looked up by the service when the handler uses `MatrixService`, `ComparisonService` or `DeploymentService` (`getMatrix`, `compareEnvironments` and the webhook pass the project id on), and by the handler otherwise. In the second case the handler starts with `projectsRepo.findById(projectId)`, binds the project it returns and passes `project.id` on (this is `updateService` in `packages/api/src/Api/ServicesGroup.ts`):
+Services, deployments, API keys and version patterns store only the id of their project, so their methods take `(projectId, id)`. For an endpoint with a `:projectId` in its path, the project is looked up by the service for `getMatrix`, `compareEnvironments` and `processWebhook` (the handler passes the project id on), and by the handler for `getDeployment` and every other handler. In the second case the handler starts with `projectsRepo.findById(projectId)`, binds the project it returns and passes `project.id` on (this is `updateService` in `packages/api/src/Api/ServicesGroup.ts`):
 
 ```typescript
 .handle("updateService", ({ path: { projectId, serviceId }, payload }) =>
@@ -120,7 +120,7 @@ Services, deployments, API keys and version patterns store only the id of their 
   })))
 ```
 
-A handler backed by a service passes the project id on and the service looks the project up (`getMatrix` in `packages/api/src/Api/ProjectsGroup.ts`):
+A handler backed by `getMatrix`, `compareEnvironments` or `processWebhook` passes the project id on and the service looks the project up (`getMatrix` in `packages/api/src/Api/ProjectsGroup.ts`):
 
 ```typescript
 .handle("getMatrix", ({ path: { projectId } }) =>

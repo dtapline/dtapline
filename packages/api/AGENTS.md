@@ -57,21 +57,21 @@ src/
 ## Adding New Endpoints
 
 1. Define endpoint in `packages/domain/src/Api.ts` (new groups declare `.middleware(AuthenticationMiddleware)`, see `packages/domain/src/Middlewares.ts`)
-2. Implement handler in appropriate group file. `asOwner(...)` (`src/Utils/AsOwner.ts`) is applied at the handler boundary, to every handler of the owner-scoped groups (projects, environments, services, apiKeys, versionPatterns); services and repositories only require `OwnerId` in their types and never apply it. For a `:projectId` path, a handler backed by `MatrixService`, `ComparisonService` or `DeploymentService` passes `projectId` to the service, which finds the project; any other handler starts with `const project = yield* projectsRepo.findById(projectId)` and passes `project.id` on
+2. Implement handler in appropriate group file. `asOwner(...)` (`src/Utils/AsOwner.ts`) is applied at the handler boundary, to every handler of the owner-scoped groups (projects, environments, services, apiKeys, versionPatterns); services and repositories only require `OwnerId` in their types and never apply it. For a `:projectId` path, `getMatrix`, `compareEnvironments` and `processWebhook` find the project inside the service (the handler passes `projectId` on); `getDeployment` and every other `:projectId` handler start with `const project = yield* projectsRepo.findById(projectId)` and pass `project.id` on
 3. See [../../docs/effect-patterns.md](../../docs/effect-patterns.md#current-user-and-owner) for `CurrentUser` and `OwnerId` (repositories never import either middleware or `CurrentUser`)
 
 Example:
 
 ```typescript
 // In a group of the owner-scoped groups, e.g. ProjectsGroup.ts: every handler is wrapped in asOwner.
-// A handler backed by a service passes the project id on; the service finds the project
+// A handler backed by getMatrix, compareEnvironments or processWebhook passes the project id on; the service finds the project
 .handle("getMatrix", ({ path: { projectId } }) =>
   asOwner(Effect.gen(function* () {
     return yield* matrixService.getMatrix(projectId)
   }))
 )
 
-// A handler without a service finds the project itself and passes project.id on
+// Any other :projectId handler finds the project itself and passes project.id on
 .handle("myProjectEndpoint", ({ path: { projectId }, payload }) =>
   asOwner(Effect.gen(function* () {
     const project = yield* projectsRepo.findById(projectId)
