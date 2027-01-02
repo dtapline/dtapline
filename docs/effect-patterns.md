@@ -97,7 +97,7 @@ The API boundary and the data layer are separate:
 
 The methods of `ProjectsRepository` and `EnvironmentsRepository` require `OwnerId` from the Effect context (it appears in their `R` type) and use it in every filter and insert: `findById(projectId)`, `list()`, `create(input)`. A project or environment of someone else fails with the same not-found error as one that does not exist. Because the requirement is in the type, running these methods where no owner is provided does not compile.
 
-The handlers provide it from `CurrentUser` with `asOwner` (`packages/api/src/Utils/AsOwner.ts`), which has no other lookup and no cast. The result requires `CurrentUser`, which `AuthenticationMiddleware` provides:
+The handlers provide it from `CurrentUser` with `asOwner` (`packages/api/src/Utils/AsOwner.ts`), which has no other lookup and no cast. The result requires `CurrentUser`, which `AuthenticationMiddleware` provides. `asOwner` is applied at the handler boundary, to every handler of the owner-scoped groups (projects, environments, services, apiKeys, versionPatterns), whether or not the handler strictly needs it; services and repositories only require `OwnerId` in their types and never apply it:
 
 ```typescript
 .handle("listEnvironments", () =>
@@ -109,7 +109,7 @@ The handlers provide it from `CurrentUser` with `asOwner` (`packages/api/src/Uti
 
 The webhook has no `CurrentUser`: it uses `Effect.provideService(OwnerId, apiKey.userId)`. The tests use `asOwner(userId)` from `packages/api/test/_owner.ts`.
 
-Services, deployments, API keys and version patterns store only the id of their project, so their methods take `(projectId, id)`. The handler of an endpoint with a `:projectId` in its path starts with `projectsRepo.findById(projectId)`, binds the project it returns and passes `project.id` on (this is `updateService` in `packages/api/src/Api/ServicesGroup.ts`):
+Services, deployments, API keys and version patterns store only the id of their project, so their methods take `(projectId, id)`. For an endpoint with a `:projectId` in its path, the project is looked up by the service when the handler uses `MatrixService`, `ComparisonService` or `DeploymentService` (`getMatrix`, `compareEnvironments` and the webhook pass the project id on), and by the handler otherwise. In the second case the handler starts with `projectsRepo.findById(projectId)`, binds the project it returns and passes `project.id` on (this is `updateService` in `packages/api/src/Api/ServicesGroup.ts`):
 
 ```typescript
 .handle("updateService", ({ path: { projectId, serviceId }, payload }) =>
@@ -117,6 +117,16 @@ Services, deployments, API keys and version patterns store only the id of their 
     const project = yield* projectsRepo.findById(projectId) // fails with ProjectNotFound unless the owner has the project
     const service = yield* servicesRepo.update(project.id, serviceId, payload)
     return { service }
+  })))
+```
+
+A handler backed by a service passes the project id on and the service looks the project up (`getMatrix` in `packages/api/src/Api/ProjectsGroup.ts`):
+
+```typescript
+.handle("getMatrix", ({ path: { projectId } }) =>
+  asOwner(Effect.gen(function*() {
+    const matrix = yield* matrixService.getMatrix(projectId) // the service calls projectsRepo.findById(projectId)
+    // ...
   })))
 ```
 
