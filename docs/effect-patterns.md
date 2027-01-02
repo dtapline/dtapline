@@ -90,22 +90,33 @@ HttpApiEndpoint.get("getById", "/todos/:id")
 
 ## Current User and Owner
 
-The middlewares are defined in `packages/domain/src/Middlewares.ts`:
+The API boundary and the data layer are separate:
 
-- `Authentication` requires a session and provides `CurrentUser` (the user, with its role) to the handlers. Every group declares it, except `auth` (Better Auth) and `deploymentsWebhook` (API key).
-- `OwnerScope` provides `OwnerId` (the id of the current user) from `CurrentUser`, without another lookup. It runs inside `Authentication`: the middleware declared last runs first, so declare `.middleware(OwnerScope)` before `.middleware(Authentication)`.
-- `DemoUserMiddleware` is applied once, on `DtaplineApi`.
+- `packages/domain/src/Middlewares.ts` (shared with the UI) defines `Authentication`, which requires a session and provides `CurrentUser` (the user, with its role) to the handlers, and `DemoUserMiddleware`, which is applied once, on `DtaplineApi`. Every group declares `Authentication`, except `auth` (Better Auth) and `deploymentsWebhook` (API key).
+- `OwnerId` is defined in the data layer, in `packages/api/src/Repositories/OwnerId.ts`. It is the id of the user whose data an operation works on. Repositories (and the services that use them) import only this. They never import the middleware definitions or `CurrentUser`.
 
-`OwnerId` is the user whose data an operation works on. The methods of `ProjectsRepository` and `EnvironmentsRepository` require it from the Effect context (it appears in their `R` type) and use it in every filter and insert: `findById(projectId)`, `list()`, `create(input)`. A project or environment of someone else fails with the same not-found error as one that does not exist. Because the requirement is in the type, calling these methods where no owner is provided does not compile. Where there is no `OwnerScope`, provide it explicitly (the webhook uses `Effect.provideService(OwnerId, apiKey.userId)`, the tests use `asOwner(userId)` from `packages/api/test/_owner.ts`).
+The methods of `ProjectsRepository` and `EnvironmentsRepository` require `OwnerId` from the Effect context (it appears in their `R` type) and use it in every filter and insert: `findById(projectId)`, `list()`, `create(input)`. A project or environment of someone else fails with the same not-found error as one that does not exist. Because the requirement is in the type, running these methods where no owner is provided does not compile.
+
+The handlers provide it from `CurrentUser` with `asOwner` (`packages/api/src/Utils/AsOwner.ts`), which has no other lookup and no cast. The result requires `CurrentUser`, which `Authentication` provides:
+
+```typescript
+.handle("listEnvironments", () =>
+  asOwner(Effect.gen(function*() {
+    const environments = yield* environmentsRepo.list(false)
+    return { environments }
+  })))
+```
+
+The webhook has no `CurrentUser`: it uses `Effect.provideService(OwnerId, apiKey.userId)`. The tests use `asOwner(userId)` from `packages/api/test/_owner.ts`.
 
 Services, deployments, API keys and version patterns store only the id of their project, so their methods take `(projectId, id)`. The handler of an endpoint with a `:projectId` in its path starts with `projectsRepo.findById(projectId)`, which also provides the project:
 
 ```typescript
 .handle("getService", ({ path: { projectId, serviceId } }) =>
-  Effect.gen(function*() {
+  asOwner(Effect.gen(function*() {
     yield* projectsRepo.findById(projectId) // fails with ProjectNotFound unless the owner has the project
     return yield* servicesRepo.findById(projectId, serviceId)
-  }))
+  })))
 ```
 
 ## Workspace Dependencies
