@@ -50,7 +50,7 @@ describe("Authentication of the API definition", () => {
 
   it("applies the authentication middleware to every endpoint that is not public", () => {
     const withoutAuthentication = protectedEndpoints
-      .filter((endpoint) => !endpoint.middleware.includes("Authentication"))
+      .filter((endpoint) => !endpoint.middleware.includes("AuthenticationMiddleware"))
       .map((endpoint) => endpoint.name)
     expect(withoutAuthentication).toEqual([])
   })
@@ -58,7 +58,7 @@ describe("Authentication of the API definition", () => {
   it("does not apply the authentication middleware to the public endpoints", () => {
     const withAuthentication = endpoints
       .filter((endpoint) => endpoint.name in publicEndpoints)
-      .filter((endpoint) => endpoint.middleware.includes("Authentication"))
+      .filter((endpoint) => endpoint.middleware.includes("AuthenticationMiddleware"))
       .map((endpoint) => endpoint.name)
     expect(withAuthentication).toEqual([])
   })

@@ -1,4 +1,4 @@
-import { Authentication } from "@dtapline/domain/Middlewares"
+import { AuthenticationMiddleware } from "@dtapline/domain/Middlewares"
 import { HttpServerRequest } from "@effect/platform"
 import { Effect, Layer } from "effect"
 import { AuthService } from "../Services/AuthService.js"
@@ -8,7 +8,7 @@ import { AuthService } from "../Services/AuthService.js"
  * Accepts exactly what `AuthService` accepts: the Better Auth session cookie.
  */
 export const AuthenticationMiddlewareLive = Layer.effect(
-  Authentication,
+  AuthenticationMiddleware,
   Effect.gen(function*() {
     const authService = yield* AuthService
 

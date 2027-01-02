@@ -92,12 +92,12 @@ HttpApiEndpoint.get("getById", "/todos/:id")
 
 The API boundary and the data layer are separate:
 
-- `packages/domain/src/Middlewares.ts` (shared with the UI) defines `Authentication`, which requires a session and provides `CurrentUser` (the user, with its role) to the handlers, and `DemoUserMiddleware`, which is applied once, on `DtaplineApi`. Every group declares `Authentication`, except `auth` (Better Auth) and `deploymentsWebhook` (API key).
+- `packages/domain/src/Middlewares.ts` (shared with the UI) defines `AuthenticationMiddleware`, which requires a session and provides `CurrentUser` (the user, with its role) to the handlers, and `DemoUserMiddleware`, which is applied once, on `DtaplineApi`. Every group declares `AuthenticationMiddleware`, except `auth` (Better Auth) and `deploymentsWebhook` (API key).
 - `OwnerId` is defined in the data layer, in `packages/api/src/Repositories/OwnerId.ts`. It is the id of the user whose data an operation works on. Repositories (and the services that use them) import only this. They never import the middleware definitions or `CurrentUser`.
 
 The methods of `ProjectsRepository` and `EnvironmentsRepository` require `OwnerId` from the Effect context (it appears in their `R` type) and use it in every filter and insert: `findById(projectId)`, `list()`, `create(input)`. A project or environment of someone else fails with the same not-found error as one that does not exist. Because the requirement is in the type, running these methods where no owner is provided does not compile.
 
-The handlers provide it from `CurrentUser` with `asOwner` (`packages/api/src/Utils/AsOwner.ts`), which has no other lookup and no cast. The result requires `CurrentUser`, which `Authentication` provides:
+The handlers provide it from `CurrentUser` with `asOwner` (`packages/api/src/Utils/AsOwner.ts`), which has no other lookup and no cast. The result requires `CurrentUser`, which `AuthenticationMiddleware` provides:
 
 ```typescript
 .handle("listEnvironments", () =>
