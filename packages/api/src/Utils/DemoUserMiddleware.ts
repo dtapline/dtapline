@@ -1,14 +1,12 @@
-import { CurrentUser, DemoUserMiddleware } from "@dtapline/domain/Middlewares"
+import { DemoUserMiddleware } from "@dtapline/domain/Middlewares"
 import { HttpServerRequest } from "@effect/platform"
-import { Effect, Layer, Option } from "effect"
+import { Effect, Layer } from "effect"
 import { AuthorizationService } from "../Services/AuthorizationService.js"
-import { AuthService } from "../Services/AuthService.js"
 
 export const DemoUserMiddlewareLive = Layer.effect(
   DemoUserMiddleware,
   Effect.gen(function*() {
-    const authService = yield* AuthService
-    const authorizationService = yield* AuthorizationService
+    const authService = yield* AuthorizationService
 
     // Middleware implementation as an Effect
     // that can access the `HttpServerRequest` context.
@@ -31,16 +29,9 @@ export const DemoUserMiddlewareLive = Layer.effect(
         return
       }
 
-      // Behind the `Authentication` middleware the user is already known. The Better Auth and webhook
-      // groups do not require a session: without one there is no demo user to block.
-      const currentUser = yield* Effect.serviceOption(CurrentUser)
-      const user = Option.isSome(currentUser)
-        ? currentUser
-        : yield* authService.getCurrentUser(request).pipe(Effect.option)
-
-      if (Option.isSome(user)) {
-        yield* authorizationService.requireWriteAccess(user.value)
-      }
+      yield* authService.requireWriteAccess(request).pipe(
+        Effect.catchTag("Unauthorized", () => Effect.void) // Ignore unauthorized errors, let auth middleware handle it
+      )
     })
   })
 )

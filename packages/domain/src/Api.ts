@@ -39,7 +39,6 @@ export class DeploymentsWebhookGroup extends HttpApiGroup.make("deploymentsWebho
       .addError(Errors.ValidationError, { status: 400 })
       .addError(Errors.DatabaseError, { status: 500 })
   )
-  .middleware(DemoUserMiddleware)
 {}
 
 // ============================================================================
@@ -220,8 +219,6 @@ export class ProjectsGroup extends HttpApiGroup.make("projects")
       .addError(Errors.EnvironmentNotFound, { status: 404 })
       .addError(Errors.DatabaseError, { status: 500 })
   )
-  // Middleware declared last runs first: authenticate, then gate the writes of demo users
-  .middleware(DemoUserMiddleware)
   .middleware(Authentication)
 {}
 
@@ -310,7 +307,6 @@ export class EnvironmentsGroup extends HttpApiGroup.make("environments")
       .addError(Errors.EnvironmentHasDeployments, { status: 409 })
       .addError(Errors.DatabaseError, { status: 500 })
   )
-  .middleware(DemoUserMiddleware)
   .middleware(Authentication)
 {}
 
@@ -394,7 +390,6 @@ export class ServicesGroup extends HttpApiGroup.make("services")
       .addError(Errors.ServiceHasDeployments, { status: 409 })
       .addError(Errors.DatabaseError, { status: 500 })
   )
-  .middleware(DemoUserMiddleware)
   .middleware(Authentication)
 {}
 
@@ -439,7 +434,6 @@ export class ApiKeysGroup extends HttpApiGroup.make("apiKeys")
       .addError(Errors.ApiKeyNotFound, { status: 404 })
       .addError(Errors.DatabaseError, { status: 500 })
   )
-  .middleware(DemoUserMiddleware)
   .middleware(Authentication)
 {}
 
@@ -477,7 +471,6 @@ export class VersionPatternsGroup extends HttpApiGroup.make("versionPatterns")
       .addError(Errors.ValidationError, { status: 400 })
       .addError(Errors.DatabaseError, { status: 500 })
   )
-  .middleware(DemoUserMiddleware)
   .middleware(Authentication)
 {}
 
@@ -492,7 +485,6 @@ export class UserGroup extends HttpApiGroup.make("user")
       .addError(Errors.Unauthorized, { status: 401 })
       .addError(Errors.DatabaseError, { status: 500 })
   )
-  .middleware(DemoUserMiddleware)
   .middleware(Authentication)
 {}
 
@@ -519,7 +511,6 @@ export class AuthGroup extends HttpApiGroup.make("auth")
     HttpApiEndpoint.post("handleAuthPost", "/api/auth/*")
       .addError(Errors.DatabaseError, { status: 500 })
   )
-  .middleware(DemoUserMiddleware)
 {}
 
 // ============================================================================
@@ -535,4 +526,5 @@ export class DtaplineApi extends HttpApi.make("dtapline-api")
   .add(ApiKeysGroup)
   .add(VersionPatternsGroup)
   .add(UserGroup)
+  .middleware(DemoUserMiddleware) // Apply demo user middleware to all endpoints
 {}

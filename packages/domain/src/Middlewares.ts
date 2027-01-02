@@ -32,8 +32,9 @@ export class Authentication extends HttpApiMiddleware.Tag<Authentication>()("Aut
  * This provides a cleaner authorization approach than checking `requireWriteAccess`
  * in every single endpoint handler.
  *
- * On the groups behind `Authentication` it runs after it. Better Auth and webhook requests
- * have no required session: without one there is no demo user to block.
+ * Applied to the whole API, so it runs before the middleware of the groups and resolves the session itself.
+ * Without a session there is no demo user to block: the request goes on, and `Authentication` answers
+ * with 401 where a session is required.
  */
 export class DemoUserMiddleware extends HttpApiMiddleware.Tag<DemoUserMiddleware>()("DemoUserMiddleware", {
   failure: Forbidden
