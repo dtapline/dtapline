@@ -2,9 +2,11 @@ import type { ApiKeyResponse } from "@dtapline/domain/ApiKey"
 import type { Project } from "@dtapline/domain/Project"
 import { it } from "@effect/vitest"
 import { Effect } from "effect"
+import { ObjectId } from "mongodb"
 import { describe, expect } from "vitest"
+import { seedAccount } from "./_accounts.js"
 import type { TestApp } from "./_testApp.js"
-import { authRequest, bearerRequest, setupTestApp, signUp } from "./_testApp.js"
+import { authRequest, bearerRequest, setupTestApp, setupTestServer, signUp } from "./_testApp.js"
 
 /**
  * Smoke tests for the Deployment Webhook endpoint.
@@ -15,6 +17,7 @@ import { authRequest, bearerRequest, setupTestApp, signUp } from "./_testApp.js"
  * - POST /api/v1/deployments without auth → 401
  * - POST /api/v1/deployments with invalid key → 401
  * - POST /api/v1/deployments with valid API key → 200
+ * - The key is marked as used when the request is processed, also when the processing fails
  */
 describe("Deployments Webhook Smoke Tests", () => {
   /**
@@ -131,5 +134,52 @@ describe("Deployments Webhook Smoke Tests", () => {
       expect(data.id).toBeDefined()
       // Version should be extracted from gitTag "v2.0.1" → "2.0.1"
       expect(data.version).toBe("2.0.1")
+    }))
+
+  it.scoped("marks a valid key as used when the deployment is recorded", () =>
+    Effect.gen(function*() {
+      const server = yield* setupTestServer()
+      const account = yield* seedAccount(server, "webhook-used")
+      const keys = server.db.collection("api_keys")
+      yield* Effect.promise(() =>
+        keys.updateOne({ _id: new ObjectId(account.main.apiKey.id) }, { $set: { lastUsedAt: null } })
+      )
+
+      const response = yield* bearerRequest(server.newAgent(), "POST", "/api/v1/deployments", account.main.apiKey.key, {
+        environment: "production",
+        service: "api",
+        commitSha: "0123456789ab",
+        version: "2.0.0"
+      })
+
+      expect(response.status).toBe(200)
+      const key = yield* Effect.promise(() => keys.findOne({ _id: new ObjectId(account.main.apiKey.id) }))
+      expect(key?.lastUsedAt).toBeInstanceOf(Date)
+    }))
+
+  it.scoped("marks a valid key as used when processing fails", () =>
+    Effect.gen(function*() {
+      const server = yield* setupTestServer()
+      const account = yield* seedAccount(server, "webhook-failed")
+      const keys = server.db.collection("api_keys")
+      yield* Effect.promise(() =>
+        keys.updateOne({ _id: new ObjectId(account.main.apiKey.id) }, { $set: { lastUsedAt: null } })
+      )
+      // A plan that does not allow any service: a new service cannot be created
+      yield* Effect.promise(() =>
+        server.db.collection("user").updateOne({ _id: new ObjectId(account.userId) }, { $set: { role: "demoUser" } })
+      )
+
+      const response = yield* bearerRequest(server.newAgent(), "POST", "/api/v1/deployments", account.main.apiKey.key, {
+        environment: "production",
+        service: "a-new-service",
+        commitSha: "0123456789ab",
+        version: "2.0.0"
+      })
+
+      expect(response.status).toBe(403)
+      expect((response.body as { _tag?: string })._tag).toBe("PlanLimitExceeded")
+      const key = yield* Effect.promise(() => keys.findOne({ _id: new ObjectId(account.main.apiKey.id) }))
+      expect(key?.lastUsedAt).toBeInstanceOf(Date)
     }))
 })
