@@ -1,8 +1,7 @@
-import { DtaplineApi } from "@dtapline/domain/Api"
+import { CurrentUser, DtaplineApi } from "@dtapline/domain/Api"
 import { HttpApiBuilder } from "@effect/platform"
 import { Effect } from "effect"
 import { EnvironmentsRepository } from "../Repositories/EnvironmentsRepository.js"
-import { AuthService } from "../Services/AuthService.js"
 
 /**
  * Environments API Group implementation
@@ -13,22 +12,21 @@ export const EnvironmentsGroupLive = HttpApiBuilder.group(
   "environments",
   (handlers) =>
     Effect.gen(function*() {
-      const authService = yield* AuthService
       const environmentsRepo = yield* EnvironmentsRepository
 
       return handlers
         // GET /api/v1/environments
-        .handle("listEnvironments", ({ request }) =>
+        .handle("listEnvironments", () =>
           Effect.gen(function*() {
-            const userId = yield* authService.getUserId(request)
-            const environments = yield* environmentsRepo.findByUserId(userId, false)
+            const user = yield* CurrentUser
+            const environments = yield* environmentsRepo.findByUserId(user.id, false)
             return { environments }
           }))
         // POST /api/v1/environments
-        .handle("createEnvironment", ({ payload, request }) =>
+        .handle("createEnvironment", ({ payload }) =>
           Effect.gen(function*() {
-            const userId = yield* authService.getUserId(request)
-            const environment = yield* environmentsRepo.create(userId, payload)
+            const user = yield* CurrentUser
+            const environment = yield* environmentsRepo.create(user.id, payload)
             return { environment }
           }))
         // PUT /api/v1/environments/:environmentId

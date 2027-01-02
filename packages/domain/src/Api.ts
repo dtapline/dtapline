@@ -1,6 +1,6 @@
-import { HttpApi, HttpApiEndpoint, HttpApiGroup, HttpApiMiddleware } from "@effect/platform"
+import { HttpApi, HttpApiEndpoint, HttpApiGroup, HttpApiMiddleware, HttpApiSchema } from "@effect/platform"
 import { Forbidden } from "@effect/platform/HttpApiError"
-import { Schema } from "effect"
+import { Context, Schema } from "effect"
 import { ApiKeyResponse, CreateApiKeyInput } from "./ApiKey.js"
 import { CreateDeploymentInput, Deployment, DeploymentFilters, DeploymentId } from "./Deployment.js"
 import { CreateEnvironmentInput, Environment, EnvironmentId, UpdateEnvironmentInput } from "./Environment.js"
@@ -15,6 +15,45 @@ const ProjectIdFromString = Schema.String.pipe(Schema.compose(ProjectId))
 const EnvironmentIdFromString = Schema.String.pipe(Schema.compose(EnvironmentId))
 const ServiceIdFromString = Schema.String.pipe(Schema.compose(ServiceId))
 const DeploymentIdFromString = Schema.String.pipe(Schema.compose(DeploymentId))
+
+// ============================================================================
+// Middlewares
+// ============================================================================
+
+/**
+ * The user the request is made on behalf of.
+ *
+ * Provided to the handlers of every group behind the `Authentication` middleware.
+ */
+export class CurrentUser extends Context.Tag("CurrentUser")<CurrentUser, User>() {}
+
+/**
+ * Middleware that requires a valid session (the same credential Better Auth accepts: the session cookie)
+ * and provides the session's user as `CurrentUser`.
+ *
+ * Applied to every group except `auth` (Better Auth routes) and `deploymentsWebhook` (API key).
+ * Fails with 401 when there is no valid session.
+ */
+export class Authentication extends HttpApiMiddleware.Tag<Authentication>()("Authentication", {
+  failure: Errors.Unauthorized.annotations(HttpApiSchema.annotations({ status: 401 })),
+  provides: CurrentUser
+}) {}
+
+/**
+ * Middleware that blocks non-GET requests for demo users
+ *
+ * Demo users can view all data (GET requests) but cannot create, update, or delete
+ * anything (POST, PUT, PATCH, DELETE requests).
+ *
+ * This provides a cleaner authorization approach than checking `requireWriteAccess`
+ * in every single endpoint handler.
+ *
+ * On the groups behind `Authentication` it runs after it. Better Auth and webhook requests
+ * have no required session: without one there is no demo user to block.
+ */
+export class DemoUserMiddleware extends HttpApiMiddleware.Tag<DemoUserMiddleware>()("DemoUserMiddleware", {
+  failure: Forbidden
+}) {}
 
 // ============================================================================
 // Webhook API (Public - requires API key)
@@ -39,6 +78,7 @@ export class DeploymentsWebhookGroup extends HttpApiGroup.make("deploymentsWebho
       .addError(Errors.ValidationError, { status: 400 })
       .addError(Errors.DatabaseError, { status: 500 })
   )
+  .middleware(DemoUserMiddleware)
 {}
 
 // ============================================================================
@@ -219,6 +259,9 @@ export class ProjectsGroup extends HttpApiGroup.make("projects")
       .addError(Errors.EnvironmentNotFound, { status: 404 })
       .addError(Errors.DatabaseError, { status: 500 })
   )
+  // Middleware declared last runs first: authenticate, then gate the writes of demo users
+  .middleware(DemoUserMiddleware)
+  .middleware(Authentication)
 {}
 
 // ============================================================================
@@ -306,6 +349,8 @@ export class EnvironmentsGroup extends HttpApiGroup.make("environments")
       .addError(Errors.EnvironmentHasDeployments, { status: 409 })
       .addError(Errors.DatabaseError, { status: 500 })
   )
+  .middleware(DemoUserMiddleware)
+  .middleware(Authentication)
 {}
 
 // ============================================================================
@@ -385,6 +430,8 @@ export class ServicesGroup extends HttpApiGroup.make("services")
       .addError(Errors.ServiceHasDeployments, { status: 409 })
       .addError(Errors.DatabaseError, { status: 500 })
   )
+  .middleware(DemoUserMiddleware)
+  .middleware(Authentication)
 {}
 
 // ============================================================================
@@ -427,6 +474,8 @@ export class ApiKeysGroup extends HttpApiGroup.make("apiKeys")
       .addError(Errors.ApiKeyNotFound, { status: 404 })
       .addError(Errors.DatabaseError, { status: 500 })
   )
+  .middleware(DemoUserMiddleware)
+  .middleware(Authentication)
 {}
 
 // ============================================================================
@@ -461,6 +510,8 @@ export class VersionPatternsGroup extends HttpApiGroup.make("versionPatterns")
       .addError(Errors.Unauthorized, { status: 401 })
       .addError(Errors.ValidationError, { status: 400 })
   )
+  .middleware(DemoUserMiddleware)
+  .middleware(Authentication)
 {}
 
 // ============================================================================
@@ -474,6 +525,8 @@ export class UserGroup extends HttpApiGroup.make("user")
       .addError(Errors.Unauthorized, { status: 401 })
       .addError(Errors.DatabaseError, { status: 500 })
   )
+  .middleware(DemoUserMiddleware)
+  .middleware(Authentication)
 {}
 
 // ============================================================================
@@ -499,24 +552,8 @@ export class AuthGroup extends HttpApiGroup.make("auth")
     HttpApiEndpoint.post("handleAuthPost", "/api/auth/*")
       .addError(Errors.DatabaseError, { status: 500 })
   )
+  .middleware(DemoUserMiddleware)
 {}
-
-// ============================================================================
-// Middlewares
-// ============================================================================
-
-/**
- * Middleware that blocks non-GET requests for demo users
- *
- * Demo users can view all data (GET requests) but cannot create, update, or delete
- * anything (POST, PUT, PATCH, DELETE requests).
- *
- * This provides a cleaner authorization approach than checking `requireWriteAccess`
- * in every single endpoint handler.
- */
-export class DemoUserMiddleware extends HttpApiMiddleware.Tag<DemoUserMiddleware>()("DemoUserMiddleware", {
-  failure: Forbidden
-}) {}
 
 // ============================================================================
 // Main API
@@ -531,5 +568,4 @@ export class DtaplineApi extends HttpApi.make("dtapline-api")
   .add(ApiKeysGroup)
   .add(VersionPatternsGroup)
   .add(UserGroup)
-  .middleware(DemoUserMiddleware) // Apply demo user middleware to all endpoints
 {}

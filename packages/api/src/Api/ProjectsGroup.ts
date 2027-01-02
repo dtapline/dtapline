@@ -1,4 +1,4 @@
-import { DtaplineApi } from "@dtapline/domain/Api"
+import { CurrentUser, DtaplineApi } from "@dtapline/domain/Api"
 import { DeploymentNotFound, PlanLimitExceeded } from "@dtapline/domain/Errors"
 import { RoleLimits } from "@dtapline/domain/User"
 import { HttpApiBuilder } from "@effect/platform"
@@ -7,7 +7,6 @@ import { DeploymentsRepository } from "../Repositories/DeploymentsRepository.js"
 import { EnvironmentsRepository } from "../Repositories/EnvironmentsRepository.js"
 import { ProjectsRepository } from "../Repositories/ProjectsRepository.js"
 import { ServicesRepository } from "../Repositories/ServicesRepository.js"
-import { AuthService } from "../Services/AuthService.js"
 import { ComparisonService } from "../Services/ComparisonService.js"
 import { DeploymentService } from "../Services/DeploymentService.js"
 import { MatrixService } from "../Services/MatrixService.js"
@@ -21,7 +20,6 @@ export const ProjectsGroupLive = HttpApiBuilder.group(
   "projects",
   (handlers) =>
     Effect.gen(function*() {
-      const authService = yield* AuthService
       const projectsRepo = yield* ProjectsRepository
       const environmentsRepo = yield* EnvironmentsRepository
       const servicesRepo = yield* ServicesRepository
@@ -32,17 +30,16 @@ export const ProjectsGroupLive = HttpApiBuilder.group(
 
       return handlers
         // GET /api/v1/projects
-        .handle("listProjects", ({ request }) =>
+        .handle("listProjects", () =>
           Effect.gen(function*() {
-            const userId = yield* authService.getUserId(request)
-            const projects = yield* projectsRepo.findByUserId(userId)
+            const user = yield* CurrentUser
+            const projects = yield* projectsRepo.findByUserId(user.id)
             return { projects }
           }))
         // POST /api/v1/projects
-        .handle("createProject", ({ payload, request }) =>
+        .handle("createProject", ({ payload }) =>
           Effect.gen(function*() {
-            // Get authenticated user
-            const user = yield* authService.getCurrentUser(request)
+            const user = yield* CurrentUser
 
             // Check project limit for the user's role
             const limit = RoleLimits[user.role].maxProjects

@@ -15,6 +15,7 @@ import { BroadcastLive, BroadcastServiceNoop } from "./Services/BroadcastService
 import { ComparisonServiceLive } from "./Services/ComparisonService.js"
 import { DeploymentServiceLive } from "./Services/DeploymentService.js"
 import { MatrixServiceLive } from "./Services/MatrixService.js"
+import { AuthenticationMiddlewareLive } from "./Utils/AuthenticationMiddleware.js"
 import { DemoUserMiddlewareLive } from "./Utils/DemoUserMiddleware.js"
 
 /**
@@ -87,6 +88,7 @@ const BroadcastLayerLive = Layer.unwrapEffect(
  */
 export const AppLive = DtaplineApiLive.pipe(
   Layer.provide(BroadcastLayerLive), // Provide BroadcastService (real or noop)
+  Layer.provide(AuthenticationMiddlewareLive), // Require a session on every group but Better Auth and the webhook
   Layer.provide(DemoUserMiddlewareLive),
   Layer.provide(AuthorizationServiceLive), // Provide AuthorizationService for authorization
   Layer.provide(AuthServiceLive), // Provide AuthService for authenticated endpoints

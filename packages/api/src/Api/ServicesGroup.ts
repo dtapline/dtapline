@@ -1,11 +1,10 @@
-import { DtaplineApi } from "@dtapline/domain/Api"
+import { CurrentUser, DtaplineApi } from "@dtapline/domain/Api"
 import { PlanLimitExceeded } from "@dtapline/domain/Errors"
 import { RoleLimits } from "@dtapline/domain/User"
 import { HttpApiBuilder } from "@effect/platform"
 import { Effect } from "effect"
 import { ProjectsRepository } from "../Repositories/ProjectsRepository.js"
 import { ServicesRepository } from "../Repositories/ServicesRepository.js"
-import { AuthService } from "../Services/AuthService.js"
 
 /**
  * Services API Group implementation
@@ -16,7 +15,6 @@ export const ServicesGroupLive = HttpApiBuilder.group(
   "services",
   (handlers) =>
     Effect.gen(function*() {
-      const authService = yield* AuthService
       const projectsRepo = yield* ProjectsRepository
       const servicesRepo = yield* ServicesRepository
 
@@ -30,10 +28,9 @@ export const ServicesGroupLive = HttpApiBuilder.group(
             return { services }
           }))
         // POST /api/v1/projects/:projectId/services
-        .handle("createService", ({ path: { projectId }, payload, request }) =>
+        .handle("createService", ({ path: { projectId }, payload }) =>
           Effect.gen(function*() {
-            // Get authenticated user
-            const user = yield* authService.getCurrentUser(request)
+            const user = yield* CurrentUser
 
             // Check service limit for the user's role
             const limit = RoleLimits[user.role].maxServices
