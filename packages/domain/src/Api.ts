@@ -1,10 +1,10 @@
-import { HttpApi, HttpApiEndpoint, HttpApiGroup, HttpApiMiddleware, HttpApiSchema } from "@effect/platform"
-import { Forbidden } from "@effect/platform/HttpApiError"
-import { Context, Schema } from "effect"
+import { HttpApi, HttpApiEndpoint, HttpApiGroup } from "@effect/platform"
+import { Schema } from "effect"
 import { ApiKeyResponse, CreateApiKeyInput } from "./ApiKey.js"
 import { CreateDeploymentInput, Deployment, DeploymentFilters, DeploymentId } from "./Deployment.js"
 import { CreateEnvironmentInput, Environment, EnvironmentId, UpdateEnvironmentInput } from "./Environment.js"
 import * as Errors from "./Errors.js"
+import { Authentication, DemoUserMiddleware } from "./Middlewares.js"
 import { CreateProjectInput, Project, ProjectId, UpdateProjectInput } from "./Project.js"
 import { CreateServiceInput, Service, ServiceId, UpdateServiceInput } from "./Service.js"
 import { User } from "./User.js"
@@ -15,45 +15,6 @@ const ProjectIdFromString = Schema.String.pipe(Schema.compose(ProjectId))
 const EnvironmentIdFromString = Schema.String.pipe(Schema.compose(EnvironmentId))
 const ServiceIdFromString = Schema.String.pipe(Schema.compose(ServiceId))
 const DeploymentIdFromString = Schema.String.pipe(Schema.compose(DeploymentId))
-
-// ============================================================================
-// Middlewares
-// ============================================================================
-
-/**
- * The user the request is made on behalf of.
- *
- * Provided to the handlers of every group behind the `Authentication` middleware.
- */
-export class CurrentUser extends Context.Tag("CurrentUser")<CurrentUser, User>() {}
-
-/**
- * Middleware that requires a valid session (the same credential Better Auth accepts: the session cookie)
- * and provides the session's user as `CurrentUser`.
- *
- * Applied to every group except `auth` (Better Auth routes) and `deploymentsWebhook` (API key).
- * Fails with 401 when there is no valid session.
- */
-export class Authentication extends HttpApiMiddleware.Tag<Authentication>()("Authentication", {
-  failure: Errors.Unauthorized.annotations(HttpApiSchema.annotations({ status: 401 })),
-  provides: CurrentUser
-}) {}
-
-/**
- * Middleware that blocks non-GET requests for demo users
- *
- * Demo users can view all data (GET requests) but cannot create, update, or delete
- * anything (POST, PUT, PATCH, DELETE requests).
- *
- * This provides a cleaner authorization approach than checking `requireWriteAccess`
- * in every single endpoint handler.
- *
- * On the groups behind `Authentication` it runs after it. Better Auth and webhook requests
- * have no required session: without one there is no demo user to block.
- */
-export class DemoUserMiddleware extends HttpApiMiddleware.Tag<DemoUserMiddleware>()("DemoUserMiddleware", {
-  failure: Forbidden
-}) {}
 
 // ============================================================================
 // Webhook API (Public - requires API key)

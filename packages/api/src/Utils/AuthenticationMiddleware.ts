@@ -1,4 +1,4 @@
-import { Authentication } from "@dtapline/domain/Api"
+import { Authentication } from "@dtapline/domain/Middlewares"
 import { HttpServerRequest } from "@effect/platform"
 import { Effect, Layer } from "effect"
 import { AuthService } from "../Services/AuthService.js"

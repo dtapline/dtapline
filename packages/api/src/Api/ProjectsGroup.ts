@@ -1,5 +1,6 @@
-import { CurrentUser, DtaplineApi } from "@dtapline/domain/Api"
+import { DtaplineApi } from "@dtapline/domain/Api"
 import { PlanLimitExceeded } from "@dtapline/domain/Errors"
+import { CurrentUser } from "@dtapline/domain/Middlewares"
 import { RoleLimits } from "@dtapline/domain/User"
 import { HttpApiBuilder } from "@effect/platform"
 import { Effect } from "effect"

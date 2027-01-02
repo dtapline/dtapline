@@ -1,4 +1,5 @@
-import { CurrentUser, DtaplineApi } from "@dtapline/domain/Api"
+import { DtaplineApi } from "@dtapline/domain/Api"
+import { CurrentUser } from "@dtapline/domain/Middlewares"
 import { testPattern } from "@dtapline/domain/Utils/VersionExtractor"
 import { HttpApiBuilder } from "@effect/platform"
 import { Effect } from "effect"
