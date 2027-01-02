@@ -149,7 +149,7 @@ Authorization: Bearer cm_xxxxxxxxxxxxx
 - Server validates key against hashed version
 - Checks key hasn't expired
 - Verifies required scope
-- Updates lastUsedAt timestamp
+- Updates lastUsedAt timestamp once the project is found for the key's user, before the deployment is processed
 
 ## Database Schema
 

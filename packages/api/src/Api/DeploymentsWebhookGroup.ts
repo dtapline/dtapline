@@ -3,6 +3,7 @@ import { InvalidApiKey, UnauthorizedApiKey } from "@dtapline/domain/Errors"
 import { HttpApiBuilder } from "@effect/platform"
 import { Effect } from "effect"
 import { ApiKeysRepository } from "../Repositories/ApiKeysRepository.js"
+import { OwnerId } from "../Repositories/OwnerId.js"
 import { BroadcastService } from "../Services/BroadcastService.js"
 import { DeploymentService } from "../Services/DeploymentService.js"
 
@@ -46,22 +47,23 @@ export const DeploymentsWebhookGroupLive = HttpApiBuilder.group(
             )
           }
 
-          // 4. Update last used timestamp (ignore failures)
-          yield* apiKeysRepo.updateLastUsed(String(apiKey.id)).pipe(
-            Effect.catchAll(() => Effect.void)
-          )
-
-          // 5. Process the deployment webhook
+          // 4. Process the deployment webhook on the data of the key's user.
+          // The key only works for a project that user owns.
           const deployment = yield* deploymentService.processWebhook(
             String(apiKey.projectId),
-            payload
+            payload,
+            String(apiKey.id)
+          ).pipe(
+            Effect.provideService(OwnerId, apiKey.userId),
+            // A key only works for a project its user owns; the response is the same as for an invalid key
+            Effect.catchTag("ProjectNotFound", () => Effect.fail(new InvalidApiKey({ message: "Invalid API key" })))
           )
 
-          // 6. Broadcast deployment update to connected WebSocket clients
+          // 5. Broadcast deployment update to the connected WebSocket clients of the project owner
           yield* broadcastService.sendToUser(String(apiKey.userId), {
             action: "deployment-created",
             message: {
-              projectId: String(apiKey.projectId),
+              projectId: String(deployment.projectId),
               deployment: {
                 id: deployment.id,
                 environmentId: deployment.environmentId,

@@ -1,7 +1,6 @@
 import { DtaplineApi } from "@dtapline/domain/Api"
+import { CurrentUser } from "@dtapline/domain/Middlewares"
 import { HttpApiBuilder } from "@effect/platform"
-import { Effect } from "effect"
-import { AuthService } from "../Services/AuthService.js"
 
 /**
  * User API Group Handler
@@ -10,11 +9,5 @@ import { AuthService } from "../Services/AuthService.js"
 export const UserGroupLive = HttpApiBuilder.group(
   DtaplineApi,
   "user",
-  (handlers) =>
-    handlers.handle("getCurrentUser", ({ request }) =>
-      Effect.gen(function*() {
-        const authService = yield* AuthService
-        const user = yield* authService.getCurrentUser(request)
-        return user
-      }))
+  (handlers) => handlers.handle("getCurrentUser", () => CurrentUser)
 )

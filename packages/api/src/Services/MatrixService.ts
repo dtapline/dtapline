@@ -6,6 +6,7 @@ import { Context, Effect, Layer } from "effect"
 import { DeploymentsRepository } from "../Repositories/DeploymentsRepository.js"
 import type { CurrentDeployment } from "../Repositories/DeploymentsRepository.js"
 import { EnvironmentsRepository } from "../Repositories/EnvironmentsRepository.js"
+import type { OwnerId } from "../Repositories/OwnerId.js"
 import { ProjectsRepository } from "../Repositories/ProjectsRepository.js"
 import { ServicesRepository } from "../Repositories/ServicesRepository.js"
 
@@ -44,10 +45,12 @@ export class MatrixService extends Context.Tag("MatrixService")<
     /**
      * Get the deployment matrix for a project
      * Returns a 2D grid of current deployment state
+     *
+     * The project and the environments are those of the owner (`OwnerId` in the context)
      */
     readonly getMatrix: (
       projectId: string
-    ) => Effect.Effect<DeploymentMatrix, ProjectNotFound | DatabaseError>
+    ) => Effect.Effect<DeploymentMatrix, ProjectNotFound | DatabaseError, OwnerId>
 
     /**
      * Get the current deployment state as a flat list
@@ -55,7 +58,7 @@ export class MatrixService extends Context.Tag("MatrixService")<
      */
     readonly getCurrentState: (
       projectId: string
-    ) => Effect.Effect<ReadonlyArray<CurrentDeployment>, ProjectNotFound | DatabaseError>
+    ) => Effect.Effect<ReadonlyArray<CurrentDeployment>, ProjectNotFound | DatabaseError, OwnerId>
   }
 >() {}
 
@@ -77,7 +80,7 @@ export const MatrixServiceLive = Layer.effect(
           const project = yield* projectsRepo.findById(projectId)
 
           // 2. Get all user's global environments (excluding archived)
-          const allEnvironments = yield* environmentsRepo.findByUserId(project.userId, false)
+          const allEnvironments = yield* environmentsRepo.list(false)
 
           // 3. Filter environments based on project's selectedEnvironmentIds
           const environments = project.selectedEnvironmentIds
@@ -85,10 +88,10 @@ export const MatrixServiceLive = Layer.effect(
             : allEnvironments
 
           // 4. Get all services (excluding archived)
-          const services = yield* servicesRepo.findByProjectId(projectId, false)
+          const services = yield* servicesRepo.findByProjectId(project.id, false)
 
           // 5. Get current deployment state
-          const currentDeployments = yield* deploymentsRepo.getCurrentState(projectId)
+          const currentDeployments = yield* deploymentsRepo.getCurrentState(project.id)
 
           // 6. Create lookup map for fast access: environmentId_serviceId -> deployment
           const deploymentMap = new Map<string, CurrentDeployment>()
@@ -128,10 +131,10 @@ export const MatrixServiceLive = Layer.effect(
       getCurrentState: (projectId) =>
         Effect.gen(function*() {
           // 1. Verify project exists
-          yield* projectsRepo.findById(projectId)
+          const project = yield* projectsRepo.findById(projectId)
 
           // 2. Get current deployment state
-          const currentDeployments = yield* deploymentsRepo.getCurrentState(projectId)
+          const currentDeployments = yield* deploymentsRepo.getCurrentState(project.id)
 
           return currentDeployments
         })

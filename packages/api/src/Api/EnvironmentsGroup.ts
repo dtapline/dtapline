@@ -2,7 +2,7 @@ import { DtaplineApi } from "@dtapline/domain/Api"
 import { HttpApiBuilder } from "@effect/platform"
 import { Effect } from "effect"
 import { EnvironmentsRepository } from "../Repositories/EnvironmentsRepository.js"
-import { AuthService } from "../Services/AuthService.js"
+import { asOwner } from "../Utils/AsOwner.js"
 
 /**
  * Environments API Group implementation
@@ -13,37 +13,41 @@ export const EnvironmentsGroupLive = HttpApiBuilder.group(
   "environments",
   (handlers) =>
     Effect.gen(function*() {
-      const authService = yield* AuthService
       const environmentsRepo = yield* EnvironmentsRepository
 
       return handlers
         // GET /api/v1/environments
-        .handle("listEnvironments", ({ request }) =>
-          Effect.gen(function*() {
-            const userId = yield* authService.getUserId(request)
-            const environments = yield* environmentsRepo.findByUserId(userId, false)
+        .handle("listEnvironments", () =>
+          asOwner(Effect.gen(function*() {
+            const environments = yield* environmentsRepo.list(false)
             return { environments }
-          }))
+          })))
         // POST /api/v1/environments
-        .handle("createEnvironment", ({ payload, request }) =>
-          Effect.gen(function*() {
-            const userId = yield* authService.getUserId(request)
-            const environment = yield* environmentsRepo.create(userId, payload)
+        .handle("createEnvironment", ({ payload }) =>
+          asOwner(Effect.gen(function*() {
+            const environment = yield* environmentsRepo.create(payload)
             return { environment }
-          }))
+          })))
         // PUT /api/v1/environments/:environmentId
         .handle("updateEnvironment", ({ path: { environmentId }, payload }) =>
-          Effect.gen(function*() {
+          asOwner(Effect.gen(function*() {
             const environment = yield* environmentsRepo.update(environmentId, payload)
             return { environment }
-          }))
+          })))
         // PUT /api/v1/environments/:environmentId/reorder
         .handle("reorderEnvironment", ({ path: { environmentId }, payload }) =>
-          environmentsRepo.reorder(environmentId, payload.newOrder))
+          asOwner(Effect.gen(function*() {
+            yield* environmentsRepo.reorder(environmentId, payload.newOrder)
+          })))
         // DELETE /api/v1/environments/:environmentId (soft delete/archive)
         .handle("archiveEnvironment", ({ path: { environmentId } }) =>
-          environmentsRepo.archive(environmentId))
+          asOwner(Effect.gen(function*() {
+            yield* environmentsRepo.archive(environmentId)
+          })))
         // DELETE /api/v1/environments/:environmentId/hard (hard delete)
-        .handle("deleteEnvironment", ({ path: { environmentId } }) => environmentsRepo.hardDelete(environmentId))
+        .handle("deleteEnvironment", ({ path: { environmentId } }) =>
+          asOwner(Effect.gen(function*() {
+            yield* environmentsRepo.hardDelete(environmentId)
+          })))
     })
 )

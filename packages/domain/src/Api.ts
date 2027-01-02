@@ -1,10 +1,10 @@
-import { HttpApi, HttpApiEndpoint, HttpApiGroup, HttpApiMiddleware } from "@effect/platform"
-import { Forbidden } from "@effect/platform/HttpApiError"
+import { HttpApi, HttpApiEndpoint, HttpApiGroup } from "@effect/platform"
 import { Schema } from "effect"
 import { ApiKeyResponse, CreateApiKeyInput } from "./ApiKey.js"
 import { CreateDeploymentInput, Deployment, DeploymentFilters, DeploymentId } from "./Deployment.js"
 import { CreateEnvironmentInput, Environment, EnvironmentId, UpdateEnvironmentInput } from "./Environment.js"
 import * as Errors from "./Errors.js"
+import { AuthenticationMiddleware, DemoUserMiddleware } from "./Middlewares.js"
 import { CreateProjectInput, Project, ProjectId, UpdateProjectInput } from "./Project.js"
 import { CreateServiceInput, Service, ServiceId, UpdateServiceInput } from "./Service.js"
 import { User } from "./User.js"
@@ -91,6 +91,7 @@ export class ProjectsGroup extends HttpApiGroup.make("projects")
       .addError(Errors.Unauthorized, { status: 401 })
       .addError(Errors.Forbidden, { status: 403 })
       .addError(Errors.ProjectNotFound, { status: 404 })
+      .addError(Errors.EnvironmentNotFound, { status: 404 })
       .addError(Errors.ValidationError, { status: 400 })
       .addError(Errors.DatabaseError, { status: 500 })
   )
@@ -219,6 +220,7 @@ export class ProjectsGroup extends HttpApiGroup.make("projects")
       .addError(Errors.EnvironmentNotFound, { status: 404 })
       .addError(Errors.DatabaseError, { status: 500 })
   )
+  .middleware(AuthenticationMiddleware)
 {}
 
 // ============================================================================
@@ -306,6 +308,7 @@ export class EnvironmentsGroup extends HttpApiGroup.make("environments")
       .addError(Errors.EnvironmentHasDeployments, { status: 409 })
       .addError(Errors.DatabaseError, { status: 500 })
   )
+  .middleware(AuthenticationMiddleware)
 {}
 
 // ============================================================================
@@ -356,6 +359,7 @@ export class ServicesGroup extends HttpApiGroup.make("services")
       )
       .addError(Errors.Unauthorized, { status: 401 })
       .addError(Errors.Forbidden, { status: 403 })
+      .addError(Errors.ProjectNotFound, { status: 404 })
       .addError(Errors.ServiceNotFound, { status: 404 })
       .addError(Errors.ValidationError, { status: 400 })
       .addError(Errors.DatabaseError, { status: 500 })
@@ -369,6 +373,7 @@ export class ServicesGroup extends HttpApiGroup.make("services")
       .addSuccess(Schema.Void)
       .addError(Errors.Unauthorized, { status: 401 })
       .addError(Errors.Forbidden, { status: 403 })
+      .addError(Errors.ProjectNotFound, { status: 404 })
       .addError(Errors.ServiceNotFound, { status: 404 })
       .addError(Errors.DatabaseError, { status: 500 })
   )
@@ -381,10 +386,12 @@ export class ServicesGroup extends HttpApiGroup.make("services")
       .addSuccess(Schema.Void)
       .addError(Errors.Unauthorized, { status: 401 })
       .addError(Errors.Forbidden, { status: 403 })
+      .addError(Errors.ProjectNotFound, { status: 404 })
       .addError(Errors.ServiceNotFound, { status: 404 })
       .addError(Errors.ServiceHasDeployments, { status: 409 })
       .addError(Errors.DatabaseError, { status: 500 })
   )
+  .middleware(AuthenticationMiddleware)
 {}
 
 // ============================================================================
@@ -424,9 +431,11 @@ export class ApiKeysGroup extends HttpApiGroup.make("apiKeys")
       .addSuccess(Schema.Void)
       .addError(Errors.Unauthorized, { status: 401 })
       .addError(Errors.Forbidden, { status: 403 })
+      .addError(Errors.ProjectNotFound, { status: 404 })
       .addError(Errors.ApiKeyNotFound, { status: 404 })
       .addError(Errors.DatabaseError, { status: 500 })
   )
+  .middleware(AuthenticationMiddleware)
 {}
 
 // ============================================================================
@@ -459,8 +468,11 @@ export class VersionPatternsGroup extends HttpApiGroup.make("versionPatterns")
       .setPayload(TestPatternRequest)
       .addSuccess(TestPatternResponse)
       .addError(Errors.Unauthorized, { status: 401 })
+      .addError(Errors.ProjectNotFound, { status: 404 })
       .addError(Errors.ValidationError, { status: 400 })
+      .addError(Errors.DatabaseError, { status: 500 })
   )
+  .middleware(AuthenticationMiddleware)
 {}
 
 // ============================================================================
@@ -474,6 +486,7 @@ export class UserGroup extends HttpApiGroup.make("user")
       .addError(Errors.Unauthorized, { status: 401 })
       .addError(Errors.DatabaseError, { status: 500 })
   )
+  .middleware(AuthenticationMiddleware)
 {}
 
 // ============================================================================
@@ -500,23 +513,6 @@ export class AuthGroup extends HttpApiGroup.make("auth")
       .addError(Errors.DatabaseError, { status: 500 })
   )
 {}
-
-// ============================================================================
-// Middlewares
-// ============================================================================
-
-/**
- * Middleware that blocks non-GET requests for demo users
- *
- * Demo users can view all data (GET requests) but cannot create, update, or delete
- * anything (POST, PUT, PATCH, DELETE requests).
- *
- * This provides a cleaner authorization approach than checking `requireWriteAccess`
- * in every single endpoint handler.
- */
-export class DemoUserMiddleware extends HttpApiMiddleware.Tag<DemoUserMiddleware>()("DemoUserMiddleware", {
-  failure: Forbidden
-}) {}
 
 // ============================================================================
 // Main API

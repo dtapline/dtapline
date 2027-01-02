@@ -1,4 +1,4 @@
-import { DemoUserMiddleware } from "@dtapline/domain/Api"
+import { DemoUserMiddleware } from "@dtapline/domain/Middlewares"
 import { HttpServerRequest } from "@effect/platform"
 import { Effect, Layer } from "effect"
 import { AuthorizationService } from "../Services/AuthorizationService.js"

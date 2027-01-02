@@ -13,6 +13,7 @@ import { RoleLimits } from "@dtapline/domain/User"
 import { Context, Effect, Layer, Schema } from "effect"
 import { ObjectId } from "mongodb"
 import { MongoDatabase } from "../MongoDB.js"
+import type { OwnerId } from "./OwnerId.js"
 import { ProjectsRepository } from "./ProjectsRepository.js"
 
 /**
@@ -31,6 +32,9 @@ interface ServiceDocument {
 
 /**
  * Services Repository interface
+ *
+ * Operations on an existing service take the id of the project it belongs to: a service of another
+ * project fails with ServiceNotFound, exactly like one that does not exist.
  */
 export class ServicesRepository extends Context.Tag("ServicesRepository")<
   ServicesRepository,
@@ -41,6 +45,7 @@ export class ServicesRepository extends Context.Tag("ServicesRepository")<
     ) => Effect.Effect<Service, ServiceAlreadyExists | DatabaseError>
 
     readonly findById: (
+      projectId: string,
       serviceId: string
     ) => Effect.Effect<Service, ServiceNotFound | DatabaseError>
 
@@ -59,18 +64,21 @@ export class ServicesRepository extends Context.Tag("ServicesRepository")<
       slug: string,
       name?: string,
       repositoryUrl?: string
-    ) => Effect.Effect<Service, DatabaseError | PlanLimitExceeded | ProjectNotFound>
+    ) => Effect.Effect<Service, DatabaseError | PlanLimitExceeded | ProjectNotFound, OwnerId>
 
     readonly update: (
+      projectId: string,
       serviceId: string,
       input: typeof UpdateServiceInput.Type
     ) => Effect.Effect<Service, ServiceNotFound | DatabaseError>
 
     readonly archive: (
+      projectId: string,
       serviceId: string
     ) => Effect.Effect<void, ServiceNotFound | DatabaseError>
 
     readonly hardDelete: (
+      projectId: string,
       serviceId: string
     ) => Effect.Effect<void, ServiceNotFound | ServiceHasDeployments | DatabaseError>
 
@@ -152,7 +160,7 @@ export const ServicesRepositoryLive = Layer.effect(
           return docToService({ _id: result.insertedId, ...serviceDoc })
         }),
 
-      findById: (serviceId) =>
+      findById: (projectId, serviceId) =>
         Effect.gen(function*() {
           if (!ObjectId.isValid(serviceId)) {
             return yield* Effect.fail(
@@ -164,7 +172,7 @@ export const ServicesRepositoryLive = Layer.effect(
           }
 
           const result = yield* Effect.tryPromise({
-            try: () => collection.findOne({ _id: new ObjectId(serviceId) }),
+            try: () => collection.findOne({ _id: new ObjectId(serviceId), projectId }),
             catch: (error) =>
               new DatabaseError({
                 operation: "findOne",
@@ -222,6 +230,9 @@ export const ServicesRepositoryLive = Layer.effect(
 
       getOrCreate: (projectId, slug, name, repositoryUrl) =>
         Effect.gen(function*() {
+          // The project must belong to the owner
+          const project = yield* projectsRepo.findById(projectId)
+
           // Try to find existing service
           const existing = yield* Effect.tryPromise({
             try: () => collection.findOne({ projectId, slug }),
@@ -238,9 +249,6 @@ export const ServicesRepositoryLive = Layer.effect(
           }
 
           // Before creating, check plan limits
-          // Get the project to access the userId and their role
-          const project = yield* projectsRepo.findById(projectId)
-
           // Get the user's role from the project's user
           const usersCollection = db.collection("user")
           const user = yield* Effect.tryPromise({
@@ -315,7 +323,7 @@ export const ServicesRepositoryLive = Layer.effect(
           return docToService({ _id: result.insertedId, ...serviceDoc })
         }),
 
-      update: (serviceId, input) =>
+      update: (projectId, serviceId, input) =>
         Effect.gen(function*() {
           if (!ObjectId.isValid(serviceId)) {
             return yield* Effect.fail(
@@ -335,7 +343,7 @@ export const ServicesRepositoryLive = Layer.effect(
           const result = yield* Effect.tryPromise({
             try: () =>
               collection.findOneAndUpdate(
-                { _id: new ObjectId(serviceId) },
+                { _id: new ObjectId(serviceId), projectId },
                 { $set: updateFields },
                 { returnDocument: "after" }
               ),
@@ -359,7 +367,7 @@ export const ServicesRepositoryLive = Layer.effect(
           return docToService(result)
         }),
 
-      archive: (serviceId) =>
+      archive: (projectId, serviceId) =>
         Effect.gen(function*() {
           if (!ObjectId.isValid(serviceId)) {
             return yield* Effect.fail(
@@ -373,7 +381,7 @@ export const ServicesRepositoryLive = Layer.effect(
           const result = yield* Effect.tryPromise({
             try: () =>
               collection.findOneAndUpdate(
-                { _id: new ObjectId(serviceId) },
+                { _id: new ObjectId(serviceId), projectId },
                 { $set: { archived: true } },
                 { returnDocument: "after" }
               ),
@@ -395,13 +403,33 @@ export const ServicesRepositoryLive = Layer.effect(
           }
         }),
 
-      hardDelete: (serviceId) =>
+      hardDelete: (projectId, serviceId) =>
         Effect.gen(function*() {
           if (!ObjectId.isValid(serviceId)) {
             return yield* Effect.fail(
               new ServiceNotFound({
                 serviceId,
                 message: `Invalid service ID format: ${serviceId}`
+              })
+            )
+          }
+
+          // A service of another project fails like a missing one, before its deployments are counted
+          const owned = yield* Effect.tryPromise({
+            try: () => collection.findOne({ _id: new ObjectId(serviceId), projectId }),
+            catch: (error) =>
+              new DatabaseError({
+                operation: "findOne",
+                message: "Failed to find service",
+                cause: error
+              })
+          })
+
+          if (!owned) {
+            return yield* Effect.fail(
+              new ServiceNotFound({
+                serviceId,
+                message: `Service with ID ${serviceId} not found`
               })
             )
           }
@@ -429,7 +457,7 @@ export const ServicesRepositoryLive = Layer.effect(
           }
 
           const result = yield* Effect.tryPromise({
-            try: () => collection.deleteOne({ _id: new ObjectId(serviceId) }),
+            try: () => collection.deleteOne({ _id: new ObjectId(serviceId), projectId }),
             catch: (error) =>
               new DatabaseError({
                 operation: "deleteOne",

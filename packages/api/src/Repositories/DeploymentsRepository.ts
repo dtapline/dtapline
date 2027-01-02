@@ -92,6 +92,7 @@ export class DeploymentsRepository extends Context.Tag("DeploymentsRepository")<
     ) => Effect.Effect<Deployment, DatabaseError>
 
     readonly findById: (
+      projectId: string,
       deploymentId: string
     ) => Effect.Effect<Deployment, DeploymentNotFound | DatabaseError>
 
@@ -239,10 +240,10 @@ export const DeploymentsRepositoryLive = Layer.effect(
           return docToDeployment(result)
         }),
 
-      findById: (deploymentId) =>
+      findById: (projectId, deploymentId) =>
         Effect.gen(function*() {
           const result = yield* Effect.tryPromise({
-            try: () => collection.findOne({ _id: toObjectId(deploymentId) }),
+            try: () => collection.findOne({ _id: toObjectId(deploymentId), projectId }),
             catch: (error) =>
               new DatabaseError({
                 operation: "findOne",

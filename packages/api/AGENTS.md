@@ -56,19 +56,27 @@ src/
 
 ## Adding New Endpoints
 
-1. Define endpoint in `packages/domain/src/Api.ts`
-2. Implement handler in appropriate group file
-3. See [../../docs/effect-patterns.md](../../docs/effect-patterns.md#api-endpoints)
+1. Define endpoint in `packages/domain/src/Api.ts` (new groups declare `.middleware(AuthenticationMiddleware)`, see `packages/domain/src/Middlewares.ts`)
+2. Implement handler in appropriate group file. `asOwner(...)` (`src/Utils/AsOwner.ts`) is applied at the handler boundary, to every handler of the owner-scoped groups (projects, environments, services, apiKeys, versionPatterns); services and repositories only require `OwnerId` in their types and never apply it. For a `:projectId` path, `getMatrix`, `compareEnvironments` and `processWebhook` find the project inside the service (the handler passes `projectId` on); `getDeployment` and every other `:projectId` handler start with `const project = yield* projectsRepo.findById(projectId)` and pass `project.id` on
+3. See [../../docs/effect-patterns.md](../../docs/effect-patterns.md#current-user-and-owner) for `CurrentUser` and `OwnerId` (repositories never import either middleware or `CurrentUser`)
 
 Example:
 
 ```typescript
-// In ApiGroup.ts
-return handlers.handle("myEndpoint", ({ payload }) =>
-  Effect.gen(function* () {
-    const repo = yield* MyRepository
-    return yield* repo.doSomething(payload)
-  })
+// In a group of the owner-scoped groups, e.g. ProjectsGroup.ts: every handler is wrapped in asOwner.
+// A handler backed by getMatrix, compareEnvironments or processWebhook passes the project id on; the service finds the project
+.handle("getMatrix", ({ path: { projectId } }) =>
+  asOwner(Effect.gen(function* () {
+    return yield* matrixService.getMatrix(projectId)
+  }))
+)
+
+// Any other :projectId handler finds the project itself and passes project.id on
+.handle("myProjectEndpoint", ({ path: { projectId }, payload }) =>
+  asOwner(Effect.gen(function* () {
+    const project = yield* projectsRepo.findById(projectId)
+    return yield* repo.doSomething(project.id, payload)
+  }))
 )
 ```
 

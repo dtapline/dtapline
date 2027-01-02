@@ -11,8 +11,10 @@ import type { Project } from "@dtapline/domain/Project"
 import type { Service } from "@dtapline/domain/Service"
 import { extractVersion } from "@dtapline/domain/Utils/VersionExtractor"
 import { Context, Effect, Layer } from "effect"
+import { ApiKeysRepository } from "../Repositories/ApiKeysRepository.js"
 import { DeploymentsRepository } from "../Repositories/DeploymentsRepository.js"
 import { EnvironmentsRepository } from "../Repositories/EnvironmentsRepository.js"
+import type { OwnerId } from "../Repositories/OwnerId.js"
 import { ProjectsRepository } from "../Repositories/ProjectsRepository.js"
 import { ServicesRepository } from "../Repositories/ServicesRepository.js"
 import { VersionPatternsRepository } from "../Repositories/VersionPatternsRepository.js"
@@ -32,11 +34,15 @@ export class DeploymentService extends Context.Tag("DeploymentService")<
      * - Auto-creates service if it doesn't exist
      * - Extracts version from git tag using configured patterns
      * - Records deployment
+     *
+     * The project, environments and services are those of the owner (`OwnerId` in the context).
+     * Once the project is found for the owner, the API key is marked as used, before the processing.
      */
     readonly processWebhook: (
       projectId: string,
-      input: typeof CreateDeploymentInput.Type
-    ) => Effect.Effect<Deployment, ProjectNotFound | DatabaseError | PlanLimitExceeded>
+      input: typeof CreateDeploymentInput.Type,
+      apiKeyId: string
+    ) => Effect.Effect<Deployment, ProjectNotFound | DatabaseError | PlanLimitExceeded, OwnerId>
 
     /**
      * Record a deployment manually (from API, not webhook)
@@ -47,7 +53,7 @@ export class DeploymentService extends Context.Tag("DeploymentService")<
       environmentId: string,
       serviceId: string,
       input: typeof CreateDeploymentInput.Type
-    ) => Effect.Effect<Deployment, ProjectNotFound | EnvironmentNotFound | ServiceNotFound | DatabaseError>
+    ) => Effect.Effect<Deployment, ProjectNotFound | EnvironmentNotFound | ServiceNotFound | DatabaseError, OwnerId>
 
     /**
      * Calculate diff URL for a deployment on-the-fly
@@ -55,7 +61,11 @@ export class DeploymentService extends Context.Tag("DeploymentService")<
      */
     readonly calculateDiffUrl: (
       deployment: Deployment
-    ) => Effect.Effect<string | undefined, ProjectNotFound | EnvironmentNotFound | ServiceNotFound | DatabaseError>
+    ) => Effect.Effect<
+      string | undefined,
+      ProjectNotFound | EnvironmentNotFound | ServiceNotFound | DatabaseError,
+      OwnerId
+    >
   }
 >() {}
 
@@ -65,6 +75,7 @@ export class DeploymentService extends Context.Tag("DeploymentService")<
 export const DeploymentServiceLive = Layer.effect(
   DeploymentService,
   Effect.gen(function*() {
+    const apiKeysRepo = yield* ApiKeysRepository
     const projectsRepo = yield* ProjectsRepository
     const environmentsRepo = yield* EnvironmentsRepository
     const servicesRepo = yield* ServicesRepository
@@ -98,7 +109,7 @@ export const DeploymentServiceLive = Layer.effect(
       environment: Environment,
       service: Service,
       commitSha: string
-    ): Effect.Effect<string | undefined, DatabaseError> =>
+    ): Effect.Effect<string | undefined, DatabaseError, OwnerId> =>
       Effect.gen(function*() {
         // Try service.repositoryUrl first, fall back to project.gitRepoUrl (for monorepos)
         const repositoryUrl = service.repositoryUrl ?? project.gitRepoUrl
@@ -107,7 +118,7 @@ export const DeploymentServiceLive = Layer.effect(
         }
 
         // Get all environments sorted by order to find the next one
-        const allEnvironments = yield* environmentsRepo.findByUserId(project.userId)
+        const allEnvironments = yield* environmentsRepo.list()
 
         // Filter by selected environments if project has specific ones enabled
         const projectEnvironments = project.selectedEnvironmentIds
@@ -152,43 +163,44 @@ export const DeploymentServiceLive = Layer.effect(
      * Helper: Create the deployment with version and diff URL
      */
     const createDeploymentWithMetadata = (
-      projectId: string,
       project: Project,
       environment: Environment,
       service: Service,
       input: typeof CreateDeploymentInput.Type
-    ): Effect.Effect<Deployment, DatabaseError> =>
+    ): Effect.Effect<Deployment, DatabaseError, OwnerId> =>
       Effect.gen(function*() {
         // Extract version
-        const version = yield* extractVersionFromInput(projectId, service.name, input)
+        const version = yield* extractVersionFromInput(project.id, service.name, input)
 
         // Generate diff URL
         const diffUrl = yield* generateDiffUrlForDeployment(project, environment, service, input.commitSha)
 
         // Record the deployment
-        return yield* deploymentsRepo.create(projectId, environment.id, service.id, version, {
+        return yield* deploymentsRepo.create(project.id, environment.id, service.id, version, {
           ...input,
           diffUrl
         })
       })
 
     return {
-      processWebhook: (projectId, input) =>
+      processWebhook: (projectId, input, apiKeyId) =>
         Effect.gen(function*() {
-          // 1. Verify project exists
+          // 1. Verify project exists and belongs to the owner
           const project = yield* projectsRepo.findById(projectId)
 
-          // 2. Get or create environment (auto-creation)
+          // 2. Mark the API key as used, before processing (best-effort: ignore failures)
+          yield* apiKeysRepo.updateLastUsed(apiKeyId).pipe(Effect.catchAll(() => Effect.void))
+
+          // 3. Get or create environment (auto-creation)
           const environment = yield* environmentsRepo.getOrCreate(
-            project.userId,
             input.environment,
             // Generate display name: "production" -> "Production"
             input.environment.charAt(0).toUpperCase() + input.environment.slice(1)
           )
 
-          // 3. Get or create service (auto-creation)
+          // 4. Get or create service (auto-creation)
           const service = yield* servicesRepo.getOrCreate(
-            projectId,
+            project.id,
             input.service,
             // Generate display name: "api-server" -> "Api Server"
             input.service
@@ -197,32 +209,32 @@ export const DeploymentServiceLive = Layer.effect(
               .join(" ")
           )
 
-          // 4. Auto-set service icon from CI/CD platform if not already set
+          // 5. Auto-set service icon from CI/CD platform if not already set
           if (!service.iconUrl && input.cicdPlatform) {
             const iconUrl = getCICDIcon(input.cicdPlatform)
             if (iconUrl) {
               // Best-effort: ignore errors if icon update fails
-              yield* servicesRepo.update(service.id, { iconUrl }).pipe(Effect.catchAll(() => Effect.void))
+              yield* servicesRepo.update(project.id, service.id, { iconUrl }).pipe(Effect.catchAll(() => Effect.void))
             }
           }
 
-          // 5. Create deployment with version extraction and diff URL generation
-          return yield* createDeploymentWithMetadata(projectId, project, environment, service, input)
+          // 6. Create deployment with version extraction and diff URL generation
+          return yield* createDeploymentWithMetadata(project, environment, service, input)
         }),
 
       recordDeployment: (projectId, environmentId, serviceId, input) =>
         Effect.gen(function*() {
-          // 1. Verify project exists
+          // 1. Verify project exists and belongs to the owner
           const project = yield* projectsRepo.findById(projectId)
 
-          // 2. Verify environment exists
+          // 2. Verify environment exists and belongs to the owner
           const environment = yield* environmentsRepo.findById(environmentId)
 
-          // 3. Verify service exists
-          const service = yield* servicesRepo.findById(serviceId)
+          // 3. Verify service exists in the project
+          const service = yield* servicesRepo.findById(project.id, serviceId)
 
           // 4. Create deployment with version extraction and diff URL generation
-          return yield* createDeploymentWithMetadata(projectId, project, environment, service, input)
+          return yield* createDeploymentWithMetadata(project, environment, service, input)
         }),
 
       calculateDiffUrl: (deployment) =>
@@ -239,7 +251,7 @@ export const DeploymentServiceLive = Layer.effect(
           const environment = yield* environmentsRepo.findById(String(deployment.environmentId))
 
           // Fetch service to get repositoryUrl
-          const service = yield* servicesRepo.findById(String(deployment.serviceId))
+          const service = yield* servicesRepo.findById(String(project.id), String(deployment.serviceId))
 
           // Generate diff URL using the helper
           return yield* generateDiffUrlForDeployment(project, environment, service, deployment.commitSha)

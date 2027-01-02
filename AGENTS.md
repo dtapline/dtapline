@@ -67,6 +67,8 @@ pnpm dedupe        # Deduplicate dependencies (run after adding/updating deps)
    
    This pattern is applied in all 6 MongoDB repositories (ProjectsRepository, EnvironmentsRepository, ServicesRepository, DeploymentsRepository, ApiKeysRepository, VersionPatternsRepository). See any repository for examples.
 
+6. **Current user and owner:** The API boundary (handlers) reads the user with `yield* CurrentUser` (provided by `AuthenticationMiddleware`). Repositories never import middleware or `CurrentUser`: the methods for projects and environments require `OwnerId`, a data-layer context tag defined in `packages/api/src/Repositories/OwnerId.ts`, so they only see the data of that user, and forgetting the owner is a compile error. `asOwner(...)` (`packages/api/src/Utils/AsOwner.ts`) is applied at the handler boundary, to every handler of the owner-scoped groups (projects, environments, services, apiKeys, versionPatterns); services and repositories only require `OwnerId` in their types. The webhook provides it from the API key. For an endpoint with a `:projectId`, `getMatrix`, `compareEnvironments` and `processWebhook` find the project inside the service; `getDeployment` and every other `:projectId` handler start with `const project = yield* projectsRepo.findById(projectId)` and pass `project.id` on. See [Effect Patterns](docs/effect-patterns.md#current-user-and-owner).
+
 ## Security
 
 - **Gitleaks** runs on pre-push hook automatically to prevent secrets from being committed

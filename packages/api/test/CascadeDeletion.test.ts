@@ -4,6 +4,7 @@ import { MongoClient } from "mongodb"
 import { describe, expect, inject } from "vitest"
 import { MongoClientTag, MongoDatabase } from "../src/MongoDB.js"
 import { ProjectsRepository, ProjectsRepositoryLive } from "../src/Repositories/ProjectsRepository.js"
+import { asOwner } from "./_owner.js"
 
 /**
  * Integration tests for project cascade deletion
@@ -40,10 +41,10 @@ describe("Project Cascade Deletion", () => {
       const userId = `user-${Date.now()}`
 
       // Create a project
-      const project = yield* projectsRepo.create(userId, {
+      const project = yield* projectsRepo.create({
         name: "Test Project",
         description: "Project to be deleted"
-      })
+      }).pipe(asOwner(userId))
 
       // Manually insert related records into MongoDB to test cascade deletion
       yield* Effect.promise(() =>
@@ -132,10 +133,10 @@ describe("Project Cascade Deletion", () => {
       expect(apiKeysBefore).toBe(2)
 
       // Delete the project (should cascade to all related records)
-      yield* projectsRepo.delete(project.id)
+      yield* projectsRepo.delete(project.id).pipe(asOwner(userId))
 
       // Verify the project no longer exists
-      const projectResult = yield* Effect.either(projectsRepo.findById(project.id))
+      const projectResult = yield* Effect.either(projectsRepo.findById(project.id).pipe(asOwner(userId)))
       expect(projectResult._tag).toBe("Left")
 
       // Verify all related records are deleted
@@ -163,7 +164,7 @@ describe("Project Cascade Deletion", () => {
       const fakeProjectId = "000000000000000000000000" // Valid ObjectId format but doesn't exist
 
       // Attempt to delete non-existent project
-      const result = yield* Effect.either(projectsRepo.delete(fakeProjectId))
+      const result = yield* Effect.either(projectsRepo.delete(fakeProjectId).pipe(asOwner("user-1")))
 
       expect(result._tag).toBe("Left")
       if (result._tag === "Left") {
