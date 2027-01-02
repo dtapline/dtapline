@@ -57,18 +57,27 @@ src/
 ## Adding New Endpoints
 
 1. Define endpoint in `packages/domain/src/Api.ts` (new groups declare `.middleware(AuthenticationMiddleware)`, see `packages/domain/src/Middlewares.ts`)
-2. Implement handler in appropriate group file, wrapped in `asOwner(...)` (`src/Utils/AsOwner.ts`); for a `:projectId` path start with `projectsRepo.findById(projectId)`
+2. Implement handler in appropriate group file. Wrap it in `asOwner(...)` (`src/Utils/AsOwner.ts`) when it reaches the projects or environments repositories, directly or through a service (the compiler asks for it: those methods require `OwnerId`). For a `:projectId` path start with `const project = yield* projectsRepo.findById(projectId)` and pass `project.id` on
 3. See [../../docs/effect-patterns.md](../../docs/effect-patterns.md#current-user-and-owner) for `CurrentUser` and `OwnerId` (repositories never import either middleware or `CurrentUser`)
 
 Example:
 
 ```typescript
 // In ApiGroup.ts
+// MyRepository does not read projects or environments, so the handler needs no asOwner
 return handlers.handle("myEndpoint", ({ payload }) =>
   Effect.gen(function* () {
     const repo = yield* MyRepository
     return yield* repo.doSomething(payload)
   })
+)
+
+// A handler with a :projectId reaches ProjectsRepository, so it is wrapped in asOwner
+return handlers.handle("myProjectEndpoint", ({ path: { projectId }, payload }) =>
+  asOwner(Effect.gen(function* () {
+    const project = yield* projectsRepo.findById(projectId)
+    return yield* repo.doSomething(project.id, payload)
+  }))
 )
 ```
 

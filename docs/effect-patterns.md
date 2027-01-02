@@ -109,13 +109,14 @@ The handlers provide it from `CurrentUser` with `asOwner` (`packages/api/src/Uti
 
 The webhook has no `CurrentUser`: it uses `Effect.provideService(OwnerId, apiKey.userId)`. The tests use `asOwner(userId)` from `packages/api/test/_owner.ts`.
 
-Services, deployments, API keys and version patterns store only the id of their project, so their methods take `(projectId, id)`. The handler of an endpoint with a `:projectId` in its path starts with `projectsRepo.findById(projectId)`, which also provides the project:
+Services, deployments, API keys and version patterns store only the id of their project, so their methods take `(projectId, id)`. The handler of an endpoint with a `:projectId` in its path starts with `projectsRepo.findById(projectId)`, binds the project it returns and passes `project.id` on (this is `updateService` in `packages/api/src/Api/ServicesGroup.ts`):
 
 ```typescript
-.handle("getService", ({ path: { projectId, serviceId } }) =>
+.handle("updateService", ({ path: { projectId, serviceId }, payload }) =>
   asOwner(Effect.gen(function*() {
-    yield* projectsRepo.findById(projectId) // fails with ProjectNotFound unless the owner has the project
-    return yield* servicesRepo.findById(projectId, serviceId)
+    const project = yield* projectsRepo.findById(projectId) // fails with ProjectNotFound unless the owner has the project
+    const service = yield* servicesRepo.update(project.id, serviceId, payload)
+    return { service }
   })))
 ```
 
