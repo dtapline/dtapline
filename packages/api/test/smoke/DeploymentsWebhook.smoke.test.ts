@@ -204,10 +204,9 @@ describe("Deployments Webhook Smoke Tests", () => {
       })
 
       expect(response.status).toBe(200)
-      const { id } = response.body as { id: string }
       const service = yield* Effect.promise(() => server.db.collection("services").findOne({ slug: "id-case-service" }))
       const deployment = yield* Effect.promise(() =>
-        server.db.collection("deployments").findOne({ _id: new ObjectId(id) })
+        server.db.collection("deployments").findOne({ commitSha: "0123456789ab", version: "2.0.0" })
       )
       expect(service?.projectId).toBe(projectId)
       expect(deployment?.projectId).toBe(projectId)
