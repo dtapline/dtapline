@@ -572,4 +572,35 @@ describe.sequential("Ownership of resources", () => {
     expect(outside.status).toBe(404)
     expect((outside.body as { _tag: string })._tag).toBe("EnvironmentNotFound")
   })
+
+  it("selects only environments of the owner for a project", async () => {
+    const path = project(world.a.other.project.id)
+    const unknownId = "0123456789abcdef01234567"
+    const before = await Effect.runPromise(authRequest(world.a.agent, "GET", path))
+
+    const foreign = await Effect.runPromise(
+      authRequest(world.a.agent, "PUT", path, {
+        name: "renamed with a foreign environment",
+        selectedEnvironmentIds: [world.a.environments.production.id, world.b.environments.production.id]
+      })
+    )
+    expect(foreign.status).toBe(404)
+    expect((foreign.body as { _tag: string })._tag).toBe("EnvironmentNotFound")
+
+    const unknown = await Effect.runPromise(
+      authRequest(world.a.agent, "PUT", path, { selectedEnvironmentIds: [unknownId] })
+    )
+    expect(unknown.status).toBe(404)
+    expect((unknown.body as { _tag: string })._tag).toBe("EnvironmentNotFound")
+
+    const after = await Effect.runPromise(authRequest(world.a.agent, "GET", path))
+    expect(after.body).toEqual(before.body)
+
+    const own = await Effect.runPromise(
+      authRequest(world.a.agent, "PUT", path, {
+        selectedEnvironmentIds: [world.a.environments.production.id, world.a.environments.staging.id]
+      })
+    )
+    expect(own.status).toBe(200)
+  })
 })

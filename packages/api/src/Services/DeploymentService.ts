@@ -34,10 +34,11 @@ export class DeploymentService extends Context.Tag("DeploymentService")<
      * - Extracts version from git tag using configured patterns
      * - Records deployment
      *
-     * The project is looked up as a project of the owner (`OwnerId` in the context).
+     * Takes the project itself (callers get it from `ProjectsRepository.findById`); environments and services
+     * are those of the owner (`OwnerId` in the context).
      */
     readonly processWebhook: (
-      projectId: string,
+      project: Project,
       input: typeof CreateDeploymentInput.Type
     ) => Effect.Effect<Deployment, ProjectNotFound | DatabaseError | PlanLimitExceeded, OwnerId>
 
@@ -179,19 +180,18 @@ export const DeploymentServiceLive = Layer.effect(
       })
 
     return {
-      processWebhook: (projectId, input) =>
+      processWebhook: (project, input) =>
         Effect.gen(function*() {
-          // 1. Verify project exists and belongs to the owner
-          const project = yield* projectsRepo.findById(projectId)
+          const projectId = project.id
 
-          // 2. Get or create environment (auto-creation)
+          // 1. Get or create environment (auto-creation)
           const environment = yield* environmentsRepo.getOrCreate(
             input.environment,
             // Generate display name: "production" -> "Production"
             input.environment.charAt(0).toUpperCase() + input.environment.slice(1)
           )
 
-          // 3. Get or create service (auto-creation)
+          // 2. Get or create service (auto-creation)
           const service = yield* servicesRepo.getOrCreate(
             projectId,
             input.service,
@@ -202,7 +202,7 @@ export const DeploymentServiceLive = Layer.effect(
               .join(" ")
           )
 
-          // 4. Auto-set service icon from CI/CD platform if not already set
+          // 3. Auto-set service icon from CI/CD platform if not already set
           if (!service.iconUrl && input.cicdPlatform) {
             const iconUrl = getCICDIcon(input.cicdPlatform)
             if (iconUrl) {
@@ -211,7 +211,7 @@ export const DeploymentServiceLive = Layer.effect(
             }
           }
 
-          // 5. Create deployment with version extraction and diff URL generation
+          // 4. Create deployment with version extraction and diff URL generation
           return yield* createDeploymentWithMetadata(projectId, project, environment, service, input)
         }),
 

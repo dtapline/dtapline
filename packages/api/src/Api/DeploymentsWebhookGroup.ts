@@ -4,6 +4,7 @@ import { OwnerId } from "@dtapline/domain/Middlewares"
 import { HttpApiBuilder } from "@effect/platform"
 import { Effect } from "effect"
 import { ApiKeysRepository } from "../Repositories/ApiKeysRepository.js"
+import { ProjectsRepository } from "../Repositories/ProjectsRepository.js"
 import { BroadcastService } from "../Services/BroadcastService.js"
 import { DeploymentService } from "../Services/DeploymentService.js"
 
@@ -18,6 +19,7 @@ export const DeploymentsWebhookGroupLive = HttpApiBuilder.group(
     Effect.gen(function*() {
       const deploymentService = yield* DeploymentService
       const apiKeysRepo = yield* ApiKeysRepository
+      const projectsRepo = yield* ProjectsRepository
       const broadcastService = yield* BroadcastService
 
       return handlers.handle("createDeployment", ({ payload, request }) =>
@@ -47,18 +49,23 @@ export const DeploymentsWebhookGroupLive = HttpApiBuilder.group(
             )
           }
 
-          // 4. Update last used timestamp (ignore failures)
+          // 4. The key only works for a project its user owns
+          const project = yield* projectsRepo.findById(String(apiKey.projectId)).pipe(
+            Effect.provideService(OwnerId, apiKey.userId),
+            Effect.catchTag("ProjectNotFound", () => Effect.fail(new InvalidApiKey({ message: "Invalid API key" })))
+          )
+
+          // 5. Update last used timestamp (ignore failures)
           yield* apiKeysRepo.updateLastUsed(String(apiKey.id)).pipe(
             Effect.catchAll(() => Effect.void)
           )
 
-          // 5. Process the deployment webhook
-          // The project is looked up as a project of the key's user, so a key only works for a project its user owns
-          const deployment = yield* deploymentService.processWebhook(String(apiKey.projectId), payload).pipe(
+          // 6. Process the deployment webhook
+          const deployment = yield* deploymentService.processWebhook(project, payload).pipe(
             Effect.provideService(OwnerId, apiKey.userId)
           )
 
-          // 6. Broadcast deployment update to the connected WebSocket clients of the project owner
+          // 7. Broadcast deployment update to the connected WebSocket clients of the project owner
           yield* broadcastService.sendToUser(String(apiKey.userId), {
             action: "deployment-created",
             message: {

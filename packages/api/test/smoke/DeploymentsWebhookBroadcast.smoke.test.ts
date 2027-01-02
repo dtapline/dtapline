@@ -75,8 +75,12 @@ describe("Deployments Webhook broadcast Smoke Tests", () => {
         version: "9.9.9"
       })
 
-      expect(response.status).toBe(404)
+      expect(response.status).toBe(401)
+      expect((response.body as { _tag?: string })._tag).toBe("InvalidApiKey")
+      expect(JSON.stringify(response.body)).not.toContain(a.main.project.id)
       expect(sent).toEqual([])
+      const key = yield* Effect.promise(() => server.db.collection("api_keys").findOne({ name: "mismatched" }))
+      expect(key?.lastUsedAt).toBeNull()
       const recorded = yield* Effect.promise(() =>
         server.db.collection("deployments").countDocuments({ projectId: a.main.project.id, version: "9.9.9" })
       )

@@ -1,5 +1,5 @@
 import { DtaplineApi } from "@dtapline/domain/Api"
-import { PlanLimitExceeded } from "@dtapline/domain/Errors"
+import { EnvironmentNotFound, PlanLimitExceeded } from "@dtapline/domain/Errors"
 import { CurrentUser } from "@dtapline/domain/Middlewares"
 import { RoleLimits } from "@dtapline/domain/User"
 import { HttpApiBuilder } from "@effect/platform"
@@ -69,6 +69,23 @@ export const ProjectsGroupLive = HttpApiBuilder.group(
         // PUT /api/v1/projects/:projectId
         .handle("updateProject", ({ path: { projectId }, payload }) =>
           Effect.gen(function*() {
+            yield* projectsRepo.findById(projectId)
+
+            // The selected environments have to be environments of the owner
+            if (payload.selectedEnvironmentIds) {
+              const ownedIds = new Set((yield* environmentsRepo.list(true)).map((environment) => environment.id))
+              for (const environmentId of payload.selectedEnvironmentIds) {
+                if (!ownedIds.has(environmentId)) {
+                  return yield* Effect.fail(
+                    new EnvironmentNotFound({
+                      environmentId,
+                      message: `Environment with ID ${environmentId} not found`
+                    })
+                  )
+                }
+              }
+            }
+
             const project = yield* projectsRepo.update(projectId, payload)
             return { project }
           }))
