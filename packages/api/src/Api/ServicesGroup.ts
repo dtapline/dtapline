@@ -3,8 +3,8 @@ import { PlanLimitExceeded } from "@dtapline/domain/Errors"
 import { RoleLimits } from "@dtapline/domain/User"
 import { HttpApiBuilder } from "@effect/platform"
 import { Effect } from "effect"
-import { ProjectsRepository } from "../Repositories/ProjectsRepository.js"
 import { ServicesRepository } from "../Repositories/ServicesRepository.js"
+import { ProjectAccess } from "../Services/ProjectAccess.js"
 
 /**
  * Services API Group implementation
@@ -15,15 +15,15 @@ export const ServicesGroupLive = HttpApiBuilder.group(
   "services",
   (handlers) =>
     Effect.gen(function*() {
-      const projectsRepo = yield* ProjectsRepository
+      const projectAccess = yield* ProjectAccess
       const servicesRepo = yield* ServicesRepository
 
       return handlers
         // GET /api/v1/projects/:projectId/services
         .handle("listServices", ({ path: { projectId } }) =>
           Effect.gen(function*() {
-            // Verify project exists
-            yield* projectsRepo.findById(projectId)
+            const user = yield* CurrentUser
+            yield* projectAccess.requireOwned(user.id, projectId)
             const services = yield* servicesRepo.findByProjectId(projectId, false)
             return { services }
           }))
@@ -31,6 +31,7 @@ export const ServicesGroupLive = HttpApiBuilder.group(
         .handle("createService", ({ path: { projectId }, payload }) =>
           Effect.gen(function*() {
             const user = yield* CurrentUser
+            yield* projectAccess.requireOwned(user.id, projectId)
 
             // Check service limit for the user's role
             const limit = RoleLimits[user.role].maxServices
@@ -53,14 +54,26 @@ export const ServicesGroupLive = HttpApiBuilder.group(
             return { service }
           }))
         // PUT /api/v1/projects/:projectId/services/:serviceId
-        .handle("updateService", ({ path: { serviceId }, payload }) =>
+        .handle("updateService", ({ path: { projectId, serviceId }, payload }) =>
           Effect.gen(function*() {
-            const service = yield* servicesRepo.update(serviceId, payload)
+            const user = yield* CurrentUser
+            yield* projectAccess.requireOwned(user.id, projectId)
+            const service = yield* servicesRepo.update(projectId, serviceId, payload)
             return { service }
           }))
         // DELETE /api/v1/projects/:projectId/services/:serviceId (soft delete/archive)
-        .handle("archiveService", ({ path: { serviceId } }) => servicesRepo.archive(serviceId))
+        .handle("archiveService", ({ path: { projectId, serviceId } }) =>
+          Effect.gen(function*() {
+            const user = yield* CurrentUser
+            yield* projectAccess.requireOwned(user.id, projectId)
+            yield* servicesRepo.archive(projectId, serviceId)
+          }))
         // DELETE /api/v1/projects/:projectId/services/:serviceId/hard (hard delete)
-        .handle("deleteService", ({ path: { serviceId } }) => servicesRepo.hardDelete(serviceId))
+        .handle("deleteService", ({ path: { projectId, serviceId } }) =>
+          Effect.gen(function*() {
+            const user = yield* CurrentUser
+            yield* projectAccess.requireOwned(user.id, projectId)
+            yield* servicesRepo.hardDelete(projectId, serviceId)
+          }))
     })
 )

@@ -30,6 +30,9 @@ interface EnvironmentDocument {
 /**
  * Environments Repository interface
  * Environments are now managed globally per user/tenant
+ *
+ * Operations on an existing environment take the id of its owner: an environment that belongs to
+ * someone else fails with EnvironmentNotFound, exactly like one that does not exist.
  */
 export class EnvironmentsRepository extends Context.Tag("EnvironmentsRepository")<
   EnvironmentsRepository,
@@ -40,6 +43,7 @@ export class EnvironmentsRepository extends Context.Tag("EnvironmentsRepository"
     ) => Effect.Effect<Environment, EnvironmentAlreadyExists | DatabaseError>
 
     readonly findById: (
+      userId: string,
       environmentId: string
     ) => Effect.Effect<Environment, EnvironmentNotFound | DatabaseError>
 
@@ -60,15 +64,18 @@ export class EnvironmentsRepository extends Context.Tag("EnvironmentsRepository"
     ) => Effect.Effect<Environment, DatabaseError>
 
     readonly update: (
+      userId: string,
       environmentId: string,
       input: typeof UpdateEnvironmentInput.Type
     ) => Effect.Effect<Environment, EnvironmentNotFound | DatabaseError>
 
     readonly archive: (
+      userId: string,
       environmentId: string
     ) => Effect.Effect<void, EnvironmentNotFound | DatabaseError>
 
     readonly hardDelete: (
+      userId: string,
       environmentId: string
     ) => Effect.Effect<void, EnvironmentNotFound | EnvironmentHasDeployments | DatabaseError>
 
@@ -82,6 +89,7 @@ export class EnvironmentsRepository extends Context.Tag("EnvironmentsRepository"
     ) => Effect.Effect<number, DatabaseError>
 
     readonly reorder: (
+      userId: string,
       environmentId: string,
       newOrder: number
     ) => Effect.Effect<void, EnvironmentNotFound | DatabaseError>
@@ -187,10 +195,10 @@ export const EnvironmentsRepositoryLive = Layer.effect(
           return docToEnvironment({ _id: result.insertedId, ...environmentDoc })
         }),
 
-      findById: (environmentId) =>
+      findById: (userId, environmentId) =>
         Effect.gen(function*() {
           const result = yield* Effect.tryPromise({
-            try: () => collection.findOne({ _id: toObjectId(environmentId) }),
+            try: () => collection.findOne({ _id: toObjectId(environmentId), userId }),
             catch: (error) =>
               new DatabaseError({
                 operation: "findOne",
@@ -297,7 +305,7 @@ export const EnvironmentsRepositoryLive = Layer.effect(
           return docToEnvironment({ _id: result.insertedId, ...environmentDoc })
         }),
 
-      update: (environmentId, input) =>
+      update: (userId, environmentId, input) =>
         Effect.gen(function*() {
           const updateFields: Record<string, any> = {}
 
@@ -307,7 +315,7 @@ export const EnvironmentsRepositoryLive = Layer.effect(
           const result = yield* Effect.tryPromise({
             try: () =>
               collection.findOneAndUpdate(
-                { _id: toObjectId(environmentId) },
+                { _id: toObjectId(environmentId), userId },
                 { $set: updateFields },
                 { returnDocument: "after" }
               ),
@@ -331,12 +339,12 @@ export const EnvironmentsRepositoryLive = Layer.effect(
           return docToEnvironment(result)
         }),
 
-      archive: (environmentId) =>
+      archive: (userId, environmentId) =>
         Effect.gen(function*() {
           const result = yield* Effect.tryPromise({
             try: () =>
               collection.findOneAndUpdate(
-                { _id: toObjectId(environmentId) },
+                { _id: toObjectId(environmentId), userId },
                 { $set: { archived: true } },
                 { returnDocument: "after" }
               ),
@@ -358,8 +366,28 @@ export const EnvironmentsRepositoryLive = Layer.effect(
           }
         }),
 
-      hardDelete: (environmentId) =>
+      hardDelete: (userId, environmentId) =>
         Effect.gen(function*() {
+          // The environment must belong to the user before anything about it is revealed
+          const owned = yield* Effect.tryPromise({
+            try: () => collection.findOne({ _id: toObjectId(environmentId), userId }),
+            catch: (error) =>
+              new DatabaseError({
+                operation: "findOne",
+                message: "Failed to find environment",
+                cause: error
+              })
+          })
+
+          if (!owned) {
+            return yield* Effect.fail(
+              new EnvironmentNotFound({
+                environmentId,
+                message: `Environment with ID ${environmentId} not found`
+              })
+            )
+          }
+
           // Check if environment has any deployments
           const deploymentsCollection = db.collection("deployments")
           const deploymentCount = yield* Effect.tryPromise({
@@ -383,7 +411,7 @@ export const EnvironmentsRepositoryLive = Layer.effect(
           }
 
           const result = yield* Effect.tryPromise({
-            try: () => collection.deleteOne({ _id: toObjectId(environmentId) }),
+            try: () => collection.deleteOne({ _id: toObjectId(environmentId), userId }),
             catch: (error) =>
               new DatabaseError({
                 operation: "deleteOne",
@@ -437,11 +465,11 @@ export const EnvironmentsRepositoryLive = Layer.effect(
           return result.length > 0 ? result[0].order + 1 : 0
         }),
 
-      reorder: (environmentId, newOrder) =>
+      reorder: (userId, environmentId, newOrder) =>
         Effect.gen(function*() {
           // 1. Find the environment being moved
           const env = yield* Effect.tryPromise({
-            try: () => collection.findOne({ _id: toObjectId(environmentId) }),
+            try: () => collection.findOne({ _id: toObjectId(environmentId), userId }),
             catch: (error) =>
               new DatabaseError({
                 operation: "findOne",
@@ -460,7 +488,6 @@ export const EnvironmentsRepositoryLive = Layer.effect(
           }
 
           const oldOrder = env.order
-          const userId = env.userId
 
           // If the order hasn't changed, no-op
           if (oldOrder === newOrder) {
@@ -491,7 +518,7 @@ export const EnvironmentsRepositoryLive = Layer.effect(
               if (e.order >= newOrder && e.order < oldOrder) {
                 updates.push({
                   updateOne: {
-                    filter: { _id: e._id },
+                    filter: { _id: e._id, userId },
                     update: { $set: { order: e.order + 1 } }
                   }
                 })
@@ -503,7 +530,7 @@ export const EnvironmentsRepositoryLive = Layer.effect(
               if (e.order > oldOrder && e.order <= newOrder) {
                 updates.push({
                   updateOne: {
-                    filter: { _id: e._id },
+                    filter: { _id: e._id, userId },
                     update: { $set: { order: e.order - 1 } }
                   }
                 })
@@ -514,7 +541,7 @@ export const EnvironmentsRepositoryLive = Layer.effect(
           // 4. Update the moved environment
           updates.push({
             updateOne: {
-              filter: { _id: env._id },
+              filter: { _id: env._id, userId },
               update: { $set: { order: newOrder } }
             }
           })

@@ -1,8 +1,9 @@
-import { DtaplineApi } from "@dtapline/domain/Api"
+import { CurrentUser, DtaplineApi } from "@dtapline/domain/Api"
 import { testPattern } from "@dtapline/domain/Utils/VersionExtractor"
 import { HttpApiBuilder } from "@effect/platform"
 import { Effect } from "effect"
 import { VersionPatternsRepository } from "../Repositories/VersionPatternsRepository.js"
+import { ProjectAccess } from "../Services/ProjectAccess.js"
 
 /**
  * Version Patterns API Group implementation
@@ -13,14 +14,30 @@ export const VersionPatternsGroupLive = HttpApiBuilder.group(
   "versionPatterns",
   (handlers) =>
     Effect.gen(function*() {
+      const projectAccess = yield* ProjectAccess
       const patternsRepo = yield* VersionPatternsRepository
 
       return handlers
         // GET /api/v1/projects/:projectId/version-patterns
-        .handle("getVersionPattern", ({ path: { projectId } }) => patternsRepo.getOrCreate(projectId))
+        .handle("getVersionPattern", ({ path: { projectId } }) =>
+          Effect.gen(function*() {
+            const user = yield* CurrentUser
+            yield* projectAccess.requireOwned(user.id, projectId)
+            return yield* patternsRepo.getOrCreate(projectId)
+          }))
         // PUT /api/v1/projects/:projectId/version-patterns
-        .handle("updateVersionPattern", ({ path: { projectId }, payload }) => patternsRepo.update(projectId, payload))
+        .handle("updateVersionPattern", ({ path: { projectId }, payload }) =>
+          Effect.gen(function*() {
+            const user = yield* CurrentUser
+            yield* projectAccess.requireOwned(user.id, projectId)
+            return yield* patternsRepo.update(projectId, payload)
+          }))
         // POST /api/v1/projects/:projectId/version-patterns/test
-        .handle("testPattern", ({ payload }) => Effect.succeed(testPattern(payload.pattern, payload.testTag)))
+        .handle("testPattern", ({ path: { projectId }, payload }) =>
+          Effect.gen(function*() {
+            const user = yield* CurrentUser
+            yield* projectAccess.requireOwned(user.id, projectId)
+            return testPattern(payload.pattern, payload.testTag)
+          }))
     })
 )

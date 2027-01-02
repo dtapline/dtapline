@@ -1,12 +1,12 @@
 import type { Deployment } from "@dtapline/domain/Deployment"
 import type { Environment } from "@dtapline/domain/Environment"
-import type { DatabaseError, ProjectNotFound } from "@dtapline/domain/Errors"
+import type { DatabaseError } from "@dtapline/domain/Errors"
+import type { Project } from "@dtapline/domain/Project"
 import type { Service } from "@dtapline/domain/Service"
 import { Context, Effect, Layer } from "effect"
 import { DeploymentsRepository } from "../Repositories/DeploymentsRepository.js"
 import type { CurrentDeployment } from "../Repositories/DeploymentsRepository.js"
 import { EnvironmentsRepository } from "../Repositories/EnvironmentsRepository.js"
-import { ProjectsRepository } from "../Repositories/ProjectsRepository.js"
 import { ServicesRepository } from "../Repositories/ServicesRepository.js"
 
 /**
@@ -44,18 +44,20 @@ export class MatrixService extends Context.Tag("MatrixService")<
     /**
      * Get the deployment matrix for a project
      * Returns a 2D grid of current deployment state
+     *
+     * Takes the project itself: callers get it from `ProjectAccess.requireOwned`
      */
     readonly getMatrix: (
-      projectId: string
-    ) => Effect.Effect<DeploymentMatrix, ProjectNotFound | DatabaseError>
+      project: Project
+    ) => Effect.Effect<DeploymentMatrix, DatabaseError>
 
     /**
      * Get the current deployment state as a flat list
      * Useful for API responses that don't need matrix structure
      */
     readonly getCurrentState: (
-      projectId: string
-    ) => Effect.Effect<ReadonlyArray<CurrentDeployment>, ProjectNotFound | DatabaseError>
+      project: Project
+    ) => Effect.Effect<ReadonlyArray<CurrentDeployment>, DatabaseError>
   }
 >() {}
 
@@ -65,39 +67,37 @@ export class MatrixService extends Context.Tag("MatrixService")<
 export const MatrixServiceLive = Layer.effect(
   MatrixService,
   Effect.gen(function*() {
-    const projectsRepo = yield* ProjectsRepository
     const environmentsRepo = yield* EnvironmentsRepository
     const servicesRepo = yield* ServicesRepository
     const deploymentsRepo = yield* DeploymentsRepository
 
     return {
-      getMatrix: (projectId) =>
+      getMatrix: (project) =>
         Effect.gen(function*() {
-          // 1. Verify project exists and get details
-          const project = yield* projectsRepo.findById(projectId)
+          const projectId = project.id
 
-          // 2. Get all user's global environments (excluding archived)
+          // 1. Get all user's global environments (excluding archived)
           const allEnvironments = yield* environmentsRepo.findByUserId(project.userId, false)
 
-          // 3. Filter environments based on project's selectedEnvironmentIds
+          // 2. Filter environments based on project's selectedEnvironmentIds
           const environments = project.selectedEnvironmentIds
             ? allEnvironments.filter((env) => project.selectedEnvironmentIds!.includes(env.id))
             : allEnvironments
 
-          // 4. Get all services (excluding archived)
+          // 3. Get all services (excluding archived)
           const services = yield* servicesRepo.findByProjectId(projectId, false)
 
-          // 5. Get current deployment state
+          // 4. Get current deployment state
           const currentDeployments = yield* deploymentsRepo.getCurrentState(projectId)
 
-          // 6. Create lookup map for fast access: environmentId_serviceId -> deployment
+          // 5. Create lookup map for fast access: environmentId_serviceId -> deployment
           const deploymentMap = new Map<string, CurrentDeployment>()
           for (const deployment of currentDeployments) {
             const key = `${deployment.environmentId}_${deployment.serviceId}`
             deploymentMap.set(key, deployment)
           }
 
-          // 7. Build matrix: [environmentIndex][serviceIndex]
+          // 6. Build matrix: [environmentIndex][serviceIndex]
           const matrix: Array<Array<MatrixCell>> = environments.map((env) => {
             return services.map((service) => {
               const key = `${env.id}_${service.id}`
@@ -125,13 +125,10 @@ export const MatrixServiceLive = Layer.effect(
           }
         }),
 
-      getCurrentState: (projectId) =>
+      getCurrentState: (project) =>
         Effect.gen(function*() {
-          // 1. Verify project exists
-          yield* projectsRepo.findById(projectId)
-
-          // 2. Get current deployment state
-          const currentDeployments = yield* deploymentsRepo.getCurrentState(projectId)
+          // Get current deployment state
+          const currentDeployments = yield* deploymentsRepo.getCurrentState(project.id)
 
           return currentDeployments
         })

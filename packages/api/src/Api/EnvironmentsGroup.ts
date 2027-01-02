@@ -32,16 +32,27 @@ export const EnvironmentsGroupLive = HttpApiBuilder.group(
         // PUT /api/v1/environments/:environmentId
         .handle("updateEnvironment", ({ path: { environmentId }, payload }) =>
           Effect.gen(function*() {
-            const environment = yield* environmentsRepo.update(environmentId, payload)
+            const user = yield* CurrentUser
+            const environment = yield* environmentsRepo.update(user.id, environmentId, payload)
             return { environment }
           }))
         // PUT /api/v1/environments/:environmentId/reorder
         .handle("reorderEnvironment", ({ path: { environmentId }, payload }) =>
-          environmentsRepo.reorder(environmentId, payload.newOrder))
+          Effect.gen(function*() {
+            const user = yield* CurrentUser
+            yield* environmentsRepo.reorder(user.id, environmentId, payload.newOrder)
+          }))
         // DELETE /api/v1/environments/:environmentId (soft delete/archive)
         .handle("archiveEnvironment", ({ path: { environmentId } }) =>
-          environmentsRepo.archive(environmentId))
+          Effect.gen(function*() {
+            const user = yield* CurrentUser
+            yield* environmentsRepo.archive(user.id, environmentId)
+          }))
         // DELETE /api/v1/environments/:environmentId/hard (hard delete)
-        .handle("deleteEnvironment", ({ path: { environmentId } }) => environmentsRepo.hardDelete(environmentId))
+        .handle("deleteEnvironment", ({ path: { environmentId } }) =>
+          Effect.gen(function*() {
+            const user = yield* CurrentUser
+            yield* environmentsRepo.hardDelete(user.id, environmentId)
+          }))
     })
 )

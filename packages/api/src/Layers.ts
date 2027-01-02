@@ -15,6 +15,7 @@ import { BroadcastLive, BroadcastServiceNoop } from "./Services/BroadcastService
 import { ComparisonServiceLive } from "./Services/ComparisonService.js"
 import { DeploymentServiceLive } from "./Services/DeploymentService.js"
 import { MatrixServiceLive } from "./Services/MatrixService.js"
+import { ProjectAccessLive } from "./Services/ProjectAccess.js"
 import { AuthenticationMiddlewareLive } from "./Utils/AuthenticationMiddleware.js"
 import { DemoUserMiddlewareLive } from "./Utils/DemoUserMiddleware.js"
 
@@ -53,13 +54,14 @@ export const RepositoriesLive = Layer.mergeAll(
 
 /**
  * All business logic services combined
- * Provides: DeploymentService, MatrixService, ComparisonService
+ * Provides: DeploymentService, MatrixService, ComparisonService, ProjectAccess
  * Requires: All repositories
  */
 export const ServicesLive = Layer.mergeAll(
   DeploymentServiceLive,
   MatrixServiceLive,
-  ComparisonServiceLive
+  ComparisonServiceLive,
+  ProjectAccessLive
 ).pipe(Layer.provide(RepositoriesLive))
 
 /**

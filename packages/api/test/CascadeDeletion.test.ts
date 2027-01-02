@@ -132,10 +132,10 @@ describe("Project Cascade Deletion", () => {
       expect(apiKeysBefore).toBe(2)
 
       // Delete the project (should cascade to all related records)
-      yield* projectsRepo.delete(project.id)
+      yield* projectsRepo.delete(userId, project.id)
 
       // Verify the project no longer exists
-      const projectResult = yield* Effect.either(projectsRepo.findById(project.id))
+      const projectResult = yield* Effect.either(projectsRepo.findById(userId, project.id))
       expect(projectResult._tag).toBe("Left")
 
       // Verify all related records are deleted
@@ -163,7 +163,7 @@ describe("Project Cascade Deletion", () => {
       const fakeProjectId = "000000000000000000000000" // Valid ObjectId format but doesn't exist
 
       // Attempt to delete non-existent project
-      const result = yield* Effect.either(projectsRepo.delete(fakeProjectId))
+      const result = yield* Effect.either(projectsRepo.delete("user-1", fakeProjectId))
 
       expect(result._tag).toBe("Left")
       if (result._tag === "Left") {

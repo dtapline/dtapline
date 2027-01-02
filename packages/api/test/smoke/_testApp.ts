@@ -24,6 +24,7 @@ import { BroadcastServiceNoop } from "../../src/Services/BroadcastService.js"
 import { ComparisonServiceLive } from "../../src/Services/ComparisonService.js"
 import { DeploymentServiceLive } from "../../src/Services/DeploymentService.js"
 import { MatrixServiceLive } from "../../src/Services/MatrixService.js"
+import { ProjectAccessLive } from "../../src/Services/ProjectAccess.js"
 import { AuthenticationMiddlewareLive } from "../../src/Utils/AuthenticationMiddleware.js"
 import { DemoUserMiddlewareLive } from "../../src/Utils/DemoUserMiddleware.js"
 
@@ -91,7 +92,8 @@ export const setupTestServer = (options: TestServerOptions = {}) =>
     const servicesLayer = Layer.mergeAll(
       DeploymentServiceLive,
       MatrixServiceLive,
-      ComparisonServiceLive
+      ComparisonServiceLive,
+      ProjectAccessLive
     ).pipe(Layer.provide(repositoriesLayer))
 
     const betterAuthLayer = BetterAuthLive.pipe(

@@ -25,6 +25,9 @@ interface ProjectDocument {
 
 /**
  * Projects Repository interface
+ *
+ * Operations on an existing project take the id of its owner: a project that belongs to
+ * someone else fails with ProjectNotFound, exactly like one that does not exist.
  */
 export class ProjectsRepository extends Context.Tag("ProjectsRepository")<
   ProjectsRepository,
@@ -35,6 +38,7 @@ export class ProjectsRepository extends Context.Tag("ProjectsRepository")<
     ) => Effect.Effect<Project, ProjectAlreadyExists | DatabaseError>
 
     readonly findById: (
+      userId: string,
       projectId: string
     ) => Effect.Effect<Project, ProjectNotFound | DatabaseError>
 
@@ -43,11 +47,13 @@ export class ProjectsRepository extends Context.Tag("ProjectsRepository")<
     ) => Effect.Effect<ReadonlyArray<Project>, DatabaseError>
 
     readonly update: (
+      userId: string,
       projectId: string,
       input: typeof UpdateProjectInput.Type
     ) => Effect.Effect<Project, ProjectNotFound | DatabaseError>
 
     readonly delete: (
+      userId: string,
       projectId: string
     ) => Effect.Effect<void, ProjectNotFound | DatabaseError>
 
@@ -133,10 +139,10 @@ export const ProjectsRepositoryLive = Layer.effect(
           return docToProject({ _id: result.insertedId, ...projectDoc })
         }),
 
-      findById: (projectId) =>
+      findById: (userId, projectId) =>
         Effect.gen(function*() {
           const result = yield* Effect.tryPromise({
-            try: () => collection.findOne({ _id: toObjectId(projectId) }),
+            try: () => collection.findOne({ _id: toObjectId(projectId), userId }),
             catch: (error) =>
               new DatabaseError({
                 operation: "findOne",
@@ -176,7 +182,7 @@ export const ProjectsRepositoryLive = Layer.effect(
           return results.map(docToProject)
         }),
 
-      update: (projectId, input) =>
+      update: (userId, projectId, input) =>
         Effect.gen(function*() {
           const updateFields: Record<string, any> = {
             updatedAt: new Date()
@@ -194,7 +200,7 @@ export const ProjectsRepositoryLive = Layer.effect(
           const result = yield* Effect.tryPromise({
             try: () =>
               collection.findOneAndUpdate(
-                { _id: toObjectId(projectId) },
+                { _id: toObjectId(projectId), userId },
                 { $set: updateFields },
                 { returnDocument: "after" }
               ),
@@ -218,7 +224,7 @@ export const ProjectsRepositoryLive = Layer.effect(
           return docToProject(result)
         }),
 
-      delete: (projectId) =>
+      delete: (userId, projectId) =>
         Effect.gen(function*() {
           // Acquire MongoDB session with automatic cleanup
           yield* Effect.acquireUseRelease(
@@ -229,33 +235,33 @@ export const ProjectsRepositoryLive = Layer.effect(
               Effect.tryPromise({
                 try: async () => {
                   await session.withTransaction(async () => {
-                    // 1. Delete all deployments for this project
-                    await db.collection("deployments").deleteMany(
-                      { projectId: projectId as string },
-                      { session }
-                    )
-
-                    // 2. Delete all services for this project
-                    await db.collection("services").deleteMany(
-                      { projectId: projectId as string },
-                      { session }
-                    )
-
-                    // 3. Delete all API keys for this project
-                    await db.collection("api_keys").deleteMany(
-                      { projectId: projectId as string },
-                      { session }
-                    )
-
-                    // 4. Finally, delete the project itself
+                    // 1. Delete the project itself, only when it belongs to the user
                     const result = await collection.deleteOne(
-                      { _id: toObjectId(projectId) },
+                      { _id: toObjectId(projectId), userId },
                       { session }
                     )
 
                     if (result.deletedCount === 0) {
                       throw new Error(`Project with ID ${projectId} not found`)
                     }
+
+                    // 2. Delete all deployments for this project
+                    await db.collection("deployments").deleteMany(
+                      { projectId: projectId as string },
+                      { session }
+                    )
+
+                    // 3. Delete all services for this project
+                    await db.collection("services").deleteMany(
+                      { projectId: projectId as string },
+                      { session }
+                    )
+
+                    // 4. Delete all API keys for this project
+                    await db.collection("api_keys").deleteMany(
+                      { projectId: projectId as string },
+                      { session }
+                    )
                   })
                 },
                 catch: (error) => {

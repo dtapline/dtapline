@@ -34,6 +34,9 @@ export interface ApiKeyWithSecret extends ApiKey {
 
 /**
  * API Keys Repository interface
+ *
+ * Operations on an existing key take the id of the project it belongs to: a key of another
+ * project fails with ApiKeyNotFound, exactly like one that does not exist.
  */
 export class ApiKeysRepository extends Context.Tag("ApiKeysRepository")<
   ApiKeysRepository,
@@ -45,6 +48,7 @@ export class ApiKeysRepository extends Context.Tag("ApiKeysRepository")<
     ) => Effect.Effect<ApiKeyWithSecret, Errors.DatabaseError>
 
     readonly findById: (
+      projectId: string,
       apiKeyId: string
     ) => Effect.Effect<ApiKey, Errors.ApiKeyNotFound | Errors.DatabaseError>
 
@@ -61,6 +65,7 @@ export class ApiKeysRepository extends Context.Tag("ApiKeysRepository")<
     ) => Effect.Effect<void, Errors.DatabaseError>
 
     readonly revoke: (
+      projectId: string,
       apiKeyId: string
     ) => Effect.Effect<void, Errors.ApiKeyNotFound | Errors.DatabaseError>
   }
@@ -154,10 +159,10 @@ export const ApiKeysRepositoryLive = Layer.effect(
           return { ...apiKey, plainKey }
         }),
 
-      findById: (apiKeyId) =>
+      findById: (projectId, apiKeyId) =>
         Effect.gen(function*() {
           const result = yield* Effect.tryPromise({
-            try: () => collection.findOne({ _id: toObjectId(apiKeyId) }),
+            try: () => collection.findOne({ _id: toObjectId(apiKeyId), projectId }),
             catch: (error) =>
               new Errors.DatabaseError({
                 operation: "findOne",
@@ -261,10 +266,10 @@ export const ApiKeysRepositoryLive = Layer.effect(
           })
         }),
 
-      revoke: (apiKeyId) =>
+      revoke: (projectId, apiKeyId) =>
         Effect.gen(function*() {
           const result = yield* Effect.tryPromise({
-            try: () => collection.deleteOne({ _id: toObjectId(apiKeyId) }),
+            try: () => collection.deleteOne({ _id: toObjectId(apiKeyId), projectId }),
             catch: (error) =>
               new Errors.DatabaseError({
                 operation: "deleteOne",
