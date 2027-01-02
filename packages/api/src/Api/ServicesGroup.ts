@@ -24,20 +24,20 @@ export const ServicesGroupLive = HttpApiBuilder.group(
         // GET /api/v1/projects/:projectId/services
         .handle("listServices", ({ path: { projectId } }) =>
           asOwner(Effect.gen(function*() {
-            yield* projectsRepo.findById(projectId)
-            const services = yield* servicesRepo.findByProjectId(projectId, false)
+            const project = yield* projectsRepo.findById(projectId)
+            const services = yield* servicesRepo.findByProjectId(project.id, false)
             return { services }
           })))
         // POST /api/v1/projects/:projectId/services
         .handle("createService", ({ path: { projectId }, payload }) =>
           asOwner(Effect.gen(function*() {
             const user = yield* CurrentUser
-            yield* projectsRepo.findById(projectId)
+            const project = yield* projectsRepo.findById(projectId)
 
             // Check service limit for the user's role
             const limit = RoleLimits[user.role].maxServices
             if (limit !== Infinity) {
-              const existingServices = yield* servicesRepo.findByProjectId(projectId, false)
+              const existingServices = yield* servicesRepo.findByProjectId(project.id, false)
               if (existingServices.length >= limit) {
                 return yield* Effect.fail(
                   new PlanLimitExceeded({
@@ -51,27 +51,27 @@ export const ServicesGroupLive = HttpApiBuilder.group(
               }
             }
 
-            const service = yield* servicesRepo.create(projectId, payload)
+            const service = yield* servicesRepo.create(project.id, payload)
             return { service }
           })))
         // PUT /api/v1/projects/:projectId/services/:serviceId
         .handle("updateService", ({ path: { projectId, serviceId }, payload }) =>
           asOwner(Effect.gen(function*() {
-            yield* projectsRepo.findById(projectId)
-            const service = yield* servicesRepo.update(projectId, serviceId, payload)
+            const project = yield* projectsRepo.findById(projectId)
+            const service = yield* servicesRepo.update(project.id, serviceId, payload)
             return { service }
           })))
         // DELETE /api/v1/projects/:projectId/services/:serviceId (soft delete/archive)
         .handle("archiveService", ({ path: { projectId, serviceId } }) =>
           asOwner(Effect.gen(function*() {
-            yield* projectsRepo.findById(projectId)
-            yield* servicesRepo.archive(projectId, serviceId)
+            const project = yield* projectsRepo.findById(projectId)
+            yield* servicesRepo.archive(project.id, serviceId)
           })))
         // DELETE /api/v1/projects/:projectId/services/:serviceId/hard (hard delete)
         .handle("deleteService", ({ path: { projectId, serviceId } }) =>
           asOwner(Effect.gen(function*() {
-            yield* projectsRepo.findById(projectId)
-            yield* servicesRepo.hardDelete(projectId, serviceId)
+            const project = yield* projectsRepo.findById(projectId)
+            yield* servicesRepo.hardDelete(project.id, serviceId)
           })))
     })
 )

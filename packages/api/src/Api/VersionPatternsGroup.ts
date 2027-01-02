@@ -22,18 +22,19 @@ export const VersionPatternsGroupLive = HttpApiBuilder.group(
         // GET /api/v1/projects/:projectId/version-patterns
         .handle("getVersionPattern", ({ path: { projectId } }) =>
           asOwner(Effect.gen(function*() {
-            yield* projectsRepo.findById(projectId)
-            return yield* patternsRepo.getOrCreate(projectId)
+            const project = yield* projectsRepo.findById(projectId)
+            return yield* patternsRepo.getOrCreate(project.id)
           })))
         // PUT /api/v1/projects/:projectId/version-patterns
         .handle("updateVersionPattern", ({ path: { projectId }, payload }) =>
           asOwner(Effect.gen(function*() {
-            yield* projectsRepo.findById(projectId)
-            return yield* patternsRepo.update(projectId, payload)
+            const project = yield* projectsRepo.findById(projectId)
+            return yield* patternsRepo.update(project.id, payload)
           })))
         // POST /api/v1/projects/:projectId/version-patterns/test
         .handle("testPattern", ({ path: { projectId }, payload }) =>
           asOwner(Effect.gen(function*() {
+            // Only checks that the project is the owner's: testing a pattern uses no project data
             yield* projectsRepo.findById(projectId)
             return testPattern(payload.pattern, payload.testTag)
           })))

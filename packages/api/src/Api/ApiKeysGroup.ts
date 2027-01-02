@@ -21,8 +21,8 @@ export const ApiKeysGroupLive = HttpApiBuilder.group(
         // GET /api/v1/projects/:projectId/api-keys
         .handle("listApiKeys", ({ path: { projectId } }) =>
           asOwner(Effect.gen(function*() {
-            yield* projectsRepo.findById(projectId)
-            const apiKeys = yield* apiKeysRepo.findByProjectId(projectId)
+            const project = yield* projectsRepo.findById(projectId)
+            const apiKeys = yield* apiKeysRepo.findByProjectId(project.id)
             return { apiKeys }
           })))
         // POST /api/v1/projects/:projectId/api-keys
@@ -30,7 +30,7 @@ export const ApiKeysGroupLive = HttpApiBuilder.group(
           asOwner(Effect.gen(function*() {
             // The key is issued for the owner of the project
             const project = yield* projectsRepo.findById(projectId)
-            const apiKeyWithSecret = yield* apiKeysRepo.generate(projectId, project.userId, payload)
+            const apiKeyWithSecret = yield* apiKeysRepo.generate(project.id, project.userId, payload)
             const { keyHash: _keyHash, plainKey, userId: _userId, ...apiKeyResponse } = apiKeyWithSecret
             return {
               ...apiKeyResponse,
@@ -40,8 +40,8 @@ export const ApiKeysGroupLive = HttpApiBuilder.group(
         // DELETE /api/v1/projects/:projectId/api-keys/:apiKeyId
         .handle("revokeApiKey", ({ path: { apiKeyId, projectId } }) =>
           asOwner(Effect.gen(function*() {
-            yield* projectsRepo.findById(projectId)
-            yield* apiKeysRepo.revoke(projectId, apiKeyId)
+            const project = yield* projectsRepo.findById(projectId)
+            yield* apiKeysRepo.revoke(project.id, apiKeyId)
           })))
     })
 )

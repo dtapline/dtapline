@@ -70,7 +70,7 @@ export const ProjectsGroupLive = HttpApiBuilder.group(
         // PUT /api/v1/projects/:projectId
         .handle("updateProject", ({ path: { projectId }, payload }) =>
           asOwner(Effect.gen(function*() {
-            yield* projectsRepo.findById(projectId)
+            const project = yield* projectsRepo.findById(projectId)
 
             // The selected environments have to be environments of the owner
             if (payload.selectedEnvironmentIds) {
@@ -87,8 +87,8 @@ export const ProjectsGroupLive = HttpApiBuilder.group(
               }
             }
 
-            const project = yield* projectsRepo.update(projectId, payload)
-            return { project }
+            const updated = yield* projectsRepo.update(project.id, payload)
+            return { project: updated }
           })))
         // DELETE /api/v1/projects/:projectId
         .handle("deleteProject", ({ path: { projectId } }) =>
@@ -125,26 +125,26 @@ export const ProjectsGroupLive = HttpApiBuilder.group(
         // GET /api/v1/projects/:projectId/deployments
         .handle("getDeployments", ({ path: { projectId }, urlParams }) =>
           asOwner(Effect.gen(function*() {
-            yield* projectsRepo.findById(projectId)
+            const project = yield* projectsRepo.findById(projectId)
 
             // Filters on an environment or service must refer to one of this project
             if (urlParams.environmentId) {
               yield* environmentsRepo.findById(urlParams.environmentId)
             }
             if (urlParams.serviceId) {
-              yield* servicesRepo.findById(projectId, urlParams.serviceId)
+              yield* servicesRepo.findById(project.id, urlParams.serviceId)
             }
 
             // Find deployments with filters
-            const deployments = yield* deploymentsRepo.findByFilters(projectId, urlParams)
-            const total = yield* deploymentsRepo.countByFilters(projectId, urlParams)
+            const deployments = yield* deploymentsRepo.findByFilters(project.id, urlParams)
+            const total = yield* deploymentsRepo.countByFilters(project.id, urlParams)
 
             // Enrich deployments with environment and service data
             const enrichedDeployments = yield* Effect.all(
               deployments.map((deployment) =>
                 Effect.gen(function*() {
                   const environment = yield* environmentsRepo.findById(String(deployment.environmentId))
-                  const service = yield* servicesRepo.findById(projectId, String(deployment.serviceId))
+                  const service = yield* servicesRepo.findById(project.id, String(deployment.serviceId))
                   return {
                     ...deployment,
                     environment,
@@ -167,7 +167,7 @@ export const ProjectsGroupLive = HttpApiBuilder.group(
             const project = yield* projectsRepo.findById(projectId)
 
             // Find deployment by ID within this project
-            const deployment = yield* deploymentsRepo.findById(projectId, String(deploymentId))
+            const deployment = yield* deploymentsRepo.findById(project.id, String(deploymentId))
 
             // Calculate diff URL on-the-fly if not present (catch errors since it's best-effort)
             const diffUrl = yield* deploymentService.calculateDiffUrl(project, deployment).pipe(
