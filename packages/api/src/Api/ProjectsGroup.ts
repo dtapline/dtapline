@@ -98,8 +98,7 @@ export const ProjectsGroupLive = HttpApiBuilder.group(
         // GET /api/v1/projects/:projectId/matrix
         .handle("getMatrix", ({ path: { projectId } }) =>
           asOwner(Effect.gen(function*() {
-            const project = yield* projectsRepo.findById(projectId)
-            const matrix = yield* matrixService.getMatrix(project)
+            const matrix = yield* matrixService.getMatrix(projectId)
 
             // Transform the matrix into the API response format
             // The matrix service returns { project, environments, services, matrix }
@@ -183,8 +182,7 @@ export const ProjectsGroupLive = HttpApiBuilder.group(
         // GET /api/v1/projects/:projectId/compare
         .handle("compareEnvironments", ({ path: { projectId }, urlParams: { env1, env2 } }) =>
           asOwner(Effect.gen(function*() {
-            const project = yield* projectsRepo.findById(projectId)
-            const comparison = yield* comparisonService.compareEnvironments(project, env1, env2)
+            const comparison = yield* comparisonService.compareEnvironments(projectId, env1, env2)
 
             // Transform the comparison result to match the API schema
             // The service returns { environment1, environment2, services, ... }

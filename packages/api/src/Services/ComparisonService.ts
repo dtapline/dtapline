@@ -1,12 +1,12 @@
 import type { Environment } from "@dtapline/domain/Environment"
-import type { DatabaseError } from "@dtapline/domain/Errors"
+import type { DatabaseError, ProjectNotFound } from "@dtapline/domain/Errors"
 import { EnvironmentNotFound } from "@dtapline/domain/Errors"
-import type { Project } from "@dtapline/domain/Project"
 import type { Service } from "@dtapline/domain/Service"
 import { Context, Effect, Layer } from "effect"
 import { DeploymentsRepository } from "../Repositories/DeploymentsRepository.js"
 import { EnvironmentsRepository } from "../Repositories/EnvironmentsRepository.js"
 import type { OwnerId } from "../Repositories/OwnerId.js"
+import { ProjectsRepository } from "../Repositories/ProjectsRepository.js"
 import { ServicesRepository } from "../Repositories/ServicesRepository.js"
 
 /**
@@ -46,14 +46,14 @@ export class ComparisonService extends Context.Tag("ComparisonService")<
      * Compare two environments and show version differences
      * Generates GitHub compare URLs when repository URLs are available
      *
-     * Takes the project itself (callers get it from `ProjectsRepository.findById`). Both environments must belong
-     * to the owner (`OwnerId` in the context) and, when the project selects environments, be among the selected ones.
+     * The project and both environments must belong to the owner (`OwnerId` in the context); when the project
+     * selects environments, both must be among the selected ones.
      */
     readonly compareEnvironments: (
-      project: Project,
+      projectId: string,
       environment1Id: string,
       environment2Id: string
-    ) => Effect.Effect<EnvironmentComparison, EnvironmentNotFound | DatabaseError, OwnerId>
+    ) => Effect.Effect<EnvironmentComparison, ProjectNotFound | EnvironmentNotFound | DatabaseError, OwnerId>
   }
 >() {}
 
@@ -86,16 +86,18 @@ const generateGitHubCompareUrl = (
 export const ComparisonServiceLive = Layer.effect(
   ComparisonService,
   Effect.gen(function*() {
+    const projectsRepo = yield* ProjectsRepository
     const environmentsRepo = yield* EnvironmentsRepository
     const servicesRepo = yield* ServicesRepository
     const deploymentsRepo = yield* DeploymentsRepository
 
     return {
-      compareEnvironments: (project, environment1Id, environment2Id) =>
+      compareEnvironments: (projectId, environment1Id, environment2Id) =>
         Effect.gen(function*() {
-          const projectId = project.id
+          // 1. Verify project exists
+          const project = yield* projectsRepo.findById(projectId)
 
-          // 1. Get both environments: they must belong to the owner and to the project
+          // 2. Get both environments: they must belong to the owner and to the project
           const findEnvironment = (environmentId: string) =>
             Effect.gen(function*() {
               const environment = yield* environmentsRepo.findById(environmentId)
@@ -112,10 +114,10 @@ export const ComparisonServiceLive = Layer.effect(
           const environment1 = yield* findEnvironment(environment1Id)
           const environment2 = yield* findEnvironment(environment2Id)
 
-          // 2. Get all services for the project
-          const services = yield* servicesRepo.findByProjectId(projectId, false)
+          // 3. Get all services for the project
+          const services = yield* servicesRepo.findByProjectId(project.id, false)
 
-          // 3. For each service, get latest deployments in both environments
+          // 4. For each service, get latest deployments in both environments
           const comparisons: Array<ServiceComparison> = []
 
           for (const service of services) {
