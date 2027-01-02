@@ -169,7 +169,7 @@ export const ProjectsGroupLive = HttpApiBuilder.group(
             const deployment = yield* deploymentsRepo.findById(project.id, String(deploymentId))
 
             // Calculate diff URL on-the-fly if not present (catch errors since it's best-effort)
-            const diffUrl = yield* deploymentService.calculateDiffUrl(project, deployment).pipe(
+            const diffUrl = yield* deploymentService.calculateDiffUrl(deployment).pipe(
               Effect.catchAll(() => Effect.succeed(undefined))
             )
 

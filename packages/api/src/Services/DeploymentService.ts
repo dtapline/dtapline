@@ -34,11 +34,10 @@ export class DeploymentService extends Context.Tag("DeploymentService")<
      * - Extracts version from git tag using configured patterns
      * - Records deployment
      *
-     * Takes the project itself (callers get it from `ProjectsRepository.findById`); environments and services
-     * are those of the owner (`OwnerId` in the context).
+     * The project, environments and services are those of the owner (`OwnerId` in the context)
      */
     readonly processWebhook: (
-      project: Project,
+      projectId: string,
       input: typeof CreateDeploymentInput.Type
     ) => Effect.Effect<Deployment, ProjectNotFound | DatabaseError | PlanLimitExceeded, OwnerId>
 
@@ -56,13 +55,14 @@ export class DeploymentService extends Context.Tag("DeploymentService")<
     /**
      * Calculate diff URL for a deployment on-the-fly
      * Useful when deployment doesn't have a stored diffUrl
-     *
-     * Takes the project the deployment belongs to (callers get it from `ProjectsRepository.findById`)
      */
     readonly calculateDiffUrl: (
-      project: Project,
       deployment: Deployment
-    ) => Effect.Effect<string | undefined, EnvironmentNotFound | ServiceNotFound | DatabaseError, OwnerId>
+    ) => Effect.Effect<
+      string | undefined,
+      ProjectNotFound | EnvironmentNotFound | ServiceNotFound | DatabaseError,
+      OwnerId
+    >
   }
 >() {}
 
@@ -180,18 +180,19 @@ export const DeploymentServiceLive = Layer.effect(
       })
 
     return {
-      processWebhook: (project, input) =>
+      processWebhook: (projectId, input) =>
         Effect.gen(function*() {
-          const projectId = project.id
+          // 1. Verify project exists and belongs to the owner
+          const project = yield* projectsRepo.findById(projectId)
 
-          // 1. Get or create environment (auto-creation)
+          // 2. Get or create environment (auto-creation)
           const environment = yield* environmentsRepo.getOrCreate(
             input.environment,
             // Generate display name: "production" -> "Production"
             input.environment.charAt(0).toUpperCase() + input.environment.slice(1)
           )
 
-          // 2. Get or create service (auto-creation)
+          // 3. Get or create service (auto-creation)
           const service = yield* servicesRepo.getOrCreate(
             projectId,
             input.service,
@@ -202,7 +203,7 @@ export const DeploymentServiceLive = Layer.effect(
               .join(" ")
           )
 
-          // 3. Auto-set service icon from CI/CD platform if not already set
+          // 4. Auto-set service icon from CI/CD platform if not already set
           if (!service.iconUrl && input.cicdPlatform) {
             const iconUrl = getCICDIcon(input.cicdPlatform)
             if (iconUrl) {
@@ -211,7 +212,7 @@ export const DeploymentServiceLive = Layer.effect(
             }
           }
 
-          // 4. Create deployment with version extraction and diff URL generation
+          // 5. Create deployment with version extraction and diff URL generation
           return yield* createDeploymentWithMetadata(projectId, project, environment, service, input)
         }),
 
@@ -230,12 +231,15 @@ export const DeploymentServiceLive = Layer.effect(
           return yield* createDeploymentWithMetadata(projectId, project, environment, service, input)
         }),
 
-      calculateDiffUrl: (project, deployment) =>
+      calculateDiffUrl: (deployment) =>
         Effect.gen(function*() {
           // If deployment already has a diff URL, return it
           if (deployment.diffUrl) {
             return deployment.diffUrl
           }
+
+          // Fetch project to get selectedEnvironmentIds
+          const project = yield* projectsRepo.findById(String(deployment.projectId))
 
           // Fetch environment to get order information
           const environment = yield* environmentsRepo.findById(String(deployment.environmentId))
