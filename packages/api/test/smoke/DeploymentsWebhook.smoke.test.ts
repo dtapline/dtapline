@@ -178,7 +178,7 @@ describe("Deployments Webhook Smoke Tests", () => {
       })
 
       expect(response.status).toBe(403)
-      expect((response.body as { _tag?: string })._tag).toBe("PlanLimitExceeded")
+      expect(response.body).toMatchObject({ _tag: "PlanLimitExceeded" })
       const key = yield* Effect.promise(() => keys.findOne({ _id: new ObjectId(account.main.apiKey.id) }))
       expect(key?.lastUsedAt).toBeInstanceOf(Date)
     }))
